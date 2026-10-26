@@ -1,0 +1,190 @@
+{
+  "activity_id": "23719421838",
+  "name": "Las Gabias - Umbral",
+  "activity_type": "running",
+  "start_time": "2026-07-24T21:14:31.0",
+  "duration_seconds": 3314.095,
+  "distance_meters": 8660.01,
+  "avg_heart_rate": 158,
+  "max_heart_rate": 179,
+  "avg_power": 251,
+  "max_power": 458,
+  "normalised_power": 283,
+  "calories": 618,
+  "elevation_gain_meters": 52,
+  "elevation_loss_meters": 52,
+  "avg_speed_mps": 2.61299991607666,
+  "max_speed_mps": 4.627999782562256,
+  "training_effect_aerobic": 3.6,
+  "training_effect_anaerobic": 1.2,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 427.296,
+      "avg_heart_rate": 143,
+      "avg_speed_mps": 2.3399999141693115,
+      "elevation_gain_meters": 10,
+      "pace_min_km": "7:07 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 357.97,
+      "duration_seconds": 172.704,
+      "avg_heart_rate": 148,
+      "avg_speed_mps": 2.072999954223633,
+      "elevation_gain_meters": 6,
+      "pace_min_km": "8:02 /km"
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 1000,
+      "duration_seconds": 296.863,
+      "avg_heart_rate": 170,
+      "avg_speed_mps": 3.36899995803833,
+      "elevation_gain_meters": 16,
+      "pace_min_km": "4:57 /km"
+    },
+    {
+      "split_index": 4,
+      "distance_meters": 209.21,
+      "duration_seconds": 63.137,
+      "avg_heart_rate": 172,
+      "avg_speed_mps": 3.313999891281128,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "5:02 /km"
+    },
+    {
+      "split_index": 5,
+      "distance_meters": 111.25,
+      "duration_seconds": 120,
+      "avg_heart_rate": 143,
+      "avg_speed_mps": 0.9269999861717224,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "17:59 /km"
+    },
+    {
+      "split_index": 6,
+      "distance_meters": 1000,
+      "duration_seconds": 293.116,
+      "avg_heart_rate": 170,
+      "avg_speed_mps": 3.4119999408721924,
+      "elevation_gain_meters": 12,
+      "pace_min_km": "4:53 /km"
+    },
+    {
+      "split_index": 7,
+      "distance_meters": 225.86,
+      "duration_seconds": 66.884,
+      "avg_heart_rate": 172,
+      "avg_speed_mps": 3.377000093460083,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "4:56 /km"
+    },
+    {
+      "split_index": 8,
+      "distance_meters": 130.33,
+      "duration_seconds": 120,
+      "avg_heart_rate": 143,
+      "avg_speed_mps": 1.0859999656677246,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "15:21 /km"
+    },
+    {
+      "split_index": 9,
+      "distance_meters": 1000,
+      "duration_seconds": 275.161,
+      "avg_heart_rate": 171,
+      "avg_speed_mps": 3.634000062942505,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "4:35 /km"
+    },
+    {
+      "split_index": 10,
+      "distance_meters": 293.56,
+      "duration_seconds": 84.839,
+      "avg_heart_rate": 173,
+      "avg_speed_mps": 3.460000038146973,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "4:49 /km"
+    },
+    {
+      "split_index": 11,
+      "distance_meters": 1000,
+      "duration_seconds": 567.857,
+      "avg_heart_rate": 145,
+      "avg_speed_mps": 1.7610000371932983,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "9:28 /km"
+    },
+    {
+      "split_index": 12,
+      "distance_meters": 65.35,
+      "duration_seconds": 32.143,
+      "avg_heart_rate": 148,
+      "avg_speed_mps": 2.0329999923706055,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "8:12 /km"
+    },
+    {
+      "split_index": 13,
+      "distance_meters": 1000,
+      "duration_seconds": 369.15,
+      "avg_heart_rate": 161,
+      "avg_speed_mps": 2.7090001106262207,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "6:09 /km"
+    },
+    {
+      "split_index": 14,
+      "distance_meters": 1000,
+      "duration_seconds": 330.444,
+      "avg_heart_rate": 169,
+      "avg_speed_mps": 3.0260000228881836,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "5:30 /km"
+    },
+    {
+      "split_index": 15,
+      "distance_meters": 266.48,
+      "duration_seconds": 94.501,
+      "avg_heart_rate": 167,
+      "avg_speed_mps": 2.8199999332427974,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "5:55 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 229.14,
+      "zone_low_boundary": 123
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 1175.95,
+      "zone_low_boundary": 138
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 603.49,
+      "zone_low_boundary": 153
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 1280.93,
+      "zone_low_boundary": 168
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 183
+    }
+  ],
+  "avg_pace_min_km": "6:23 /km"
+}

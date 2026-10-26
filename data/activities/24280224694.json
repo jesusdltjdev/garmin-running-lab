@@ -1,0 +1,73 @@
+{
+  "activity_id": "24280224694",
+  "name": "Alhendín Carrera",
+  "activity_type": "running",
+  "start_time": "2026-09-08T09:10:28.0",
+  "duration_seconds": 507.807,
+  "distance_meters": 1217.93,
+  "avg_heart_rate": 150,
+  "max_heart_rate": 158,
+  "avg_power": 252,
+  "max_power": 305,
+  "normalised_power": 256,
+  "calories": 97,
+  "elevation_gain_meters": 11,
+  "elevation_loss_meters": 0.0,
+  "avg_speed_mps": 2.3980000019073486,
+  "max_speed_mps": 2.63100004196167,
+  "training_effect_aerobic": 1.8,
+  "training_effect_anaerobic": 0.0,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 420.082,
+      "avg_heart_rate": 149,
+      "avg_speed_mps": 2.380000114440918,
+      "elevation_gain_meters": 11,
+      "pace_min_km": "7:00 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 217.93,
+      "duration_seconds": 87.725,
+      "avg_heart_rate": 156,
+      "avg_speed_mps": 2.4839999675750732,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "6:43 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 33.0,
+      "zone_low_boundary": 123
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 290.0,
+      "zone_low_boundary": 138
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 173.59,
+      "zone_low_boundary": 154
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 169
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 185
+    }
+  ],
+  "avg_pace_min_km": "6:57 /km"
+}

@@ -1,0 +1,64 @@
+{
+  "activity_id": "24280223812",
+  "name": "Ogíjares Carrera",
+  "activity_type": "running",
+  "start_time": "2026-09-08T08:27:09.0",
+  "duration_seconds": 211.777,
+  "distance_meters": 479.15,
+  "avg_heart_rate": 129,
+  "max_heart_rate": 143,
+  "avg_power": 232,
+  "max_power": 290,
+  "normalised_power": 242,
+  "calories": 33,
+  "elevation_gain_meters": 3,
+  "elevation_loss_meters": 0.0,
+  "avg_speed_mps": 2.263000011444092,
+  "max_speed_mps": 2.3889999389648438,
+  "training_effect_aerobic": 0.5,
+  "training_effect_anaerobic": 0.0,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 479.15,
+      "duration_seconds": 211.777,
+      "avg_heart_rate": 129,
+      "avg_speed_mps": 2.263000011444092,
+      "elevation_gain_meters": 3,
+      "pace_min_km": "7:22 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 83.0,
+      "zone_low_boundary": 123
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 86.15,
+      "zone_low_boundary": 138
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 154
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 169
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 185
+    }
+  ],
+  "avg_pace_min_km": "7:22 /km"
+}

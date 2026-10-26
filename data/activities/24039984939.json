@@ -1,0 +1,109 @@
+{
+  "activity_id": "24039984939",
+  "name": "Barberà del Vallès Carrera",
+  "activity_type": "running",
+  "start_time": "2026-08-19T19:50:49.0",
+  "duration_seconds": 1572.094,
+  "distance_meters": 5012.5,
+  "avg_heart_rate": 169,
+  "max_heart_rate": 189,
+  "avg_power": 327,
+  "max_power": 450,
+  "normalised_power": 329,
+  "calories": 352,
+  "elevation_gain_meters": 59,
+  "elevation_loss_meters": 22,
+  "avg_speed_mps": 3.187999963760376,
+  "max_speed_mps": 4.7129998207092285,
+  "training_effect_aerobic": 3.9,
+  "training_effect_anaerobic": 0.6,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 371.399,
+      "avg_heart_rate": 151,
+      "avg_speed_mps": 2.693000078201294,
+      "elevation_gain_meters": 33,
+      "pace_min_km": "6:11 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 1000,
+      "duration_seconds": 319.938,
+      "avg_heart_rate": 166,
+      "avg_speed_mps": 3.125999927520752,
+      "elevation_gain_meters": 11,
+      "pace_min_km": "5:20 /km"
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 1000,
+      "duration_seconds": 290.68,
+      "avg_heart_rate": 177,
+      "avg_speed_mps": 3.440000057220459,
+      "elevation_gain_meters": 6,
+      "pace_min_km": "4:51 /km"
+    },
+    {
+      "split_index": 4,
+      "distance_meters": 1000,
+      "duration_seconds": 299.604,
+      "avg_heart_rate": 178,
+      "avg_speed_mps": 3.338000059127808,
+      "elevation_gain_meters": 5,
+      "pace_min_km": "5:00 /km"
+    },
+    {
+      "split_index": 5,
+      "distance_meters": 1000,
+      "duration_seconds": 288.784,
+      "avg_heart_rate": 181,
+      "avg_speed_mps": 3.4630000591278076,
+      "elevation_gain_meters": 5,
+      "pace_min_km": "4:49 /km"
+    },
+    {
+      "split_index": 6,
+      "distance_meters": 12.5,
+      "duration_seconds": 1.689,
+      "avg_heart_rate": 189,
+      "avg_speed_mps": 7.39900016784668,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "2:15 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 12.0,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 119.0,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 458.0,
+      "zone_low_boundary": 153
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 909.96,
+      "zone_low_boundary": 168
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 51.04,
+      "zone_low_boundary": 184
+    }
+  ],
+  "avg_pace_min_km": "5:14 /km"
+}

@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garmin Running Lab - Analytics & Visualizador</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              500: '#22c55e',
+              600: '#16a34a',
+            },
+            dark: {
+              900: '#0b0f17',
+              850: '#101622',
+              800: '#151d2d',
+              700: '#1e293b',
+              600: '#334155'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Apache ECharts -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    body {
+      background-color: #0b0f17;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    }
+    .card {
+      background-color: #101622;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0b0f17;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse-ring 2s infinite cubic-bezier(0.66, 0, 0, 1);
+    }
+    @keyframes pulse-ring {
+      to {
+        box-shadow: 0 0 0 8px rgba(34, 197, 94, 0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col custom-scroll">
+
+  <!-- Floating Toast Notification -->
+  <div id="toast" class="fixed top-5 right-5 z-50 transform transition-all duration-300 translate-y-[-100px] opacity-0 pointer-events-none">
+    <div class="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border border-emerald-400">
+      <i data-lucide="zap" class="w-5 h-5 animate-bounce"></i>
+      <div>
+        <p class="font-bold text-sm" id="toast-title">Base de Datos Actualizada</p>
+        <p class="text-xs text-emerald-100" id="toast-msg">Métricas sincronizadas en vivo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header / Navigation Bar -->
+  <header class="bg-dark-850 border-b border-dark-700 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+            <i data-lucide="activity" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="font-extrabold text-lg tracking-wider text-white">GARMIN RUNNING LAB</span>
+              <span class="text-[10px] bg-dark-700 text-emerald-400 font-mono px-2 py-0.5 rounded-full border border-emerald-500/30">LOCAL-FIRST</span>
+            </div>
+            <div class="flex items-center space-x-1.5 text-xs text-slate-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+              <span id="connection-status">En vivo (SSE Conectado)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex space-x-1 bg-dark-900/80 p-1 rounded-xl border border-dark-700">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-white bg-dark-700 shadow-sm flex items-center space-x-2">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-emerald-400"></i>
+            <span>Dashboard 360°</span>
+          </button>
+          <button onclick="switchTab('health')" id="tab-health" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center space-x-2">
+            <i data-lucide="heart-pulse" class="w-4 h-4 text-rose-400"></i>
+            <span>Salud & Recuperación</span>
+          </button>
+          <button onclick="switchTab('activities')" id="tab-activities" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center space-x-2">
+            <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+            <span>Carreras & Splits</span>
+          </button>
+          <button onclick="switchTab('pmc')" id="tab-pmc" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center space-x-2">
+            <i data-lucide="trending-up" class="w-4 h-4 text-cyan-400"></i>
+            <span>Carga & PMC</span>
+          </button>
+          <button onclick="switchTab('progression')" id="tab-progression" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center space-x-2">
+            <i data-lucide="trophy" class="w-4 h-4 text-yellow-400"></i>
+            <span>Récords & Pronósticos</span>
+          </button>
+        </nav>
+
+        <!-- Right Quick Actions -->
+        <div class="flex items-center space-x-3">
+          <button onclick="loadAllData(true)" title="Refrescar datos manualmente" class="p-2 text-slate-400 hover:text-white bg-dark-800 hover:bg-dark-700 rounded-lg border border-dark-700 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4" id="refresh-icon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Bar (Visible on small screens) -->
+  <div class="md:hidden bg-dark-850 border-b border-dark-700 px-2 py-2 flex space-x-2 overflow-x-auto custom-scroll">
+    <button onclick="switchTab('dashboard')" class="text-xs px-3 py-1.5 rounded-lg bg-dark-700 text-white whitespace-nowrap">Dashboard</button>
+    <button onclick="switchTab('health')" class="text-xs px-3 py-1.5 rounded-lg text-slate-400 hover:text-white whitespace-nowrap">Salud</button>
+    <button onclick="switchTab('activities')" class="text-xs px-3 py-1.5 rounded-lg text-slate-400 hover:text-white whitespace-nowrap">Carreras</button>
+    <button onclick="switchTab('pmc')" class="text-xs px-3 py-1.5 rounded-lg text-slate-400 hover:text-white whitespace-nowrap">Carga</button>
+    <button onclick="switchTab('progression')" class="text-xs px-3 py-1.5 rounded-lg text-slate-400 hover:text-white whitespace-nowrap">Récords</button>
+  </div>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: DASHBOARD 360°                      -->
+    <!-- ========================================== -->
+    <div id="view-dashboard" class="space-y-6">
+
+      <!-- Traffic Light Coaching Banner -->
+      <div id="coaching-banner" class="card p-5 border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-950/20 via-dark-850 to-dark-850 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start space-x-4">
+          <div id="traffic-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center space-x-1.5 mt-1">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="traffic-text">AMARILLO</span>
+          </div>
+          <div>
+            <h2 id="coaching-headline" class="text-lg font-bold text-white">Precaución fisiológica: priorizar rodaje aeróbico suave</h2>
+            <p id="coaching-target" class="text-sm text-slate-400 mt-0.5">Prescripción objetivo: <span class="text-slate-200 font-medium">Baja a Moderada (Zona 2 - Base Aeróbica)</span></p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-4 border-t md:border-t-0 md:border-l border-dark-700 pt-3 md:pt-0 md:pl-5">
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Training Readiness</div>
+            <div class="text-2xl font-black text-emerald-400" id="dash-readiness">89 <span class="text-xs font-normal text-slate-400">/ 100</span></div>
+          </div>
+          <div>
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Recuperación</div>
+            <div class="text-2xl font-black text-white" id="dash-recovery-time">0 <span class="text-xs font-normal text-slate-400">horas</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Vital Pillars (Cards) -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- Card 1: HRV -->
+        <div class="card p-4 hover:border-slate-600 transition">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">HRV Nocturno</span>
+            <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <span class="text-2xl font-black text-white" id="dash-hrv-val">73</span>
+            <span class="text-xs text-slate-400">ms RMSSD</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs">
+            <span id="dash-hrv-status" class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-medium text-[11px]">UNBALANCED</span>
+            <span class="text-slate-500 text-[11px]" id="dash-hrv-baseline">Base: 80 - 108</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Sleep -->
+        <div class="card p-4 hover:border-slate-600 transition">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Calidad de Sueño</span>
+            <i data-lucide="moon" class="w-4 h-4 text-indigo-400"></i>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <span class="text-2xl font-black text-white" id="dash-sleep-score">85</span>
+            <span class="text-xs text-slate-400">/ 100 pts</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs">
+            <span class="text-indigo-300 font-medium text-[11px]" id="dash-sleep-hours">8h 20m</span>
+            <span class="text-slate-400 text-[11px]" id="dash-sleep-deep">Profundo: 104m</span>
+          </div>
+        </div>
+
+        <!-- Card 3: Body Battery -->
+        <div class="card p-4 hover:border-slate-600 transition">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Body Battery</span>
+            <i data-lucide="battery-charging" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <span class="text-2xl font-black text-white" id="dash-bb-val">79</span>
+            <span class="text-xs text-slate-400">al despertar</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs">
+            <span class="text-emerald-400 font-medium text-[11px]" id="dash-bb-recharge">+57 recarga</span>
+            <span class="text-slate-500 text-[11px]">Óptimo</span>
+          </div>
+        </div>
+
+        <!-- Card 4: Resting Heart Rate -->
+        <div class="card p-4 hover:border-slate-600 transition">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Pulso en Reposo</span>
+            <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+          </div>
+          <div class="flex items-baseline space-x-2">
+            <span class="text-2xl font-black text-white" id="dash-rhr-val">48</span>
+            <span class="text-xs text-slate-400">bpm</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-xs">
+            <span class="text-amber-400 font-medium text-[11px]" id="dash-rhr-delta">+2.7 vs media</span>
+            <span class="text-slate-500 text-[11px]">Ligera alza</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Columns: Última Carrera vs Estado de Forma / PMC -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Column 1: Última Carrera Realizada -->
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-dark-700 pb-3">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="navigation" class="w-5 h-5 text-emerald-400"></i>
+              <h3 class="font-bold text-white text-base">Última Carrera Registrada</h3>
+            </div>
+            <button onclick="switchTab('activities')" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium flex items-center space-x-1">
+              <span>Ver todas (50)</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div>
+            <div class="text-lg font-bold text-white" id="last-act-name">Villa de Otura Carrera</div>
+            <div class="text-xs text-slate-400 flex items-center space-x-2 mt-0.5">
+              <span id="last-act-date">24/10/2026 18:17</span>
+              <span>•</span>
+              <span class="text-emerald-400 font-medium" id="last-act-type">running</span>
+            </div>
+          </div>
+
+          <!-- Quick Metrics Grid -->
+          <div class="grid grid-cols-4 gap-2 bg-dark-900/60 p-3 rounded-xl border border-dark-700/60 text-center">
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Distancia</div>
+              <div class="text-base font-black text-white" id="last-act-dist">2.91 <span class="text-[10px] font-normal text-slate-400">km</span></div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">Ritmo</div>
+              <div class="text-base font-black text-white" id="last-act-pace">8:21 <span class="text-[10px] font-normal text-slate-400">/km</span></div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">FC Media</div>
+              <div class="text-base font-black text-white" id="last-act-hr">139 <span class="text-[10px] font-normal text-slate-400">bpm</span></div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 uppercase font-semibold">T. Effect</div>
+              <div class="text-base font-black text-white" id="last-act-te">1.9 <span class="text-[10px] font-normal text-slate-400">aeróbico</span></div>
+            </div>
+          </div>
+
+          <!-- Decoupling & Zonas Preview -->
+          <div class="bg-dark-900/40 p-3 rounded-xl border border-dark-700/40 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Deriva Cardíaca (Desacoplamiento):</span>
+              <span class="font-bold text-amber-400" id="last-act-decoupling">7.92% (Moderado)</span>
+            </div>
+            <div class="w-full bg-dark-800 rounded-full h-2.5 overflow-hidden flex" id="last-act-zones-bar">
+              <div style="width: 74%" class="bg-emerald-500" title="Z1: 74%"></div>
+              <div style="width: 26%" class="bg-blue-500" title="Z2: 26%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-500">
+              <span>Z1 Recuperación (74%)</span>
+              <span>Z2 Base Aeróbica (26%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Forma & Fatiga (PMC) y Volumen Semanal -->
+        <div class="card p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-dark-700 pb-3">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="gauge" class="w-5 h-5 text-cyan-400"></i>
+              <h3 class="font-bold text-white text-base">Estado de Forma & Carga (PMC)</h3>
+            </div>
+            <button onclick="switchTab('pmc')" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center space-x-1">
+              <span>Ver modelo completo</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="bg-dark-900/60 p-2.5 rounded-xl border border-dark-700/60">
+              <div class="text-[10px] text-cyan-400 uppercase font-semibold">Forma (CTL)</div>
+              <div class="text-lg font-black text-white" id="pmc-ctl-val">289</div>
+              <div class="text-[9px] text-slate-500">Base 42 días</div>
+            </div>
+            <div class="bg-dark-900/60 p-2.5 rounded-xl border border-dark-700/60">
+              <div class="text-[10px] text-rose-400 uppercase font-semibold">Fatiga (ATL)</div>
+              <div class="text-lg font-black text-white" id="pmc-atl-val">171</div>
+              <div class="text-[9px] text-slate-500">Carga 7 días</div>
+            </div>
+            <div class="bg-dark-900/60 p-2.5 rounded-xl border border-dark-700/60">
+              <div class="text-[10px] text-emerald-400 uppercase font-semibold">Frescura (TSB)</div>
+              <div class="text-lg font-black text-emerald-400" id="pmc-tsb-val">+118</div>
+              <div class="text-[9px] text-slate-500">Descansado</div>
+            </div>
+            <div class="bg-dark-900/60 p-2.5 rounded-xl border border-dark-700/60">
+              <div class="text-[10px] text-amber-400 uppercase font-semibold">Ratio ACWR</div>
+              <div class="text-lg font-black text-white" id="pmc-acwr-val">0.59</div>
+              <div class="text-[9px] text-emerald-400">En recuperación</div>
+            </div>
+          </div>
+
+          <!-- Weekly Mileage -->
+          <div class="bg-dark-900/40 p-3 rounded-xl border border-dark-700/40">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="text-slate-300 font-semibold flex items-center space-x-1.5">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span>Kilometraje últimos 7 días:</span>
+              </span>
+              <span class="text-sm font-bold text-white" id="week-km-val">11.7 km <span class="text-xs font-normal text-slate-400">(2 salidas)</span></span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Semana previa: <span id="prev-week-km-val">14.2 km</span></span>
+              <span id="week-diff-badge" class="text-emerald-400">Volumen asimilado</span>
+            </div>
+          </div>
+
+          <!-- Seiler Polarized Distribution Summary -->
+          <div class="bg-dark-900/40 p-3 rounded-xl border border-dark-700/40 flex items-center justify-between text-xs">
+            <div>
+              <span class="text-slate-400">Distribución Polarizada Seiler (80/20):</span>
+              <div class="text-white font-bold mt-0.5" id="dash-polarized-text">78% Base suave (Z1-Z2) • 22% Calidad</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ÓPTIMO</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: SALUD & RECUPERACIÓN BIOLÓGICA      -->
+    <!-- ========================================== -->
+    <div id="view-health" class="space-y-6 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-white flex items-center space-x-2">
+            <i data-lucide="heart-pulse" class="w-6 h-6 text-rose-500"></i>
+            <span>Salud & Recuperación Biológica</span>
+          </h2>
+          <p class="text-xs text-slate-400">Monitorización longitudinal de sueño, variabilidad cardíaca y pulso basal (estilo Whoop / Oura).</p>
+        </div>
+      </div>
+
+      <!-- Chart: Arquitectura del Sueño -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="moon" class="w-5 h-5 text-indigo-400"></i>
+            <h3 class="font-bold text-white text-base">Fases y Arquitectura del Sueño (Últimos 28 Días)</h3>
+          </div>
+          <span class="text-xs text-slate-400">Minutos Profundo / REM / Ligero</span>
+        </div>
+        <div id="chart-sleep" style="height: 320px; width: 100%;"></div>
+      </div>
+
+      <!-- Chart: HRV Nocturno con Banda Basal -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i>
+            <h3 class="font-bold text-white text-base">Evolución del HRV Nocturno (RMSSD) vs Rango Basal</h3>
+          </div>
+          <span class="text-xs text-slate-400">Línea media diaria y zona óptima</span>
+        </div>
+        <div id="chart-hrv" style="height: 320px; width: 100%;"></div>
+      </div>
+
+      <!-- Chart: Pulso en Reposo (RHR) y Delta -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="heart" class="w-5 h-5 text-rose-400"></i>
+            <h3 class="font-bold text-white text-base">Frecuencia Cardíaca en Reposo (RHR)</h3>
+          </div>
+          <span class="text-xs text-slate-400">Pulsaciones mínimas al despertar (bpm)</span>
+        </div>
+        <div id="chart-rhr" style="height: 280px; width: 100%;"></div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 3: CARRERAS & SPLITS (TELEMETRÍA)      -->
+    <!-- ========================================== -->
+    <div id="view-activities" class="space-y-6 hidden">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-black text-white flex items-center space-x-2">
+            <i data-lucide="flame" class="w-6 h-6 text-amber-500"></i>
+            <span>Telemetría de Carreras & Splits</span>
+          </h2>
+          <p class="text-xs text-slate-400">Detalle atómico por kilómetro, ritmo ajustado y análisis de desacoplamiento aeróbico.</p>
+        </div>
+
+        <!-- Activity Selector Dropdown -->
+        <div class="flex items-center space-x-2">
+          <label class="text-xs text-slate-400 font-medium">Seleccionar Carrera:</label>
+          <select id="activity-select" onchange="onSelectActivity(this.value)" class="bg-dark-800 text-white border border-dark-700 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 max-w-xs">
+            <option value="">Cargando actividades...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Selected Activity Header Card -->
+      <div id="act-detail-card" class="card p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-dark-700 pb-3 gap-2">
+          <div>
+            <h3 class="text-xl font-black text-white" id="selected-act-title">Cargando...</h3>
+            <p class="text-xs text-slate-400 mt-0.5" id="selected-act-subtitle">Fecha y detalles</p>
+          </div>
+          <!-- Badges -->
+          <div class="flex items-center space-x-2" id="selected-act-badges">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-dark-700 text-slate-300" id="selected-act-type">running</span>
+          </div>
+        </div>
+
+        <!-- 6 Metrics Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+          <div class="bg-dark-900/60 p-3 rounded-xl border border-dark-700/60">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Distancia</div>
+            <div class="text-lg font-black text-white" id="sel-dist">-- <span class="text-xs font-normal text-slate-400">km</span></div>
+          </div>
+          <div class="bg-dark-900/60 p-3 rounded-xl border border-dark-700/60">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Duración</div>
+            <div class="text-lg font-black text-white" id="sel-duration">--:--</div>
+          </div>
+          <div class="bg-dark-900/60 p-3 rounded-xl border border-dark-700/60">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Ritmo Medio</div>
+            <div class="text-lg font-black text-white" id="sel-pace">-- <span class="text-xs font-normal text-slate-400">/km</span></div>
+          </div>
+          <div class="bg-dark-900/60 p-3 rounded-xl border border-dark-700/60">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">FC Media / Máx</div>
+            <div class="text-lg font-black text-white" id="sel-hr">-- / -- <span class="text-xs font-normal text-slate-400">bpm</span></div>
+          </div>
+          <div class="bg-dark-900/60 p-3 rounded-xl border border-dark-700/60">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Desnivel (+/-)</div>
+            <div class="text-lg font-black text-white" id="sel-elevation">+--m / ---m</div>
+          </div>
+          <div class="bg-dark-900/60 p-3 rounded-xl border border-dark-700/60">
+            <div class="text-[10px] text-slate-400 uppercase font-semibold">Training Effect</div>
+            <div class="text-lg font-black text-white" id="sel-te">-- / --</div>
+          </div>
+        </div>
+
+        <!-- Derived Analytics Panel (Decoupling & Efficiency Factor) -->
+        <div class="bg-gradient-to-r from-dark-900 via-dark-850 to-dark-900 p-4 rounded-xl border border-dark-700 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-start space-x-3">
+            <div class="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <i data-lucide="gauge" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Desacoplamiento Aeróbico (Cardiac Drift - Pa:HR):</span>
+                <span class="px-2 py-0.5 rounded text-xs font-bold" id="sel-decoupling-badge">--</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1" id="sel-decoupling-desc">Calculando deriva cardíaca en los splits...</p>
+            </div>
+          </div>
+
+          <div class="text-right border-t md:border-t-0 md:border-l border-dark-700 pt-2 md:pt-0 md:pl-5">
+            <span class="text-[10px] text-slate-400 uppercase font-semibold">Factor de Eficiencia (EF)</span>
+            <div class="text-lg font-black text-cyan-400" id="sel-ef-val">-- <span class="text-xs font-normal text-slate-400">m / latido</span></div>
+          </div>
+        </div>
+
+        <!-- Splits Chart (Ritmo vs Pulso por Km) -->
+        <div class="space-y-2 pt-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-white text-sm flex items-center space-x-2">
+              <i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-400"></i>
+              <span>Parciales por Kilómetro (Ritmo vs FC Media)</span>
+            </h4>
+            <span class="text-xs text-slate-500">Eje de ritmo invertido (más rápido hacia arriba)</span>
+          </div>
+          <div id="chart-splits" style="height: 320px; width: 100%;"></div>
+        </div>
+
+        <!-- HR Zones Chart -->
+        <div class="space-y-2 pt-2 border-t border-dark-700">
+          <h4 class="font-bold text-white text-sm flex items-center space-x-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i>
+            <span>Distribución de Tiempo en Zonas de Frecuencia Cardíaca</span>
+          </h4>
+          <div id="chart-zones" style="height: 240px; width: 100%;"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4: CARGA & PMC (FITNESS / FATIGUE)     -->
+    <!-- ========================================== -->
+    <div id="view-pmc" class="space-y-6 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-white flex items-center space-x-2">
+            <i data-lucide="trending-up" class="w-6 h-6 text-cyan-500"></i>
+            <span>Gestión de Carga & Performance Management Chart (PMC)</span>
+          </h2>
+          <p class="text-xs text-slate-400">Modelo Banister Impulse-Response: Forma (CTL), Fatiga (ATL), Frescura (TSB) y control de lesiones ACWR.</p>
+        </div>
+      </div>
+
+      <!-- PMC Chart -->
+      <div class="card p-5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
+          <div class="flex items-center space-x-2">
+            <i data-lucide="activity" class="w-5 h-5 text-cyan-400"></i>
+            <h3 class="font-bold text-white text-base">Curva PMC: Fitness (42d) vs Fatigue (7d) vs Form (TSB)</h3>
+          </div>
+          <div class="flex items-center space-x-4 text-xs">
+            <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span class="text-slate-300">CTL (Forma)</span></span>
+            <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span><span class="text-slate-300">ATL (Fatiga)</span></span>
+            <span class="flex items-center space-x-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span><span class="text-slate-300">TSB (Frescura)</span></span>
+          </div>
+        </div>
+        <div id="chart-pmc-full" style="height: 360px; width: 100%;"></div>
+      </div>
+
+      <!-- Two Sub-Charts: ACWR and Polarized Distribution -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- ACWR Chart -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base flex items-center space-x-2">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400"></i>
+              <span>Ratio Carga Aguda:Crónica (ACWR)</span>
+            </h3>
+            <span class="text-xs text-emerald-400 font-bold">Zona Segura: 0.8 - 1.3</span>
+          </div>
+          <div id="chart-acwr" style="height: 280px; width: 100%;"></div>
+        </div>
+
+        <!-- Polarized Training Chart -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-white text-base flex items-center space-x-2">
+              <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-400"></i>
+              <span>Distribución Polarizada Stephen Seiler (80/20)</span>
+            </h3>
+            <span class="text-xs text-slate-400">Acumulado Histórico</span>
+          </div>
+          <div id="chart-polarized" style="height: 280px; width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 5: PROGRESIÓN, RÉCORDS & PRONÓSTICOS   -->
+    <!-- ========================================== -->
+    <div id="view-progression" class="space-y-6 hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-white flex items-center space-x-2">
+            <i data-lucide="trophy" class="w-6 h-6 text-yellow-500"></i>
+            <span>Récords de Temporada & Pronósticos de Carrera</span>
+          </h2>
+          <p class="text-xs text-slate-400">Cálculo de mejores esfuerzos a partir de splits y predicciones de tiempo basadas en VO2 Máx.</p>
+        </div>
+      </div>
+
+      <!-- Race Predictor Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="card p-4 border-t-2 border-t-emerald-500">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">Pronóstico 5K</div>
+          <div class="text-2xl font-black text-white mt-1" id="pred-5k">22m 09s</div>
+          <div class="text-[11px] text-emerald-400 mt-1">Ritmo: ~4:25 /km</div>
+        </div>
+        <div class="card p-4 border-t-2 border-t-cyan-500">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">Pronóstico 10K</div>
+          <div class="text-2xl font-black text-white mt-1" id="pred-10k">46m 52s</div>
+          <div class="text-[11px] text-cyan-400 mt-1">Ritmo: ~4:41 /km</div>
+        </div>
+        <div class="card p-4 border-t-2 border-t-indigo-500">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">Media Maratón (21K)</div>
+          <div class="text-2xl font-black text-white mt-1" id="pred-half">1h 47m 01s</div>
+          <div class="text-[11px] text-indigo-400 mt-1">Ritmo: ~5:04 /km</div>
+        </div>
+        <div class="card p-4 border-t-2 border-t-purple-500">
+          <div class="text-[10px] text-slate-400 uppercase font-semibold">Maratón (42K)</div>
+          <div class="text-2xl font-black text-white mt-1" id="pred-marathon">3h 58m 04s</div>
+          <div class="text-[11px] text-purple-400 mt-1">Ritmo: ~5:38 /km</div>
+        </div>
+      </div>
+
+      <!-- Best Efforts Found by Scripts -->
+      <div class="card p-5 space-y-4">
+        <h3 class="font-bold text-white text-base flex items-center space-x-2">
+          <i data-lucide="medal" class="w-5 h-5 text-amber-400"></i>
+          <span>Mejores Esfuerzos Históricos Detectados por el Motor</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-dark-900/60 p-4 rounded-xl border border-dark-700/60">
+            <div class="text-xs text-amber-400 font-semibold uppercase">Mejor Split de 1 Kilómetro</div>
+            <div class="text-2xl font-black text-white mt-1" id="best-1k-val">3:56 /km</div>
+            <div class="text-xs text-slate-400 mt-1" id="best-1k-desc">25/08/2026 - Monteagudo</div>
+          </div>
+          <div class="bg-dark-900/60 p-4 rounded-xl border border-dark-700/60">
+            <div class="text-xs text-amber-400 font-semibold uppercase">Mejor Carrera ~5K</div>
+            <div class="text-2xl font-black text-white mt-1" id="best-5k-val">23.9 min</div>
+            <div class="text-xs text-slate-400 mt-1" id="best-5k-desc">19/09/2026 - Ogíjares Carrera</div>
+          </div>
+          <div class="bg-dark-900/60 p-4 rounded-xl border border-dark-700/60">
+            <div class="text-xs text-amber-400 font-semibold uppercase">Tirada Más Larga</div>
+            <div class="text-2xl font-black text-white mt-1" id="best-longest-val">12.8 km</div>
+            <div class="text-xs text-slate-400 mt-1" id="best-longest-desc">11/09/2026 - Las Gabias Carrera</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VO2 Max Historical Evolution Chart -->
+      <div class="card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-white text-base flex items-center space-x-2">
+            <i data-lucide="zap" class="w-5 h-5 text-yellow-400"></i>
+            <span>Evolución Histórica del VO2 Máx</span>
+          </h3>
+          <span class="text-xs text-slate-400">Consumo máximo de oxígeno estimado</span>
+        </div>
+        <div id="chart-vo2" style="height: 300px; width: 100%;"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-dark-850 border-t border-dark-700 py-4 text-center text-xs text-slate-500">
+    Garmin Running Lab • Motor Local Autónomo • Base de Datos en JSON/CSV • Reactividad Live SSE
+  </footer>
+
+  <!-- Application Logic & ECharts Setup -->
+  <script>
+    // State Store
+    let appState = {
+      summary: null,
+      health: [],
+      activities: [],
+      currentActivity: null,
+      pmc: null,
+      bests: null,
+      activeTab: 'dashboard'
+    };
+
+    // Chart instances
+    const charts = {
+      sleep: null,
+      hrv: null,
+      rhr: null,
+      splits: null,
+      zones: null,
+      pmcFull: null,
+      acwr: null,
+      polarized: null,
+      vo2: null
+    };
+
+    // Tab switcher
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll('main > div[id^="view-"]').forEach(el => el.classList.add('hidden'));
+      const activeView = document.getElementById(`view-${tabName}`);
+      if (activeView) activeView.classList.remove('hidden');
+
+      // Update Tab Bar Active Styles
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-dark-700', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-dark-700', 'text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-400');
+      }
+
+      // Resize active charts
+      setTimeout(() => {
+        resizeAllCharts();
+      }, 50);
+    }
+
+    function resizeAllCharts() {
+      Object.values(charts).forEach(ch => {
+        if (ch) ch.resize();
+      });
+    }
+    window.addEventListener('resize', resizeAllCharts);
+
+    // Toast Alert
+    function showToast(title, msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-[-100px]', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-[-100px]', 'opacity-0');
+      }, 3500);
+    }
+
+    // Connect Server-Sent Events (Live Auto-Update)
+    function setupLiveSSE() {
+      const statusEl = document.getElementById('connection-status');
+      try {
+        const evtSource = new EventSource('/api/live');
+        evtSource.onopen = () => {
+          statusEl.textContent = 'En vivo (SSE Conectado)';
+          statusEl.parentElement.querySelector('span:first-child').className = 'w-2 h-2 rounded-full bg-emerald-500 pulse-dot';
+        };
+        evtSource.addEventListener('reload', () => {
+          console.log('[SSE] Cambio detectado en la base de datos local. Recargando métricas...');
+          showToast('Base de Datos Actualizada', 'Nuevos datos detectados en disco. Gráficos refrescados.');
+          loadAllData(false);
+        });
+        evtSource.onerror = () => {
+          statusEl.textContent = 'Reconectando...';
+          statusEl.parentElement.querySelector('span:first-child').className = 'w-2 h-2 rounded-full bg-amber-500';
+        };
+      } catch (err) {
+        console.warn('SSE no disponible:', err);
+      }
+    }
+
+    // Data Loaders
+    async function loadAllData(showSpinner = false) {
+      const icon = document.getElementById('refresh-icon');
+      if (showSpinner && icon) icon.classList.add('animate-spin');
+
+      try {
+        const [sumRes, healthRes, actRes, bestsRes] = await Promise.all([
+          fetch('/api/summary').then(r => r.json()),
+          fetch('/api/health').then(r => r.json()),
+          fetch('/api/activities').then(r => r.json()),
+          fetch('/api/bests').then(r => r.json())
+        ]);
+
+        appState.summary = sumRes;
+        appState.health = healthRes;
+        appState.activities = actRes;
+        appState.bests = bestsRes;
+
+        renderDashboard();
+        renderHealthCharts();
+        populateActivitySelect();
+        renderPmcCharts();
+        renderProgression();
+
+        // Load latest activity into detailed view if not selected
+        if (!appState.currentActivity && actRes.length > 0) {
+          onSelectActivity(actRes[0].activity_id);
+        }
+
+      } catch (err) {
+        console.error('Error cargando datos:', err);
+      } finally {
+        if (showSpinner && icon) icon.classList.remove('animate-spin');
+        lucide.createIcons();
+      }
+    }
+
+    // Render Dashboard 360
+    function renderDashboard() {
+      const sum = appState.summary;
+      if (!sum) return;
+
+      const daily = sum.daily || {};
+      const coaching = daily.coaching_decision || {};
+      const readiness = daily.readiness || {};
+      const hrv = daily.hrv || {};
+      const sleep = daily.sleep || {};
+      const bb = daily.body_battery || {};
+      const rhr = daily.rhr || {};
+      const pmcLatest = sum.latest_metrics || {};
+
+      // Coaching
+      document.getElementById('coaching-headline').textContent = coaching.headline || 'Estado Fisiológico Normal';
+      document.getElementById('coaching-target').innerHTML = `Prescripción objetivo: <span class="text-slate-200 font-medium">${coaching.target_intensity || 'Rodaje estándar'}</span>`;
+      const trafficBadge = document.getElementById('traffic-badge');
+      const trafficText = document.getElementById('traffic-text');
+      const light = coaching.traffic_light || 'VERDE';
+      trafficText.textContent = light;
+      if (light === 'VERDE') {
+        trafficBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1.5 mt-1';
+        trafficBadge.querySelector('span').className = 'w-2 h-2 rounded-full bg-emerald-400';
+      } else if (light === 'AMARILLO') {
+        trafficBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center space-x-1.5 mt-1';
+        trafficBadge.querySelector('span').className = 'w-2 h-2 rounded-full bg-amber-400';
+      } else {
+        trafficBadge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center space-x-1.5 mt-1';
+        trafficBadge.querySelector('span').className = 'w-2 h-2 rounded-full bg-rose-400';
+      }
+
+      // Readiness
+      document.getElementById('dash-readiness').innerHTML = `${readiness.score || '--'} <span class="text-xs font-normal text-slate-400">/ 100</span>`;
+      document.getElementById('dash-recovery-time').innerHTML = `${readiness.recovery_time_hours || 0} <span class="text-xs font-normal text-slate-400">horas</span>`;
+
+      // HRV
+      document.getElementById('dash-hrv-val').textContent = hrv.last_night_avg_ms || '--';
+      document.getElementById('dash-hrv-status').textContent = hrv.status || 'BALANCED';
+      document.getElementById('dash-hrv-baseline').textContent = `Base: ${hrv.baseline_low || 80} - ${hrv.baseline_high || 108}`;
+
+      // Sleep
+      document.getElementById('dash-sleep-score').textContent = sleep.score || '--';
+      const sleepHours = sleep.duration_hours ? Math.floor(sleep.duration_hours) : 0;
+      const sleepMins = sleep.duration_hours ? Math.round((sleep.duration_hours - sleepHours) * 60) : 0;
+      document.getElementById('dash-sleep-hours').textContent = `${sleepHours}h ${sleepMins}m`;
+      document.getElementById('dash-sleep-deep').textContent = `Profundo: ${sleep.deep_minutes || 0}m`;
+
+      // Body Battery
+      document.getElementById('dash-bb-val').textContent = bb.morning_level || '--';
+      document.getElementById('dash-bb-recharge').textContent = `+${bb.overnight_recharge || 0} recarga`;
+
+      // RHR
+      document.getElementById('dash-rhr-val').textContent = rhr.resting_hr_bpm || '--';
+      const delta = rhr.rhr_vs_baseline_bpm || 0;
+      document.getElementById('dash-rhr-delta').textContent = `${delta > 0 ? '+' : ''}${delta} vs media`;
+
+      // Last Activity
+      const lastAct = sum.last_activity;
+      if (lastAct) {
+        document.getElementById('last-act-name').textContent = lastAct.name || 'Carrera';
+        document.getElementById('last-act-date').textContent = lastAct.start_time || '';
+        document.getElementById('last-act-type').textContent = lastAct.activity_type || 'running';
+        document.getElementById('last-act-dist').innerHTML = `${lastAct.distance_km || 0} <span class="text-[10px] font-normal text-slate-400">km</span>`;
+        document.getElementById('last-act-pace').innerHTML = `${lastAct.avg_pace_min_km || '--'} <span class="text-[10px] font-normal text-slate-400">/km</span>`;
+        document.getElementById('last-act-hr').innerHTML = `${lastAct.avg_heart_rate || '--'} <span class="text-[10px] font-normal text-slate-400">bpm</span>`;
+        document.getElementById('last-act-te').innerHTML = `${lastAct.training_effect_aerobic || '--'} <span class="text-[10px] font-normal text-slate-400">aeróbico</span>`;
+      }
+
+      // PMC & Weekly
+      document.getElementById('pmc-ctl-val').textContent = pmcLatest.ctl || '--';
+      document.getElementById('pmc-atl-val').textContent = pmcLatest.atl || '--';
+      const tsb = pmcLatest.tsb || 0;
+      const tsbEl = document.getElementById('pmc-tsb-val');
+      tsbEl.textContent = `${tsb > 0 ? '+' : ''}${tsb}`;
+      tsbEl.className = tsb >= 0 ? 'text-lg font-black text-emerald-400' : 'text-lg font-black text-amber-400';
+      document.getElementById('pmc-acwr-val').textContent = pmcLatest.acwr || '--';
+
+      const wv = sum.weekly_volume || {};
+      document.getElementById('week-km-val').innerHTML = `${wv.currentWeekKm || 0} km <span class="text-xs font-normal text-slate-400">(${wv.runsThisWeek || 0} salidas)</span>`;
+      document.getElementById('prev-week-km-val').textContent = `${wv.prevWeekKm || 0} km`;
+
+      const pol = sum.polarized || {};
+      document.getElementById('dash-polarized-text').textContent = `${pol.pctLow || 78}% Base Z1-Z2 • ${pol.pctMid || 12}% Tempo • ${pol.pctHigh || 10}% Umbral/Z5`;
+    }
+
+    // Render Health Charts (Sleep, HRV, RHR)
+    function renderHealthCharts() {
+      const data = appState.health;
+      if (!data || data.length === 0) return;
+
+      const dates = data.map(d => d.date.slice(5)); // MM-DD
+
+      // 1. Sleep Architecture Chart
+      if (!charts.sleep) charts.sleep = echarts.init(document.getElementById('chart-sleep'), 'dark');
+      charts.sleep.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+        legend: { data: ['Profundo', 'REM', 'Ligero'], textStyle: { color: '#94a3b8' } },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '15%', containLabel: true },
+        xAxis: { type: 'category', data: dates, axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: { type: 'value', name: 'Minutos', splitLine: { lineStyle: { color: '#1e293b' } } },
+        series: [
+          { name: 'Profundo', type: 'bar', stack: 'total', color: '#6366f1', data: data.map(d => d.deep_sleep_min) },
+          { name: 'REM', type: 'bar', stack: 'total', color: '#a855f7', data: data.map(d => d.rem_sleep_min) },
+          { name: 'Ligero', type: 'bar', stack: 'total', color: '#3b82f6', data: data.map(d => Math.max(0, Math.round(d.sleep_hours * 60 - d.deep_sleep_min - d.rem_sleep_min))) }
+        ]
+      });
+
+      // 2. HRV Chart
+      if (!charts.hrv) charts.hrv = echarts.init(document.getElementById('chart-hrv'), 'dark');
+      charts.hrv.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['HRV Diario (ms)', 'Media Móvil 7d', 'Banda Basal (80-108 ms)'], textStyle: { color: '#94a3b8' } },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '15%', containLabel: true },
+        xAxis: { type: 'category', data: dates, axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: { type: 'value', min: 60, splitLine: { lineStyle: { color: '#1e293b' } } },
+        series: [
+          {
+            name: 'HRV Diario (ms)',
+            type: 'line',
+            smooth: true,
+            color: '#06b6d4',
+            lineStyle: { width: 3 },
+            data: data.map(d => d.hrv_avg_ms),
+            markArea: {
+              silent: true,
+              itemStyle: { color: 'rgba(6, 182, 212, 0.08)' },
+              data: [[{ yAxis: 80 }, { yAxis: 108 }]]
+            }
+          },
+          {
+            name: 'Media Móvil 7d',
+            type: 'line',
+            smooth: true,
+            color: '#10b981',
+            lineStyle: { type: 'dashed', width: 2 },
+            data: data.map((d, i) => {
+              const slice = data.slice(Math.max(0, i - 6), i + 1);
+              return Math.round(slice.reduce((acc, curr) => acc + curr.hrv_avg_ms, 0) / slice.length);
+            })
+          }
+        ]
+      });
+
+      // 3. Resting Heart Rate Chart
+      if (!charts.rhr) charts.rhr = echarts.init(document.getElementById('chart-rhr'), 'dark');
+      charts.rhr.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '10%', containLabel: true },
+        xAxis: { type: 'category', data: dates, axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: { type: 'value', min: 38, max: 55, splitLine: { lineStyle: { color: '#1e293b' } } },
+        series: [
+          {
+            name: 'FC Reposo (bpm)',
+            type: 'line',
+            step: 'middle',
+            color: '#f43f5e',
+            areaStyle: { color: 'rgba(244, 63, 94, 0.15)' },
+            data: data.map(d => d.rhr_bpm)
+          }
+        ]
+      });
+    }
+
+    // Populate Activity Select
+    function populateActivitySelect() {
+      const select = document.getElementById('activity-select');
+      const list = appState.activities;
+      if (!list || list.length === 0) return;
+
+      select.innerHTML = '';
+      list.forEach(act => {
+        const opt = document.createElement('option');
+        opt.value = act.activity_id;
+        opt.textContent = `${act.start_time.slice(0, 10)} - ${act.name} (${act.distance_km} km)`;
+        select.appendChild(opt);
+      });
+    }
+
+    // Load and Render Selected Activity
+    async function onSelectActivity(id) {
+      if (!id) return;
+      try {
+        const res = await fetch(`/api/activity/${id}`).then(r => r.json());
+        appState.currentActivity = res;
+        renderActivityDetails(res);
+      } catch (e) {
+        console.error('Error cargando actividad:', e);
+      }
+    }
+
+    function renderActivityDetails(act) {
+      document.getElementById('selected-act-title').textContent = act.name || 'Carrera';
+      document.getElementById('selected-act-subtitle').textContent = `Fecha: ${act.start_time} • ID: ${act.activity_id}`;
+      document.getElementById('sel-dist').innerHTML = `${(act.distance_meters / 1000).toFixed(2)} <span class="text-xs font-normal text-slate-400">km</span>`;
+      
+      const mins = Math.floor(act.duration_seconds / 60);
+      const secs = Math.floor(act.duration_seconds % 60);
+      document.getElementById('sel-duration').textContent = `${mins}m ${secs < 10 ? '0' : ''}${secs}s`;
+      document.getElementById('sel-pace').innerHTML = `${act.avg_pace_min_km || '--'} <span class="text-xs font-normal text-slate-400">/km</span>`;
+      document.getElementById('sel-hr').innerHTML = `${act.avg_heart_rate || '--'} / ${act.max_heart_rate || '--'} <span class="text-xs font-normal text-slate-400">bpm</span>`;
+      document.getElementById('sel-elevation').textContent = `+${act.elevation_gain_meters || 0}m / -${act.elevation_loss_meters || 0}m`;
+      document.getElementById('sel-te').textContent = `${act.training_effect_aerobic || 0} / ${act.training_effect_anaerobic || 0}`;
+
+      // Decoupling badge & desc
+      const analytics = act.analytics || {};
+      const decBadge = document.getElementById('sel-decoupling-badge');
+      const decVal = analytics.decoupling_pct;
+      if (decVal !== null && decVal !== undefined) {
+        decBadge.textContent = `${decVal}%`;
+        if (decVal <= 5) {
+          decBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+        } else if (decVal <= 8) {
+          decBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+        } else {
+          decBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30';
+        }
+      } else {
+        decBadge.textContent = 'N/A';
+        decBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-dark-700 text-slate-400';
+      }
+      document.getElementById('sel-decoupling-desc').textContent = analytics.decoupling_status || 'Splits insuficientes para derivar.';
+      document.getElementById('sel-ef-val').innerHTML = `${analytics.efficiency_factor || '--'} <span class="text-xs font-normal text-slate-400">m / latido</span>`;
+
+      // Splits Chart
+      const splits = act.splits || [];
+      if (!charts.splits) charts.splits = echarts.init(document.getElementById('chart-splits'), 'dark');
+      
+      const splitNames = splits.map(s => `Km ${s.split_index}`);
+      const pacesSecs = splits.map(s => s.duration_seconds / (s.distance_meters / 1000));
+      const splitHrs = splits.map(s => s.avg_heart_rate);
+
+      charts.splits.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+          trigger: 'axis',
+          formatter: (params) => {
+            const km = params[0].name;
+            const paceSec = params[0].value;
+            const pMin = Math.floor(paceSec / 60);
+            const pSec = Math.floor(paceSec % 60);
+            const hr = params[1] ? params[1].value : '--';
+            return `<b>${km}</b><br/>⚡ Ritmo: ${pMin}:${pSec < 10 ? '0' : ''}${pSec} /km<br/>❤️ FC Media: ${hr} bpm`;
+          }
+        },
+        legend: { data: ['Ritmo (min/km)', 'FC Media (bpm)'], textStyle: { color: '#94a3b8' } },
+        grid: { left: '3%', right: '4%', bottom: '3%', top: '15%', containLabel: true },
+        xAxis: { type: 'category', data: splitNames, axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: [
+          {
+            type: 'value',
+            name: 'Ritmo',
+            inverse: true, // Inverted: faster is higher up!
+            splitLine: { lineStyle: { color: '#1e293b' } },
+            axisLabel: {
+              formatter: (val) => {
+                const m = Math.floor(val / 60);
+                const s = Math.floor(val % 60);
+                return `${m}:${s < 10 ? '0' : ''}${s}`;
+              }
+            }
+          },
+          {
+            type: 'value',
+            name: 'FC (bpm)',
+            min: 100,
+            splitLine: { show: false }
+          }
+        ],
+        series: [
+          {
+            name: 'Ritmo (min/km)',
+            type: 'bar',
+            color: '#10b981',
+            data: pacesSecs
+          },
+          {
+            name: 'FC Media (bpm)',
+            type: 'line',
+            yAxisIndex: 1,
+            color: '#f43f5e',
+            lineStyle: { width: 3 },
+            data: splitHrs
+          }
+        ]
+      });
+
+      // Zones Chart
+      const zones = act.hr_zones || [];
+      if (!charts.zones) charts.zones = echarts.init(document.getElementById('chart-zones'), 'dark');
+      charts.zones.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item' },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '10%', containLabel: true },
+        xAxis: {
+          type: 'value',
+          axisLabel: { formatter: '{value} min' },
+          splitLine: { lineStyle: { color: '#1e293b' } }
+        },
+        yAxis: {
+          type: 'category',
+          data: zones.map(z => z.zone_name),
+          axisLine: { lineStyle: { color: '#334155' } }
+        },
+        series: [{
+          type: 'bar',
+          data: zones.map(z => ({
+            value: Number((z.seconds_in_zone / 60).toFixed(1)),
+            itemStyle: {
+              color: z.zone_number === 1 ? '#10b981' :
+                     z.zone_number === 2 ? '#3b82f6' :
+                     z.zone_number === 3 ? '#f59e0b' :
+                     z.zone_number === 4 ? '#f97316' : '#ef4444'
+            }
+          }))
+        }]
+      });
+    }
+
+    // Render PMC (Banister & ACWR & Polarized)
+    function renderPmcCharts() {
+      const history = appState.health;
+      if (!history || history.length === 0) return;
+
+      const dates = history.map(d => d.date.slice(5));
+
+      // 1. Full PMC Chart
+      if (!charts.pmcFull) charts.pmcFull = echarts.init(document.getElementById('chart-pmc-full'), 'dark');
+      charts.pmcFull.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        legend: { data: ['Fitness (CTL)', 'Fatigue (ATL)', 'Form (TSB)'], textStyle: { color: '#94a3b8' } },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '12%', containLabel: true },
+        xAxis: { type: 'category', data: dates, axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: { type: 'value', splitLine: { lineStyle: { color: '#1e293b' } } },
+        series: [
+          {
+            name: 'Fitness (CTL)',
+            type: 'line',
+            smooth: true,
+            color: '#06b6d4',
+            lineStyle: { width: 3 },
+            data: history.map(d => d.ctl)
+          },
+          {
+            name: 'Fatigue (ATL)',
+            type: 'line',
+            smooth: true,
+            color: '#f43f5e',
+            lineStyle: { width: 2 },
+            data: history.map(d => d.atl)
+          },
+          {
+            name: 'Form (TSB)',
+            type: 'line',
+            smooth: true,
+            color: '#10b981',
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(16, 185, 129, 0.3)' },
+                { offset: 1, color: 'rgba(16, 185, 129, 0.0)' }
+              ])
+            },
+            data: history.map(d => d.tsb)
+          }
+        ]
+      });
+
+      // 2. ACWR Chart
+      if (!charts.acwr) charts.acwr = echarts.init(document.getElementById('chart-acwr'), 'dark');
+      charts.acwr.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '10%', containLabel: true },
+        xAxis: { type: 'category', data: dates, axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: {
+          type: 'value',
+          min: 0,
+          max: 2.0,
+          splitLine: { lineStyle: { color: '#1e293b' } }
+        },
+        series: [{
+          name: 'ACWR',
+          type: 'line',
+          color: '#f59e0b',
+          lineStyle: { width: 3 },
+          data: history.map(d => d.acwr),
+          markArea: {
+            silent: true,
+            itemStyle: { color: 'rgba(16, 185, 129, 0.1)' },
+            data: [[{ yAxis: 0.8 }, { yAxis: 1.3 }]]
+          }
+        }]
+      });
+
+      // 3. Polarized Donut
+      const pol = appState.summary?.polarized || { pctLow: 78, pctMid: 12, pctHigh: 10 };
+      if (!charts.polarized) charts.polarized = echarts.init(document.getElementById('chart-polarized'), 'dark');
+      charts.polarized.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'item', formatter: '{b}: {c}%' },
+        legend: { bottom: '5%', textStyle: { color: '#94a3b8' } },
+        series: [{
+          name: 'Distribución 80/20',
+          type: 'pie',
+          radius: ['45%', '70%'],
+          avoidLabelOverlap: false,
+          itemStyle: { borderRadius: 8, borderColor: '#101622', borderWidth: 2 },
+          data: [
+            { value: pol.pctLow, name: 'Baja Intensidad (Z1-Z2)', itemStyle: { color: '#10b981' } },
+            { value: pol.pctMid, name: 'Tempo / Umbral (Z3)', itemStyle: { color: '#f59e0b' } },
+            { value: pol.pctHigh, name: 'Alta Intensidad (Z4-Z5)', itemStyle: { color: '#ef4444' } }
+          ]
+        }]
+      });
+    }
+
+    // Render Progression & Best Efforts
+    function renderProgression() {
+      const bests = appState.bests;
+      if (!bests) return;
+
+      const preds = bests.predictions;
+      if (preds) {
+        document.getElementById('pred-5k').textContent = preds.predicted_5k || '--';
+        document.getElementById('pred-10k').textContent = preds.predicted_10k || '--';
+        document.getElementById('pred-half').textContent = preds.predicted_half || '--';
+        document.getElementById('pred-marathon').textContent = preds.predicted_marathon || '--';
+      }
+
+      // Best efforts
+      if (bests.best1k) {
+        document.getElementById('best-1k-val').textContent = `${bests.best1k.paceStr || '--'}`;
+        document.getElementById('best-1k-desc').textContent = `${bests.best1k.date.slice(0, 10)} • ${bests.best1k.activityName || ''}`;
+      }
+      if (bests.best5k) {
+        document.getElementById('best-5k-val').textContent = `${bests.best5k.timeStr || '--'}`;
+        document.getElementById('best-5k-desc').textContent = `${bests.best5k.date.slice(0, 10)} • ${bests.best5k.activityName || ''}`;
+      }
+      if (bests.longestRun) {
+        document.getElementById('best-longest-val').textContent = `${bests.longestRun.km || '--'} km`;
+        document.getElementById('best-longest-desc').textContent = `${bests.longestRun.date.slice(0, 10)} • ${bests.longestRun.activityName || ''}`;
+      }
+
+      // VO2 Max Chart
+      const history = appState.health || [];
+      if (!charts.vo2) charts.vo2 = echarts.init(document.getElementById('chart-vo2'), 'dark');
+      charts.vo2.setOption({
+        backgroundColor: 'transparent',
+        tooltip: { trigger: 'axis' },
+        grid: { left: '3%', right: '3%', bottom: '3%', top: '10%', containLabel: true },
+        xAxis: { type: 'category', data: history.map(d => d.date.slice(5)), axisLine: { lineStyle: { color: '#334155' } } },
+        yAxis: { type: 'value', min: 50, max: 56, splitLine: { lineStyle: { color: '#1e293b' } } },
+        series: [{
+          name: 'VO2 Máx',
+          type: 'line',
+          smooth: true,
+          color: '#eab308',
+          areaStyle: { color: 'rgba(234, 179, 8, 0.1)' },
+          lineStyle: { width: 3 },
+          data: history.map(d => d.vo2_max)
+        }]
+      });
+    }
+
+    // Initialize App
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupLiveSSE();
+      loadAllData();
+    });
+  </script>
+</body>
+</html>

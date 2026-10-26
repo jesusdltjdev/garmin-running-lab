@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "date": "2026-10-13",
+  "timestamp": "2026-10-13T23:59:00+01:00",
+  "readiness": {
+    "score": 75,
+    "level": "HIGH",
+    "recovery_time_hours": 7
+  },
+  "hrv": {
+    "last_night_avg_ms": 95.0,
+    "status": "BALANCED",
+    "baseline_low": 78.0,
+    "baseline_high": 105.0,
+    "seven_day_avg_ms": 97.0
+  },
+  "sleep": {
+    "score": 87,
+    "quality": "GOOD",
+    "duration_hours": 7.75,
+    "deep_minutes": 88,
+    "rem_minutes": 108,
+    "light_minutes": 269,
+    "awake_minutes": 10,
+    "avg_respiration": 16,
+    "avg_spo2": 96
+  },
+  "body_battery": {
+    "morning_level": 91,
+    "overnight_recharge": 74
+  },
+  "rhr": {
+    "resting_hr_bpm": 44,
+    "rhr_vs_baseline_bpm": 0.1
+  },
+  "training_load": {
+    "acute_load": 311,
+    "chronic_load": 270,
+    "training_status": "MAINTAINING_2"
+  },
+  "running_fitness": {
+    "vo2_max": 53.5,
+    "fitness_age": 18.0,
+    "predicted_5k_seconds": 1332,
+    "predicted_10k_seconds": 2817,
+    "predicted_half_marathon_seconds": 6436,
+    "predicted_marathon_seconds": 14310
+  },
+  "coaching_decision": {
+    "traffic_light": "VERDE",
+    "headline": "Recuperación óptima: luz verde para sesión de calidad o volumen",
+    "target_intensity": "Moderada a Alta (Zona 3-5 / Calidad o Tirada Larga)"
+  }
+}

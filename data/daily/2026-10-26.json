@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "date": "2026-10-26",
+  "timestamp": "2026-10-26T17:27:00+01:00",
+  "readiness": {
+    "score": 89,
+    "level": "HIGH",
+    "recovery_time_hours": 0
+  },
+  "hrv": {
+    "last_night_avg_ms": 73,
+    "status": "UNBALANCED",
+    "baseline_low": 80,
+    "baseline_high": 108,
+    "seven_day_avg_ms": 84
+  },
+  "sleep": {
+    "score": 85,
+    "quality": "GOOD",
+    "duration_hours": 8.34,
+    "deep_minutes": 104,
+    "rem_minutes": 82,
+    "light_minutes": 315,
+    "awake_minutes": 3,
+    "avg_respiration": 16,
+    "avg_spo2": 96
+  },
+  "body_battery": {
+    "morning_level": 79,
+    "overnight_recharge": 57
+  },
+  "rhr": {
+    "resting_hr_bpm": 48,
+    "rhr_vs_baseline_bpm": 2.7
+  },
+  "training_load": {
+    "acute_load": 26,
+    "chronic_load": 219,
+    "training_status": "RECOVERY_2"
+  },
+  "running_fitness": {
+    "vo2_max": 53.3,
+    "fitness_age": 18,
+    "predicted_5k_seconds": 1329,
+    "predicted_10k_seconds": 2812,
+    "predicted_half_marathon_seconds": 6421,
+    "predicted_marathon_seconds": 14284
+  },
+  "coaching_decision": {
+    "traffic_light": "AMARILLO",
+    "headline": "Precaución fisiológica: priorizar rodaje aeróbico suave",
+    "target_intensity": "Baja a Moderada (Zona 2 - Base Aeróbica)"
+  }
+}

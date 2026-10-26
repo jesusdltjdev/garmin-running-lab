@@ -1,0 +1,10 @@
+{
+  "name": "garmin-running-dashboard",
+  "version": "1.0.0",
+  "description": "Visualizador web local y reactivo para corredores Garmin",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "activity_id": "23845245530",
+  "name": "Roquetas de Mar - Umbral",
+  "activity_type": "running",
+  "start_time": "2026-08-04T08:41:50.0",
+  "duration_seconds": 2282.453,
+  "distance_meters": 6240.43,
+  "avg_heart_rate": 155,
+  "max_heart_rate": 180,
+  "avg_power": 269,
+  "max_power": 447,
+  "normalised_power": 303,
+  "calories": 432,
+  "elevation_gain_meters": 13,
+  "elevation_loss_meters": 15,
+  "avg_speed_mps": 2.733999967575073,
+  "max_speed_mps": 4.63700008392334,
+  "training_effect_aerobic": 3.4,
+  "training_effect_anaerobic": 1.2,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 382.197,
+      "avg_heart_rate": 136,
+      "avg_speed_mps": 2.615999937057495,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "6:22 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 564.95,
+      "duration_seconds": 217.803,
+      "avg_heart_rate": 146,
+      "avg_speed_mps": 2.5940001010894775,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "6:26 /km"
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 1000,
+      "duration_seconds": 261.817,
+      "avg_heart_rate": 169,
+      "avg_speed_mps": 3.8190000057220463,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "4:22 /km"
+    },
+    {
+      "split_index": 4,
+      "distance_meters": 750.49,
+      "duration_seconds": 218.183,
+      "avg_heart_rate": 175,
+      "avg_speed_mps": 3.440000057220459,
+      "elevation_gain_meters": 4,
+      "pace_min_km": "4:51 /km"
+    },
+    {
+      "split_index": 5,
+      "distance_meters": 61.05,
+      "duration_seconds": 120,
+      "avg_heart_rate": 140,
+      "avg_speed_mps": 0.5090000033378601,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "32:46 /km"
+    },
+    {
+      "split_index": 6,
+      "distance_meters": 1000,
+      "duration_seconds": 274.488,
+      "avg_heart_rate": 168,
+      "avg_speed_mps": 3.6429998874664307,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "4:34 /km"
+    },
+    {
+      "split_index": 7,
+      "distance_meters": 692.92,
+      "duration_seconds": 205.512,
+      "avg_heart_rate": 175,
+      "avg_speed_mps": 3.371999979019165,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "4:57 /km"
+    },
+    {
+      "split_index": 8,
+      "distance_meters": 1000,
+      "duration_seconds": 514.076,
+      "avg_heart_rate": 146,
+      "avg_speed_mps": 1.9450000524520874,
+      "elevation_gain_meters": 4,
+      "pace_min_km": "8:34 /km"
+    },
+    {
+      "split_index": 9,
+      "distance_meters": 165.68,
+      "duration_seconds": 85.924,
+      "avg_heart_rate": 145,
+      "avg_speed_mps": 1.9279999732971191,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "8:39 /km"
+    },
+    {
+      "split_index": 10,
+      "distance_meters": 5.34,
+      "duration_seconds": 2.453,
+      "avg_heart_rate": 144,
+      "avg_speed_mps": 2.1760001182556152,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "7:39 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 231.73,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 1005.66,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 119.0,
+      "zone_low_boundary": 153
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 885.95,
+      "zone_low_boundary": 168
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 184
+    }
+  ],
+  "avg_pace_min_km": "6:06 /km"
+}

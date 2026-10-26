@@ -1,0 +1,109 @@
+{
+  "activity_id": "23779290160",
+  "name": "Villa de Otura - Base",
+  "activity_type": "running",
+  "start_time": "2026-07-29T19:05:29.0",
+  "duration_seconds": 1980.896,
+  "distance_meters": 4572.44,
+  "avg_heart_rate": 146,
+  "max_heart_rate": 152,
+  "avg_power": 232,
+  "max_power": 305,
+  "normalised_power": 233,
+  "calories": 331,
+  "elevation_gain_meters": 41,
+  "elevation_loss_meters": 41,
+  "avg_speed_mps": 2.308000087738037,
+  "max_speed_mps": 3.0510001182556157,
+  "training_effect_aerobic": 2.3,
+  "training_effect_anaerobic": 0.0,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 403.266,
+      "avg_heart_rate": 139,
+      "avg_speed_mps": 2.4800000190734863,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "6:43 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 1000,
+      "duration_seconds": 418.076,
+      "avg_heart_rate": 147,
+      "avg_speed_mps": 2.3919999599456787,
+      "elevation_gain_meters": 3,
+      "pace_min_km": "6:58 /km"
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 1000,
+      "duration_seconds": 431.052,
+      "avg_heart_rate": 148,
+      "avg_speed_mps": 2.319999933242798,
+      "elevation_gain_meters": 7,
+      "pace_min_km": "7:11 /km"
+    },
+    {
+      "split_index": 4,
+      "distance_meters": 1000,
+      "duration_seconds": 477.94,
+      "avg_heart_rate": 148,
+      "avg_speed_mps": 2.0920000076293945,
+      "elevation_gain_meters": 26,
+      "pace_min_km": "7:58 /km"
+    },
+    {
+      "split_index": 5,
+      "distance_meters": 568.66,
+      "duration_seconds": 249.666,
+      "avg_heart_rate": 148,
+      "avg_speed_mps": 2.2780001163482666,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "7:19 /km"
+    },
+    {
+      "split_index": 6,
+      "distance_meters": 3.78,
+      "duration_seconds": 0.896,
+      "avg_heart_rate": 151,
+      "avg_speed_mps": 4.216000080108643,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "3:57 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 54.0,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 1890.35,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 10.0,
+      "zone_low_boundary": 152
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 167
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 183
+    }
+  ],
+  "avg_pace_min_km": "7:13 /km"
+}

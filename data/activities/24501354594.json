@@ -1,0 +1,136 @@
+{
+  "activity_id": "24501354594",
+  "name": "Ogíjares Carrera",
+  "activity_type": "running",
+  "start_time": "2026-09-26T09:05:31.0",
+  "duration_seconds": 3632.806,
+  "distance_meters": 8663.07,
+  "avg_heart_rate": 139,
+  "max_heart_rate": 148,
+  "avg_power": 241,
+  "max_power": 287,
+  "normalised_power": 242,
+  "calories": 606,
+  "elevation_gain_meters": 47,
+  "elevation_loss_meters": 46,
+  "avg_speed_mps": 2.384999990463257,
+  "max_speed_mps": 2.9670000076293945,
+  "training_effect_aerobic": 2.7,
+  "training_effect_anaerobic": 0.0,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 358.043,
+      "avg_heart_rate": 131,
+      "avg_speed_mps": 2.7929999828338623,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "5:58 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 1000,
+      "duration_seconds": 381.581,
+      "avg_heart_rate": 139,
+      "avg_speed_mps": 2.621000051498413,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "6:22 /km"
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 1000,
+      "duration_seconds": 406.67,
+      "avg_heart_rate": 140,
+      "avg_speed_mps": 2.4590001106262207,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "6:47 /km"
+    },
+    {
+      "split_index": 4,
+      "distance_meters": 1000,
+      "duration_seconds": 419.21,
+      "avg_heart_rate": 139,
+      "avg_speed_mps": 2.384999990463257,
+      "elevation_gain_meters": 1,
+      "pace_min_km": "6:59 /km"
+    },
+    {
+      "split_index": 5,
+      "distance_meters": 1000,
+      "duration_seconds": 424.991,
+      "avg_heart_rate": 141,
+      "avg_speed_mps": 2.3529999256134033,
+      "elevation_gain_meters": 2,
+      "pace_min_km": "7:05 /km"
+    },
+    {
+      "split_index": 6,
+      "distance_meters": 1000,
+      "duration_seconds": 454.387,
+      "avg_heart_rate": 142,
+      "avg_speed_mps": 2.2009999752044678,
+      "elevation_gain_meters": 13,
+      "pace_min_km": "7:34 /km"
+    },
+    {
+      "split_index": 7,
+      "distance_meters": 1000,
+      "duration_seconds": 451.894,
+      "avg_heart_rate": 141,
+      "avg_speed_mps": 2.2130000591278076,
+      "elevation_gain_meters": 14,
+      "pace_min_km": "7:32 /km"
+    },
+    {
+      "split_index": 8,
+      "distance_meters": 1000,
+      "duration_seconds": 460.578,
+      "avg_heart_rate": 141,
+      "avg_speed_mps": 2.1710000038146973,
+      "elevation_gain_meters": 16,
+      "pace_min_km": "7:41 /km"
+    },
+    {
+      "split_index": 9,
+      "distance_meters": 663.07,
+      "duration_seconds": 275.452,
+      "avg_heart_rate": 139,
+      "avg_speed_mps": 2.4070000648498535,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "6:55 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 3486.83,
+      "zone_low_boundary": 118
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 106.98,
+      "zone_low_boundary": 145
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 161
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 172
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 181
+    }
+  ],
+  "avg_pace_min_km": "6:59 /km"
+}

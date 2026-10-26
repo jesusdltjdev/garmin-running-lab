@@ -1,0 +1,73 @@
+{
+  "activity_id": "24141428482",
+  "name": "Monteagudo de las Salinas Carrera",
+  "activity_type": "running",
+  "start_time": "2026-08-27T22:40:41.0",
+  "duration_seconds": 368.085,
+  "distance_meters": 1102.32,
+  "avg_heart_rate": 158,
+  "max_heart_rate": 184,
+  "avg_power": 369,
+  "max_power": 483,
+  "normalised_power": 386,
+  "calories": 81,
+  "elevation_gain_meters": 55,
+  "elevation_loss_meters": 10,
+  "avg_speed_mps": 2.994999885559082,
+  "max_speed_mps": 3.687000036239624,
+  "training_effect_aerobic": 2.2,
+  "training_effect_anaerobic": 1.0,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 331.449,
+      "avg_heart_rate": 155,
+      "avg_speed_mps": 3.0169999599456787,
+      "elevation_gain_meters": 44,
+      "pace_min_km": "5:31 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 102.32,
+      "duration_seconds": 36.636,
+      "avg_heart_rate": 183,
+      "avg_speed_mps": 2.7929999828338623,
+      "elevation_gain_meters": 11,
+      "pace_min_km": "5:58 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 68.0,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 165.0,
+      "zone_low_boundary": 153
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 84.87,
+      "zone_low_boundary": 168
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 18.99,
+      "zone_low_boundary": 184
+    }
+  ],
+  "avg_pace_min_km": "5:34 /km"
+}

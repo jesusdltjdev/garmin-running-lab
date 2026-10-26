@@ -1,0 +1,82 @@
+{
+  "activity_id": "23865577538",
+  "name": "Almería Natación en aguas abiertas",
+  "activity_type": "open_water_swimming",
+  "start_time": "2026-08-05T18:56:23.0",
+  "duration_seconds": 1808.005,
+  "distance_meters": 1421.27,
+  "avg_heart_rate": 158,
+  "max_heart_rate": 174,
+  "avg_power": null,
+  "max_power": null,
+  "normalised_power": null,
+  "calories": 398,
+  "elevation_gain_meters": null,
+  "elevation_loss_meters": null,
+  "avg_speed_mps": 0.7860000133514405,
+  "max_speed_mps": 1.6419999599456787,
+  "training_effect_aerobic": 3.2,
+  "training_effect_anaerobic": 1.2,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 500,
+      "duration_seconds": 621.684,
+      "avg_heart_rate": 157,
+      "avg_speed_mps": 0.8040000200271608,
+      "elevation_gain_meters": null,
+      "pace_min_km": null
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 500,
+      "duration_seconds": 668.164,
+      "avg_heart_rate": 158,
+      "avg_speed_mps": 0.7480000257492065,
+      "elevation_gain_meters": null,
+      "pace_min_km": null
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 421.27,
+      "duration_seconds": 518.157,
+      "avg_heart_rate": 158,
+      "avg_speed_mps": 0.8130000233650209,
+      "elevation_gain_meters": null,
+      "pace_min_km": null
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 23.05,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 206.81,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 1418.78,
+      "zone_low_boundary": 153
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 138.0,
+      "zone_low_boundary": 168
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 184
+    }
+  ],
+  "avg_pace_min_km": null
+}

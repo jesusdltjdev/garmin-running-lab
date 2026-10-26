@@ -1,0 +1,163 @@
+{
+  "activity_id": "24114634971",
+  "name": "Monteagudo de las Salinas - VO2 máximo",
+  "activity_type": "running",
+  "start_time": "2026-08-25T20:07:14.0",
+  "duration_seconds": 2672.045,
+  "distance_meters": 6211.25,
+  "avg_heart_rate": 154,
+  "max_heart_rate": 193,
+  "avg_power": 236,
+  "max_power": 551,
+  "normalised_power": 314,
+  "calories": 488,
+  "elevation_gain_meters": 108,
+  "elevation_loss_meters": 101,
+  "avg_speed_mps": 2.325000047683716,
+  "max_speed_mps": 6.644999980926514,
+  "training_effect_aerobic": 3.4,
+  "training_effect_anaerobic": 3.4,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 1000,
+      "duration_seconds": 340.953,
+      "avg_heart_rate": 148,
+      "avg_speed_mps": 2.933000087738037,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "5:41 /km"
+    },
+    {
+      "split_index": 2,
+      "distance_meters": 616.17,
+      "duration_seconds": 259.047,
+      "avg_heart_rate": 150,
+      "avg_speed_mps": 2.378999948501587,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "7:00 /km"
+    },
+    {
+      "split_index": 3,
+      "distance_meters": 1000,
+      "duration_seconds": 235.864,
+      "avg_heart_rate": 179,
+      "avg_speed_mps": 4.239999771118164,
+      "elevation_gain_meters": 16,
+      "pace_min_km": "3:56 /km"
+    },
+    {
+      "split_index": 4,
+      "distance_meters": 16,
+      "duration_seconds": 4.136,
+      "avg_heart_rate": 177,
+      "avg_speed_mps": 3.8689999580383305,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "4:18 /km"
+    },
+    {
+      "split_index": 5,
+      "distance_meters": 26.48,
+      "duration_seconds": 120,
+      "avg_heart_rate": 144,
+      "avg_speed_mps": 0.22100000083446503,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "75:32 /km"
+    },
+    {
+      "split_index": 6,
+      "distance_meters": 788.3,
+      "duration_seconds": 240,
+      "avg_heart_rate": 164,
+      "avg_speed_mps": 3.2850000858306885,
+      "elevation_gain_meters": 8,
+      "pace_min_km": "5:04 /km"
+    },
+    {
+      "split_index": 7,
+      "distance_meters": 20.9,
+      "duration_seconds": 120,
+      "avg_heart_rate": 131,
+      "avg_speed_mps": 0.1739999949932098,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "95:42 /km"
+    },
+    {
+      "split_index": 8,
+      "distance_meters": 793.18,
+      "duration_seconds": 240,
+      "avg_heart_rate": 171,
+      "avg_speed_mps": 3.305000066757202,
+      "elevation_gain_meters": 12,
+      "pace_min_km": "5:03 /km"
+    },
+    {
+      "split_index": 9,
+      "distance_meters": 20.11,
+      "duration_seconds": 120,
+      "avg_heart_rate": 136,
+      "avg_speed_mps": 0.1679999977350235,
+      "elevation_gain_meters": 0,
+      "pace_min_km": "99:27 /km"
+    },
+    {
+      "split_index": 10,
+      "distance_meters": 844.91,
+      "duration_seconds": 240,
+      "avg_heart_rate": 166,
+      "avg_speed_mps": 3.5199999809265137,
+      "elevation_gain_meters": 6,
+      "pace_min_km": "4:44 /km"
+    },
+    {
+      "split_index": 11,
+      "distance_meters": 840.74,
+      "duration_seconds": 600,
+      "avg_heart_rate": 144,
+      "avg_speed_mps": 1.4010000228881836,
+      "elevation_gain_meters": 44,
+      "pace_min_km": "11:54 /km"
+    },
+    {
+      "split_index": 12,
+      "distance_meters": 244.46,
+      "duration_seconds": 152.045,
+      "avg_heart_rate": 146,
+      "avg_speed_mps": 1.6080000400543215,
+      "elevation_gain_meters": 22,
+      "pace_min_km": "10:22 /km"
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 334.04,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 1174.58,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 329.48,
+      "zone_low_boundary": 153
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 573.73,
+      "zone_low_boundary": 168
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 161.0,
+      "zone_low_boundary": 184
+    }
+  ],
+  "avg_pace_min_km": "7:10 /km"
+}

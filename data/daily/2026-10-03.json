@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "date": "2026-10-03",
+  "timestamp": "2026-10-03T23:59:00+01:00",
+  "readiness": {
+    "score": 59,
+    "level": "MODERATE",
+    "recovery_time_hours": 1
+  },
+  "hrv": {
+    "last_night_avg_ms": 77.0,
+    "status": "UNBALANCED",
+    "baseline_low": 77.0,
+    "baseline_high": 105.0,
+    "seven_day_avg_ms": 79.0
+  },
+  "sleep": {
+    "score": 71,
+    "quality": "FAIR",
+    "duration_hours": 6.71,
+    "deep_minutes": 99,
+    "rem_minutes": 27,
+    "light_minutes": 277,
+    "awake_minutes": 1,
+    "avg_respiration": 16,
+    "avg_spo2": 96
+  },
+  "body_battery": {
+    "morning_level": 87,
+    "overnight_recharge": 63
+  },
+  "rhr": {
+    "resting_hr_bpm": 46,
+    "rhr_vs_baseline_bpm": 2.1
+  },
+  "training_load": {
+    "acute_load": 214,
+    "chronic_load": 344,
+    "training_status": "RECOVERY_2"
+  },
+  "running_fitness": {
+    "vo2_max": 54.1,
+    "fitness_age": 18.0,
+    "predicted_5k_seconds": 1332,
+    "predicted_10k_seconds": 2817,
+    "predicted_half_marathon_seconds": 6436,
+    "predicted_marathon_seconds": 14310
+  },
+  "coaching_decision": {
+    "traffic_light": "ROJO",
+    "headline": "Descanso obligatorio: fatiga autonómica o recuperación insuficiente",
+    "target_intensity": "Descanso / Recuperación Pasiva (No correr)"
+  }
+}
