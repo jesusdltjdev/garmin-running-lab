@@ -7,6 +7,9 @@ import { fileURLToPath } from "node:url";
 import {
   buildThresholdProgressionCanvas,
   buildSleepHrvCorrelationCanvas,
+  buildBiomechanicsCanvas,
+  buildIsoHrProgressionCanvas,
+  buildPmcLoadCanvas,
   getOrCreateAiCanvasPayload
 } from "../server/analytics/ai-canvas-engine.mjs";
 import { getBootstrapV2 } from "../server/data-repository.mjs";
@@ -38,6 +41,23 @@ test("AI Canvas Engine: buildSleepHrvCorrelationCanvas returns valid sleep debt 
   assert.ok(canvas.query.includes("deuda de sueño"));
   assert.ok(canvas.charts.length >= 1);
   assert.ok(canvas.kpis.length >= 3);
+});
+
+test("AI Canvas Engine: buildBiomechanicsCanvas returns spring-mass k_leg & GCT options", () => {
+  const boot = getBootstrapV2();
+  const canvas = buildBiomechanicsCanvas(boot.biomechanics_lab);
+  assert.ok(canvas);
+  assert.ok(canvas.query.includes("k_leg"));
+  assert.ok(canvas.charts.length >= 1);
+  assert.ok(canvas.kpis.length >= 4);
+});
+
+test("AI Canvas Engine: buildIsoHrProgressionCanvas returns Iso-HR progression", () => {
+  const boot = getBootstrapV2();
+  const canvas = buildIsoHrProgressionCanvas(boot.actionable_insights);
+  assert.ok(canvas);
+  assert.ok(canvas.query.includes("Iso-FC"));
+  assert.ok(canvas.charts.length >= 1);
 });
 
 test("Data Repository Integration: Bootstrap v2 includes populated ai_canvas", () => {

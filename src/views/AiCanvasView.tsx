@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Sparkles,
   Search,
@@ -29,6 +29,13 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
   const [queryInput, setQueryInput] = useState("");
   const [isQuerying, setIsQuerying] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
+
+  // Keep in sync with server changes and SSE updates
+  useEffect(() => {
+    if (data.ai_canvas) {
+      setLocalCanvas(data.ai_canvas);
+    }
+  }, [data.ai_canvas]);
 
   const canvas = localCanvas || data.ai_canvas || null;
 

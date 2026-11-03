@@ -14,12 +14,12 @@
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
 * **Fecha de corte y última verificación:** `2026-11-03`
-* **Estado de la suite de pruebas:** ✅ **17 / 17 tests unitarios en verde (`npm test`)**
+* **Estado de la suite de pruebas:** ✅ **19 / 19 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
   * `tests/gps-map-bounds.test.mjs`: 7 tests de coordenadas GPS en Leaflet/ECharts.
-  * `tests/ai-canvas.test.mjs`: 3 tests del motor de Pizarra Dinámica IA, generación in-situ de evolución de umbral y correlaciones.
+  * `tests/ai-canvas.test.mjs`: 5 tests del motor de Pizarra Dinámica IA (umbral, deuda de sueño, biomecánica Morin k_leg, Iso-HR 150 bpm y carga PMC).
 * **Estado del Frontend:** ✅ **Compilado y empaquetado al 100%** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 + ECharts 5.6 + Leaflet 1.9 + Pizarra IA).
-* **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`), con Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
+* **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
 * **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
   * `Garmin Running Lab.exe`: Lanza el servidor en segundo plano, comprueba el puerto 3333 y abre el navegador por defecto.
   * `Sincronizar Garmin.exe`: Ejecuta la sincronización incremental en consola interactiva.

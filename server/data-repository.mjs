@@ -18,7 +18,10 @@ import {
   getOrCreateAiCanvasPayload,
   saveAiCanvasPayload,
   buildThresholdProgressionCanvas,
-  buildSleepHrvCorrelationCanvas
+  buildSleepHrvCorrelationCanvas,
+  buildBiomechanicsCanvas,
+  buildIsoHrProgressionCanvas,
+  buildPmcLoadCanvas
 } from "./analytics/ai-canvas-engine.mjs";
 import { detectSyncGaps } from "./sync-gap-detector.mjs";
 
@@ -613,5 +616,8 @@ export {
   getOrCreateAiCanvasPayload,
   saveAiCanvasPayload,
   buildThresholdProgressionCanvas,
-  buildSleepHrvCorrelationCanvas
+  buildSleepHrvCorrelationCanvas,
+  buildBiomechanicsCanvas,
+  buildIsoHrProgressionCanvas,
+  buildPmcLoadCanvas
 };

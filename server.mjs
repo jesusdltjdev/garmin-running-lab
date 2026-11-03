@@ -11,7 +11,10 @@ import {
   evaluateRacePacingStrategy,
   saveAiCanvasPayload,
   buildThresholdProgressionCanvas,
-  buildSleepHrvCorrelationCanvas
+  buildSleepHrvCorrelationCanvas,
+  buildBiomechanicsCanvas,
+  buildIsoHrProgressionCanvas,
+  buildPmcLoadCanvas
 } from "./server/data-repository.mjs";
 import { invokeGarminWorkoutCli, refreshLocalWorkoutsCache } from "./server/mcp-workout-bridge.mjs";
 import { syncIncremental } from "./scripts/sync-incremental.mjs";
@@ -170,8 +173,14 @@ const server = http.createServer(async (req, res) => {
       const boot = getBootstrapV2();
       let generatedCanvas = null;
 
-      if (q.includes("sueño") || q.includes("hrv") || q.includes("vfc") || q.includes("recupera")) {
+      if (q.includes("sueño") || q.includes("hrv") || q.includes("vfc") || q.includes("recupera") || q.includes("dormir")) {
         generatedCanvas = buildSleepHrvCorrelationCanvas(boot.autonomic_series, boot.correlations_dataset);
+      } else if (q.includes("biomecanica") || q.includes("cadencia") || q.includes("gct") || q.includes("k_leg") || q.includes("sobrezancada") || q.includes("zancada") || q.includes("tecnica")) {
+        generatedCanvas = buildBiomechanicsCanvas(boot.biomechanics_lab);
+      } else if (q.includes("iso-fc") || q.includes("aerobico") || q.includes("150") || q.includes("mismo pulso") || q.includes("eficiencia")) {
+        generatedCanvas = buildIsoHrProgressionCanvas(boot.actionable_insights);
+      } else if (q.includes("carga") || q.includes("pmc") || q.includes("fatiga") || q.includes("forma") || q.includes("tsb") || q.includes("ctl") || q.includes("atl") || q.includes("volumen")) {
+        generatedCanvas = buildPmcLoadCanvas(boot.pmc);
       } else {
         generatedCanvas = buildThresholdProgressionCanvas(boot.activities, boot.athlete.profile, boot.performance);
       }
