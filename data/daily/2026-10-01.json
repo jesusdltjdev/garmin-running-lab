@@ -1,16 +1,19 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
+  "schema_version": 2,
   "date": "2026-10-01",
   "timestamp": "2026-10-01T23:59:00+01:00",
   "readiness": {
-    "score": 75,
-    "level": "HIGH",
-    "recovery_time_hours": 4
+    "score": 67,
+    "level": "MODERATE",
+    "recovery_time_hours": 14,
+    "feedback_short": "LISTEN_TO_YOUR_BODY"
   },
   "hrv": {
     "last_night_avg_ms": 78.0,
+    "last_night_5min_high_ms": 125.0,
     "status": "UNBALANCED",
-    "baseline_low": 77.0,
+    "baseline_low": 82.0,
     "baseline_high": 105.0,
     "seven_day_avg_ms": 79.0
   },
@@ -22,20 +25,641 @@
     "rem_minutes": 77,
     "light_minutes": 309,
     "awake_minutes": 12,
-    "avg_respiration": 15,
-    "avg_spo2": 96
+    "nap_minutes": 0,
+    "sleep_need_minutes": 480,
+    "restless_moments": 33,
+    "avg_sleep_stress": 13.0,
+    "avg_respiration": 15.0,
+    "avg_spo2": 96.0,
+    "lowest_spo2": 84,
+    "bedtime_timestamp_local": 1790810881000,
+    "waketime_timestamp_local": 1790841061000,
+    "insight": "POSITIVE_OPTIMAL_STRUCTURE"
+  },
+  "sleep_kinetics": {
+    "hrv_5min_curve": [
+      {
+        "offset_min": 0.0,
+        "hrv_ms": 52.0
+      },
+      {
+        "offset_min": 5.0,
+        "hrv_ms": 48.0
+      },
+      {
+        "offset_min": 10.0,
+        "hrv_ms": 47.0
+      },
+      {
+        "offset_min": 15.0,
+        "hrv_ms": 47.0
+      },
+      {
+        "offset_min": 20.0,
+        "hrv_ms": 45.0
+      },
+      {
+        "offset_min": 25.0,
+        "hrv_ms": 67.0
+      },
+      {
+        "offset_min": 30.0,
+        "hrv_ms": 58.0
+      },
+      {
+        "offset_min": 35.0,
+        "hrv_ms": 47.0
+      },
+      {
+        "offset_min": 40.0,
+        "hrv_ms": 52.0
+      },
+      {
+        "offset_min": 45.0,
+        "hrv_ms": 45.0
+      },
+      {
+        "offset_min": 50.0,
+        "hrv_ms": 62.0
+      },
+      {
+        "offset_min": 55.0,
+        "hrv_ms": 72.0
+      },
+      {
+        "offset_min": 60.0,
+        "hrv_ms": 56.0
+      },
+      {
+        "offset_min": 65.0,
+        "hrv_ms": 57.0
+      },
+      {
+        "offset_min": 70.0,
+        "hrv_ms": 55.0
+      },
+      {
+        "offset_min": 75.0,
+        "hrv_ms": 57.0
+      },
+      {
+        "offset_min": 80.0,
+        "hrv_ms": 74.0
+      },
+      {
+        "offset_min": 85.0,
+        "hrv_ms": 61.0
+      },
+      {
+        "offset_min": 90.0,
+        "hrv_ms": 74.0
+      },
+      {
+        "offset_min": 95.0,
+        "hrv_ms": 44.0
+      },
+      {
+        "offset_min": 105.0,
+        "hrv_ms": 34.0
+      },
+      {
+        "offset_min": 110.0,
+        "hrv_ms": 22.0
+      },
+      {
+        "offset_min": 115.0,
+        "hrv_ms": 36.0
+      },
+      {
+        "offset_min": 120.0,
+        "hrv_ms": 115.0
+      },
+      {
+        "offset_min": 125.0,
+        "hrv_ms": 89.0
+      },
+      {
+        "offset_min": 130.0,
+        "hrv_ms": 85.0
+      },
+      {
+        "offset_min": 135.0,
+        "hrv_ms": 66.0
+      },
+      {
+        "offset_min": 140.0,
+        "hrv_ms": 89.0
+      },
+      {
+        "offset_min": 145.0,
+        "hrv_ms": 78.0
+      },
+      {
+        "offset_min": 150.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 155.0,
+        "hrv_ms": 88.0
+      },
+      {
+        "offset_min": 160.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 165.1,
+        "hrv_ms": 78.0
+      },
+      {
+        "offset_min": 170.0,
+        "hrv_ms": 76.0
+      },
+      {
+        "offset_min": 175.0,
+        "hrv_ms": 77.0
+      },
+      {
+        "offset_min": 180.0,
+        "hrv_ms": 75.0
+      },
+      {
+        "offset_min": 185.0,
+        "hrv_ms": 77.0
+      },
+      {
+        "offset_min": 190.0,
+        "hrv_ms": 75.0
+      },
+      {
+        "offset_min": 195.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 200.0,
+        "hrv_ms": 76.0
+      },
+      {
+        "offset_min": 205.0,
+        "hrv_ms": 80.0
+      },
+      {
+        "offset_min": 210.0,
+        "hrv_ms": 85.0
+      },
+      {
+        "offset_min": 215.0,
+        "hrv_ms": 87.0
+      },
+      {
+        "offset_min": 220.0,
+        "hrv_ms": 85.0
+      },
+      {
+        "offset_min": 225.0,
+        "hrv_ms": 84.0
+      },
+      {
+        "offset_min": 230.0,
+        "hrv_ms": 110.0
+      },
+      {
+        "offset_min": 235.0,
+        "hrv_ms": 92.0
+      },
+      {
+        "offset_min": 240.0,
+        "hrv_ms": 102.0
+      },
+      {
+        "offset_min": 245.0,
+        "hrv_ms": 105.0
+      },
+      {
+        "offset_min": 250.0,
+        "hrv_ms": 94.0
+      },
+      {
+        "offset_min": 255.0,
+        "hrv_ms": 69.0
+      },
+      {
+        "offset_min": 260.0,
+        "hrv_ms": 84.0
+      },
+      {
+        "offset_min": 265.0,
+        "hrv_ms": 84.0
+      },
+      {
+        "offset_min": 275.0,
+        "hrv_ms": 93.0
+      },
+      {
+        "offset_min": 280.0,
+        "hrv_ms": 73.0
+      },
+      {
+        "offset_min": 285.0,
+        "hrv_ms": 89.0
+      },
+      {
+        "offset_min": 290.0,
+        "hrv_ms": 81.0
+      },
+      {
+        "offset_min": 295.0,
+        "hrv_ms": 67.0
+      },
+      {
+        "offset_min": 300.0,
+        "hrv_ms": 63.0
+      },
+      {
+        "offset_min": 305.0,
+        "hrv_ms": 91.0
+      },
+      {
+        "offset_min": 310.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 315.0,
+        "hrv_ms": 84.0
+      },
+      {
+        "offset_min": 320.0,
+        "hrv_ms": 89.0
+      },
+      {
+        "offset_min": 325.0,
+        "hrv_ms": 73.0
+      },
+      {
+        "offset_min": 330.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 335.0,
+        "hrv_ms": 75.0
+      },
+      {
+        "offset_min": 340.0,
+        "hrv_ms": 85.0
+      },
+      {
+        "offset_min": 345.0,
+        "hrv_ms": 100.0
+      },
+      {
+        "offset_min": 350.0,
+        "hrv_ms": 89.0
+      },
+      {
+        "offset_min": 355.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 360.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 365.0,
+        "hrv_ms": 75.0
+      },
+      {
+        "offset_min": 370.0,
+        "hrv_ms": 76.0
+      },
+      {
+        "offset_min": 375.0,
+        "hrv_ms": 86.0
+      },
+      {
+        "offset_min": 380.0,
+        "hrv_ms": 76.0
+      },
+      {
+        "offset_min": 385.0,
+        "hrv_ms": 72.0
+      },
+      {
+        "offset_min": 390.0,
+        "hrv_ms": 70.0
+      },
+      {
+        "offset_min": 395.0,
+        "hrv_ms": 70.0
+      },
+      {
+        "offset_min": 400.0,
+        "hrv_ms": 89.0
+      },
+      {
+        "offset_min": 405.0,
+        "hrv_ms": 69.0
+      },
+      {
+        "offset_min": 410.0,
+        "hrv_ms": 69.0
+      },
+      {
+        "offset_min": 415.0,
+        "hrv_ms": 69.0
+      },
+      {
+        "offset_min": 420.0,
+        "hrv_ms": 71.0
+      },
+      {
+        "offset_min": 425.0,
+        "hrv_ms": 83.0
+      },
+      {
+        "offset_min": 430.0,
+        "hrv_ms": 105.0
+      },
+      {
+        "offset_min": 435.0,
+        "hrv_ms": 107.0
+      },
+      {
+        "offset_min": 440.0,
+        "hrv_ms": 125.0
+      },
+      {
+        "offset_min": 445.0,
+        "hrv_ms": 102.0
+      },
+      {
+        "offset_min": 450.0,
+        "hrv_ms": 97.0
+      },
+      {
+        "offset_min": 455.0,
+        "hrv_ms": 72.0
+      },
+      {
+        "offset_min": 460.0,
+        "hrv_ms": 82.0
+      },
+      {
+        "offset_min": 465.0,
+        "hrv_ms": 94.0
+      },
+      {
+        "offset_min": 470.0,
+        "hrv_ms": 87.0
+      },
+      {
+        "offset_min": 475.0,
+        "hrv_ms": 86.0
+      },
+      {
+        "offset_min": 480.0,
+        "hrv_ms": 87.0
+      },
+      {
+        "offset_min": 485.0,
+        "hrv_ms": 75.0
+      },
+      {
+        "offset_min": 490.0,
+        "hrv_ms": 88.0
+      },
+      {
+        "offset_min": 495.0,
+        "hrv_ms": 90.0
+      }
+    ],
+    "hypnogram": [
+      {
+        "start": ":28:",
+        "start_iso": "2026-09-30T21:28:01.0",
+        "end_iso": "2026-09-30T21:34:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":34:",
+        "start_iso": "2026-09-30T21:34:01.0",
+        "end_iso": "2026-09-30T21:53:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":53:",
+        "start_iso": "2026-09-30T21:53:01.0",
+        "end_iso": "2026-09-30T21:54:01.0",
+        "stage": 3
+      },
+      {
+        "start": ":54:",
+        "start_iso": "2026-09-30T21:54:01.0",
+        "end_iso": "2026-09-30T22:07:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":07:",
+        "start_iso": "2026-09-30T22:07:01.0",
+        "end_iso": "2026-09-30T22:20:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":20:",
+        "start_iso": "2026-09-30T22:20:01.0",
+        "end_iso": "2026-09-30T22:21:01.0",
+        "stage": 3
+      },
+      {
+        "start": ":21:",
+        "start_iso": "2026-09-30T22:21:01.0",
+        "end_iso": "2026-09-30T22:30:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":30:",
+        "start_iso": "2026-09-30T22:30:01.0",
+        "end_iso": "2026-09-30T22:47:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":47:",
+        "start_iso": "2026-09-30T22:47:01.0",
+        "end_iso": "2026-09-30T22:55:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":55:",
+        "start_iso": "2026-09-30T22:55:01.0",
+        "end_iso": "2026-09-30T22:56:01.0",
+        "stage": 3
+      },
+      {
+        "start": ":56:",
+        "start_iso": "2026-09-30T22:56:01.0",
+        "end_iso": "2026-09-30T23:13:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":13:",
+        "start_iso": "2026-09-30T23:13:01.0",
+        "end_iso": "2026-09-30T23:29:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":29:",
+        "start_iso": "2026-09-30T23:29:01.0",
+        "end_iso": "2026-09-30T23:39:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":39:",
+        "start_iso": "2026-09-30T23:39:01.0",
+        "end_iso": "2026-09-30T23:50:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":50:",
+        "start_iso": "2026-09-30T23:50:01.0",
+        "end_iso": "2026-10-01T00:18:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":18:",
+        "start_iso": "2026-10-01T00:18:01.0",
+        "end_iso": "2026-10-01T00:35:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":35:",
+        "start_iso": "2026-10-01T00:35:01.0",
+        "end_iso": "2026-10-01T00:52:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":52:",
+        "start_iso": "2026-10-01T00:52:01.0",
+        "end_iso": "2026-10-01T01:04:01.0",
+        "stage": 0
+      },
+      {
+        "start": ":04:",
+        "start_iso": "2026-10-01T01:04:01.0",
+        "end_iso": "2026-10-01T01:42:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":42:",
+        "start_iso": "2026-10-01T01:42:01.0",
+        "end_iso": "2026-10-01T02:11:01.0",
+        "stage": 2
+      },
+      {
+        "start": ":11:",
+        "start_iso": "2026-10-01T02:11:01.0",
+        "end_iso": "2026-10-01T02:47:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":47:",
+        "start_iso": "2026-10-01T02:47:01.0",
+        "end_iso": "2026-10-01T02:51:01.0",
+        "stage": 3
+      },
+      {
+        "start": ":51:",
+        "start_iso": "2026-10-01T02:51:01.0",
+        "end_iso": "2026-10-01T03:07:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":07:",
+        "start_iso": "2026-10-01T03:07:01.0",
+        "end_iso": "2026-10-01T03:11:01.0",
+        "stage": 3
+      },
+      {
+        "start": ":11:",
+        "start_iso": "2026-10-01T03:11:01.0",
+        "end_iso": "2026-10-01T03:23:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":23:",
+        "start_iso": "2026-10-01T03:23:01.0",
+        "end_iso": "2026-10-01T04:00:01.0",
+        "stage": 2
+      },
+      {
+        "start": ":00:",
+        "start_iso": "2026-10-01T04:00:01.0",
+        "end_iso": "2026-10-01T04:35:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":35:",
+        "start_iso": "2026-10-01T04:35:01.0",
+        "end_iso": "2026-10-01T04:36:01.0",
+        "stage": 3
+      },
+      {
+        "start": ":36:",
+        "start_iso": "2026-10-01T04:36:01.0",
+        "end_iso": "2026-10-01T05:01:01.0",
+        "stage": 1
+      },
+      {
+        "start": ":01:",
+        "start_iso": "2026-10-01T05:01:01.0",
+        "end_iso": "2026-10-01T05:12:01.0",
+        "stage": 2
+      },
+      {
+        "start": ":12:",
+        "start_iso": "2026-10-01T05:12:01.0",
+        "end_iso": "2026-10-01T05:51:01.0",
+        "stage": 1
+      }
+    ]
   },
   "body_battery": {
     "morning_level": 93,
-    "overnight_recharge": 77
+    "lowest_level": 18,
+    "overnight_recharge": 77,
+    "daily_drain": 76
   },
   "rhr": {
     "resting_hr_bpm": 44,
-    "rhr_vs_baseline_bpm": 0.1
+    "rhr_vs_baseline_bpm": 0.0,
+    "max_hr_day_bpm": 130,
+    "min_hr_day_bpm": 40
+  },
+  "stress": {
+    "avg_stress": 31,
+    "max_stress": 97,
+    "rest_minutes": 567,
+    "low_minutes": 230,
+    "medium_minutes": 139,
+    "high_minutes": 72
+  },
+  "respiration": {
+    "avg_sleep_brpm": 15.0,
+    "avg_waking_brpm": 14.0,
+    "lowest_brpm": 7.0,
+    "highest_brpm": 20.0
+  },
+  "steps_neat": {
+    "total_steps": 16026,
+    "step_goal": 10980,
+    "total_calories": 2570,
+    "active_calories": 522,
+    "bmr_calories": 2048,
+    "floors_climbed": 53.5,
+    "moderate_intensity_min": 0,
+    "vigorous_intensity_min": 0
   },
   "training_load": {
-    "acute_load": 344,
-    "chronic_load": 369,
+    "acute_load": 344.0,
+    "chronic_load": 369.0,
+    "garmin_acwr": 0.9,
     "training_status": "MAINTAINING_3"
   },
   "running_fitness": {

@@ -1,0 +1,38 @@
+[
+  {
+    "workout_id": "1707770047",
+    "name": "Easy Run",
+    "description": null,
+    "sport": "running",
+    "estimated_duration_sec": 3215,
+    "estimated_distance_m": 8044.0,
+    "updated_at": "2026-09-23T18:37:57.0"
+  },
+  {
+    "workout_id": "1707767525",
+    "name": "Long Run",
+    "description": null,
+    "sport": "running",
+    "estimated_duration_sec": 4800,
+    "estimated_distance_m": 12009.0,
+    "updated_at": "2026-09-23T18:33:13.0"
+  },
+  {
+    "workout_id": "1707765561",
+    "name": "Umbral",
+    "description": null,
+    "sport": "running",
+    "estimated_duration_sec": 3120,
+    "estimated_distance_m": 7806.0,
+    "updated_at": "2026-09-23T18:29:28.0"
+  },
+  {
+    "workout_id": "1707762643",
+    "name": "VO2 Max",
+    "description": null,
+    "sport": "running",
+    "estimated_duration_sec": 2610,
+    "estimated_distance_m": 7654.0,
+    "updated_at": "2026-09-23T20:22:28.0"
+  }
+]

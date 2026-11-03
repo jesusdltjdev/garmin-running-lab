@@ -1,0 +1,90 @@
+{
+  "updated_at": "2026-11-03T11:45:07.434296",
+  "user_id": 148206728,
+  "gender": "MALE",
+  "birth_date": "2004-12-29",
+  "height_cm": 172.0,
+  "leg_length_m": 0.9116,
+  "weight_kg": 70.9,
+  "vo2_max_running": 53.1,
+  "thresholds": {
+    "lthr_bpm": 178,
+    "ltp_speed_mps": 3.5833,
+    "ltp_pace_min_km": "4:39 /km",
+    "rftp_watts": 352,
+    "rftp_w_per_kg": 4.96,
+    "max_hr_bpm": 199,
+    "resting_hr_bpm": 45,
+    "lt_detected_at": "2026-10-15T10:37:32.153"
+  },
+  "hr_zones_config": {
+    "method": "LACTATE_THRESHOLD",
+    "z1_floor": 117,
+    "z2_floor": 145,
+    "z3_floor": 161,
+    "z4_floor": 169,
+    "z5_floor": 181,
+    "max_hr": 199
+  },
+  "schedule_preferences": {
+    "available_days": [
+      "MONDAY",
+      "SATURDAY",
+      "THURSDAY",
+      "SUNDAY",
+      "WEDNESDAY"
+    ],
+    "preferred_long_days": [
+      "SATURDAY",
+      "THURSDAY"
+    ],
+    "sleep_start_sec": 84600,
+    "wake_time_sec": 28800
+  },
+  "primary_device": {
+    "device_id": 3529528726,
+    "name": "Forerunner 265",
+    "image_url": "https://res.garmin.com/en/products/010-02810-10/v/c1_01_md.png"
+  },
+  "load_focus_4w": {
+    "calendar_date": "2026-11-03",
+    "aerobic_low": 333.4,
+    "aerobic_low_target_min": 207.0,
+    "aerobic_low_target_max": 470.0,
+    "aerobic_high": 290.6,
+    "aerobic_high_target_min": 274.0,
+    "aerobic_high_target_max": 536.0,
+    "anaerobic": 89.1,
+    "anaerobic_target_min": 0.0,
+    "anaerobic_target_max": 262.0,
+    "feedback_phrase": "BALANCED"
+  },
+  "race_predictions": {
+    "5k": 1336,
+    "10k": 2830,
+    "half_marathon": 6479,
+    "marathon": 14361,
+    "calendar_date": "2026-11-03"
+  },
+  "endurance_score": null,
+  "hill_score": null,
+  "body_composition_history": [
+    {
+      "date": "2026-09-01",
+      "weight_kg": 70.9,
+      "body_fat_pct": null,
+      "body_water_pct": null,
+      "muscle_mass_kg": null,
+      "bmi": null
+    },
+    {
+      "date": "2026-08-31",
+      "weight_kg": 71.6,
+      "body_fat_pct": null,
+      "body_water_pct": null,
+      "muscle_mass_kg": null,
+      "bmi": null
+    }
+  ],
+  "gear": []
+}

@@ -2,331 +2,95 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  getBootstrapV2,
+  getActivityFullV2,
+  getDailyFullV2,
+  loadMarkdownReports,
+  invalidateRepositoryCache,
+  evaluateRacePacingStrategy
+} from "./server/data-repository.mjs";
+import { invokeGarminWorkoutCli, refreshLocalWorkoutsCache } from "./server/mcp-workout-bridge.mjs";
+import { syncIncremental } from "./scripts/sync-incremental.mjs";
+import { detectSyncGaps } from "./server/sync-gap-detector.mjs";
+import { formatDuration } from "./server/analytics/math-utils.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = process.env.PORT || 3333;
+const PORT = Number(process.env.PORT) || 3333;
 const dataDir = path.join(__dirname, "data");
-const activitiesDir = path.join(dataDir, "activities");
-const dailyDir = path.join(dataDir, "daily");
-const historyCsvPath = path.join(dataDir, "history.csv");
-const activitiesIndexPath = path.join(activitiesDir, "_index.json");
+const reportsDir = path.join(__dirname, "reports");
+const distDir = path.join(__dirname, "dist");
 const publicDir = path.join(__dirname, "public");
 
-// SSE Clients for live reloading
+// SSE Clients for reactive reload & live sync progress
 const sseClients = new Set();
+let isSyncRunning = false;
 
-function broadcastReload() {
-  const payload = JSON.stringify({ timestamp: Date.now() });
+function broadcastEvent(eventName, dataObj) {
+  const payload = JSON.stringify(dataObj);
   for (const client of sseClients) {
     try {
-      client.write(`event: reload\ndata: ${payload}\n\n`);
+      client.write(`event: ${eventName}\ndata: ${payload}\n\n`);
     } catch {
       sseClients.delete(client);
     }
   }
 }
 
-// Watch data folder for changes with debouncing
+// Watch data/ and reports/ for changes with debouncing
 let debounceTimer = null;
-if (fs.existsSync(dataDir)) {
-  try {
-    fs.watch(dataDir, { recursive: true }, (eventType, filename) => {
-      if (!filename || filename.endsWith(".tmp")) return;
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        console.log(`[Watcher] Cambio detectado en ${filename} (${eventType}). Notificando a la web...`);
-        broadcastReload();
-      }, 300);
-    });
-    console.log(`[Watcher] Observando cambios en tiempo real en ${dataDir}`);
-  } catch (err) {
-    console.warn("[Watcher] No se pudo inicializar fs.watch recursivo:", err.message);
-  }
-}
-
-// --- Analytical Data Engine ---
-
-function parseHistoryCsv() {
-  if (!fs.existsSync(historyCsvPath)) return [];
-  const content = fs.readFileSync(historyCsvPath, "utf-8").trim();
-  const lines = content.split("\n");
-  if (lines.length < 2) return [];
-  
-  const headers = lines[0].split(",").map(h => h.trim());
-  const rows = lines.slice(1).map(line => {
-    const parts = line.split(",").map(p => p.trim());
-    const row = {};
-    headers.forEach((h, i) => {
-      row[h] = parts[i] || "";
-    });
-    return {
-      date: row.date,
-      readiness_score: Number(row.readiness_score) || 0,
-      hrv_avg_ms: Number(row.hrv_avg_ms) || 0,
-      hrv_status: row.hrv_status || "BALANCED",
-      sleep_score: Number(row.sleep_score) || 0,
-      sleep_hours: Number(row.sleep_hours) || 0,
-      deep_sleep_min: Number(row.deep_sleep_min) || 0,
-      rem_sleep_min: Number(row.rem_sleep_min) || 0,
-      body_battery: Number(row.body_battery) || 0,
-      rhr_bpm: Number(row.rhr_bpm) || 0,
-      rhr_delta: Number(row.rhr_delta) || 0,
-      acute_load: Number(row.acute_load) || 0,
-      vo2_max: Number(row.vo2_max) || 0,
-      traffic_light: row.traffic_light || "VERDE"
-    };
-  });
-
-  // Calculate Banister PMC (CTL, ATL, TSB, ACWR)
-  if (rows.length > 0) {
-    let ctl = rows[0].acute_load || 100;
-    let atl = rows[0].acute_load || 100;
-    for (let i = 0; i < rows.length; i++) {
-      const load = rows[i].acute_load;
-      ctl = ctl + (load - ctl) * (1 - Math.exp(-1 / 42));
-      atl = atl + (load - atl) * (1 - Math.exp(-1 / 7));
-      const tsb = ctl - atl;
-      const acwr = ctl > 0 ? atl / ctl : 1.0;
-      rows[i].ctl = Math.round(ctl);
-      rows[i].atl = Math.round(atl);
-      rows[i].tsb = Math.round(tsb);
-      rows[i].acwr = Number(acwr.toFixed(2));
-
-      // Calculate HRV Rolling Baseline (30-day window) & Z-Score
-      const startIdx = Math.max(0, i - 29);
-      const windowHrv = rows.slice(startIdx, i + 1).map(r => r.hrv_avg_ms).filter(v => v > 0);
-      if (windowHrv.length > 0) {
-        const mean = windowHrv.reduce((a, b) => a + b, 0) / windowHrv.length;
-        const variance = windowHrv.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / windowHrv.length;
-        const stdDev = Math.sqrt(variance);
-        rows[i].hrv_baseline_mean = Math.round(mean);
-        rows[i].hrv_z_score = stdDev > 0 ? Number(((rows[i].hrv_avg_ms - mean) / stdDev).toFixed(2)) : 0;
-      } else {
-        rows[i].hrv_baseline_mean = rows[i].hrv_avg_ms;
-        rows[i].hrv_z_score = 0;
-      }
-    }
-  }
-
-  return rows;
-}
-
-function getLatestDaily() {
-  const history = parseHistoryCsv();
-  if (history.length === 0) return null;
-  const latestDate = history[history.length - 1].date;
-  const filePath = path.join(dailyDir, `${latestDate}.json`);
-  if (fs.existsSync(filePath)) {
+for (const watchTarget of [dataDir, reportsDir]) {
+  if (fs.existsSync(watchTarget)) {
     try {
-      return JSON.parse(fs.readFileSync(filePath, "utf-8"));
-    } catch {
-      return null;
+      fs.watch(watchTarget, { recursive: true }, (eventType, filename) => {
+        if (!filename || filename.endsWith(".tmp")) return;
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          invalidateRepositoryCache();
+          broadcastEvent("reload", { timestamp: Date.now(), file: filename, eventType });
+        }, 280);
+      });
+    } catch (err) {
+      console.warn(`[Watcher] No se pudo observar ${watchTarget}:`, err.message);
     }
   }
-  return null;
 }
 
-function getActivitiesIndex() {
-  if (!fs.existsSync(activitiesIndexPath)) return [];
-  try {
-    return JSON.parse(fs.readFileSync(activitiesIndexPath, "utf-8"));
-  } catch {
-    return [];
-  }
+function sendJson(res, statusCode, payload) {
+  res.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" });
+  res.end(JSON.stringify(payload));
 }
 
-function calculateActivityAnalytics(act) {
-  const splits = act.splits || [];
-  let decoupling_pct = null;
-  let decoupling_status = "Datos insuficientes";
-
-  if (splits.length >= 2) {
-    const mid = Math.floor(splits.length / 2);
-    const h1 = splits.slice(0, mid);
-    const h2 = splits.slice(mid);
-    const r1 = h1.reduce((s, sp) => s + (sp.avg_speed_mps / (sp.avg_heart_rate || 140)), 0) / h1.length;
-    const r2 = h2.reduce((s, sp) => s + (sp.avg_speed_mps / (sp.avg_heart_rate || 140)), 0) / h2.length;
-    
-    if (r1 > 0) {
-      decoupling_pct = Number((((r1 - r2) / r1) * 100).toFixed(2));
-      if (decoupling_pct < 0) {
-        decoupling_status = "Negativo / Progresivo (Aceleración y mayor eficiencia final)";
-      } else if (decoupling_pct <= 5) {
-        decoupling_status = "Excelente (Base aeróbica sólida, sin deriva cardíaca)";
-      } else if (decoupling_pct <= 8) {
-        decoupling_status = "Aceptable (Ligera fatiga o deriva cardiovascular normal)";
-      } else {
-        decoupling_status = "Elevado (Deriva cardíaca notable por calor, deshidratación o falta de fondo)";
+function readRequestBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk.toString("utf-8");
+      if (raw.length > 2_000_000) {
+        reject(new Error("Payload demasiado grande"));
       }
-    }
-  }
-
-  // Efficiency factor: meters / heartbeat
-  let efficiency_factor = null;
-  if (act.avg_speed_mps && act.avg_heart_rate) {
-    efficiency_factor = Number(((act.avg_speed_mps * 60) / act.avg_heart_rate).toFixed(2));
-  }
-
-  return {
-    decoupling_pct,
-    decoupling_status,
-    efficiency_factor
-  };
-}
-
-function getWeeklyVolume() {
-  const activities = getActivitiesIndex();
-  // Assume latest activity date as reference point
-  if (activities.length === 0) return { currentWeekKm: 0, prevWeekKm: 0, runsThisWeek: 0 };
-  
-  const latestDate = new Date(activities[0].start_time);
-  const sevenDaysAgo = new Date(latestDate.getTime() - 7 * 24 * 60 * 60 * 1000);
-  const fourteenDaysAgo = new Date(latestDate.getTime() - 14 * 24 * 60 * 60 * 1000);
-
-  let currentWeekKm = 0;
-  let prevWeekKm = 0;
-  let runsThisWeek = 0;
-
-  for (const act of activities) {
-    const actDate = new Date(act.start_time);
-    if (actDate >= sevenDaysAgo && actDate <= latestDate) {
-      currentWeekKm += act.distance_km || 0;
-      runsThisWeek++;
-    } else if (actDate >= fourteenDaysAgo && actDate < sevenDaysAgo) {
-      prevWeekKm += act.distance_km || 0;
-    }
-  }
-
-  return {
-    currentWeekKm: Number(currentWeekKm.toFixed(1)),
-    prevWeekKm: Number(prevWeekKm.toFixed(1)),
-    runsThisWeek
-  };
-}
-
-function getPolarizedDistribution() {
-  const activities = getActivitiesIndex();
-  let z1_2 = 0;
-  let z3 = 0;
-  let z4_5 = 0;
-  let totalTime = 0;
-
-  for (const item of activities) {
-    const actPath = path.join(activitiesDir, `${item.activity_id}.json`);
-    if (fs.existsSync(actPath)) {
+    });
+    req.on("end", () => {
+      if (!raw.trim()) return resolve({});
       try {
-        const act = JSON.parse(fs.readFileSync(actPath, "utf-8"));
-        if (act.hr_zones && act.hr_zones.length > 0) {
-          for (const z of act.hr_zones) {
-            const secs = z.seconds_in_zone || 0;
-            totalTime += secs;
-            if (z.zone_number <= 2) z1_2 += secs;
-            else if (z.zone_number === 3) z3 += secs;
-            else z4_5 += secs;
-          }
-        }
-      } catch {}
-    }
-  }
-
-  const pctLow = totalTime > 0 ? Number(((z1_2 / totalTime) * 100).toFixed(1)) : 80;
-  const pctMid = totalTime > 0 ? Number(((z3 / totalTime) * 100).toFixed(1)) : 10;
-  const pctHigh = totalTime > 0 ? Number(((z4_5 / totalTime) * 100).toFixed(1)) : 10;
-
-  return {
-    pctLow,
-    pctMid,
-    pctHigh,
-    totalHours: Number((totalTime / 3600).toFixed(1)),
-    isPolarized: pctLow >= 75
-  };
-}
-
-function getBestEfforts() {
-  const index = getActivitiesIndex();
-  let best1k = { paceSeconds: 9999, paceStr: "N/A", date: "", activityName: "" };
-  let best5k = { durationSeconds: 999999, timeStr: "N/A", date: "", activityName: "" };
-  let longestRun = { km: 0, date: "", activityName: "" };
-  let maxElevation = { gain: 0, date: "", activityName: "" };
-
-  for (const item of index) {
-    if ((item.distance_km || 0) > longestRun.km) {
-      longestRun = { km: item.distance_km, date: item.start_time, activityName: item.name };
-    }
-    const actPath = path.join(activitiesDir, `${item.activity_id}.json`);
-    if (fs.existsSync(actPath)) {
-      try {
-        const act = JSON.parse(fs.readFileSync(actPath, "utf-8"));
-        if ((act.elevation_gain_meters || 0) > maxElevation.gain) {
-          maxElevation = { gain: act.elevation_gain_meters, date: act.start_time, activityName: act.name };
-        }
-        (act.splits || []).forEach(sp => {
-          if (sp.distance_meters >= 950 && sp.distance_meters <= 1050) {
-            if (sp.duration_seconds < best1k.paceSeconds) {
-              best1k = {
-                paceSeconds: sp.duration_seconds,
-                paceStr: sp.pace_min_km,
-                date: act.start_time,
-                activityName: act.name
-              };
-            }
-          }
-        });
-        if (act.distance_meters >= 4800 && act.distance_meters <= 5500) {
-          if (act.duration_seconds < best5k.durationSeconds) {
-            const mins = Math.floor(act.duration_seconds / 60);
-            const secs = Math.floor(act.duration_seconds % 60);
-            best5k = {
-              durationSeconds: act.duration_seconds,
-              timeStr: `${mins}:${secs < 10 ? "0" : ""}${secs}`,
-              date: act.start_time,
-              activityName: act.name
-            };
-          }
-        }
-      } catch {}
-    }
-  }
-
-  const latestDaily = getLatestDaily();
-  const predictions = latestDaily?.running_fitness ? {
-    vo2_max: latestDaily.running_fitness.vo2_max,
-    fitness_age: latestDaily.running_fitness.fitness_age,
-    predicted_5k: formatSeconds(latestDaily.running_fitness.predicted_5k_seconds),
-    predicted_10k: formatSeconds(latestDaily.running_fitness.predicted_10k_seconds),
-    predicted_half: formatSeconds(latestDaily.running_fitness.predicted_half_marathon_seconds),
-    predicted_marathon: formatSeconds(latestDaily.running_fitness.predicted_marathon_seconds)
-  } : null;
-
-  return {
-    best1k,
-    best5k,
-    longestRun,
-    maxElevation,
-    predictions
-  };
-}
-
-function formatSeconds(secs) {
-  if (!secs) return "N/A";
-  const hours = Math.floor(secs / 3600);
-  const minutes = Math.floor((secs % 3600) / 60);
-  const seconds = Math.floor(secs % 60);
-  if (hours > 0) {
-    return `${hours}h ${minutes < 10 ? "0" : ""}${minutes}m ${seconds < 10 ? "0" : ""}${seconds}s`;
-  }
-  return `${minutes}m ${seconds < 10 ? "0" : ""}${seconds}s`;
+        resolve(JSON.parse(raw));
+      } catch (e) {
+        reject(new Error(`JSON inválido: ${e.message}`));
+      }
+    });
+    req.on("error", reject);
+  });
 }
 
 // --- HTTP Server ---
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const pathname = url.pathname;
 
-  // Set CORS headers
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
     res.writeHead(204);
@@ -334,122 +98,327 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Live SSE stream
-  if (pathname === "/api/live") {
-    res.writeHead(200, {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      "Connection": "keep-alive"
-    });
-    res.write("event: connected\ndata: {}\n\n");
-    sseClients.add(res);
-    req.on("close", () => sseClients.delete(res));
-    return;
-  }
-
-  // API Endpoints
-  if (pathname === "/api/summary") {
-    const history = parseHistoryCsv();
-    const latestDaily = getLatestDaily();
-    const latestHistory = history.length > 0 ? history[history.length - 1] : null;
-    const activities = getActivitiesIndex();
-    const weeklyVolume = getWeeklyVolume();
-    const polarized = getPolarizedDistribution();
-
-    const payload = {
-      timestamp: new Date().toISOString(),
-      daily: latestDaily,
-      latest_metrics: latestHistory,
-      weekly_volume: weeklyVolume,
-      last_activity: activities.length > 0 ? activities[0] : null,
-      total_activities: activities.length,
-      polarized
-    };
-
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(payload));
-    return;
-  }
-
-  if (pathname === "/api/health") {
-    const history = parseHistoryCsv();
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(history));
-    return;
-  }
-
-  if (pathname === "/api/activities") {
-    const index = getActivitiesIndex();
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(index));
-    return;
-  }
-
-  if (pathname.startsWith("/api/activity/")) {
-    const activityId = pathname.replace("/api/activity/", "").trim();
-    const actPath = path.join(activitiesDir, `${activityId}.json`);
-    if (fs.existsSync(actPath)) {
-      try {
-        const act = JSON.parse(fs.readFileSync(actPath, "utf-8"));
-        const analytics = calculateActivityAnalytics(act);
-        res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ ...act, analytics }));
-        return;
-      } catch (e) {
-        res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: e.message }));
-        return;
-      }
-    } else {
-      res.writeHead(404, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ error: "Actividad no encontrada" }));
+  try {
+    // 1. Live SSE stream
+    if (pathname === "/api/live") {
+      res.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive"
+      });
+      res.write(`event: connected\ndata: ${JSON.stringify({ syncing: isSyncRunning })}\n\n`);
+      sseClients.add(res);
+      req.on("close", () => sseClients.delete(res));
       return;
     }
-  }
 
-  if (pathname === "/api/pmc") {
-    const history = parseHistoryCsv();
-    const polarized = getPolarizedDistribution();
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ pmc: history, polarized }));
-    return;
-  }
+    // =========================================================================
+    // V2 SCIENTIFIC API ENDPOINTS
+    // =========================================================================
 
-  if (pathname === "/api/bests") {
-    const bests = getBestEfforts();
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(bests));
-    return;
-  }
+    if (pathname === "/api/v2/bootstrap" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      sendJson(res, 200, { ...boot, syncing: isSyncRunning });
+      return;
+    }
 
-  // Serve static files
-  let filePath = path.join(publicDir, pathname === "/" ? "index.html" : pathname);
-  if (!fs.existsSync(filePath)) {
-    filePath = path.join(publicDir, "index.html");
-  }
+    if (pathname.startsWith("/api/v2/activity/") && req.method === "GET") {
+      const aid = pathname.replace("/api/v2/activity/", "").trim();
+      const full = getActivityFullV2(aid);
+      if (!full) return sendJson(res, 404, { error: "Actividad no encontrada en la base de datos local" });
+      sendJson(res, 200, full);
+      return;
+    }
 
-  if (fs.existsSync(filePath)) {
-    const ext = path.extname(filePath).toLowerCase();
-    const mimeTypes = {
-      ".html": "text/html",
-      ".js": "text/javascript",
-      ".css": "text/css",
-      ".json": "application/json",
-      ".svg": "image/svg+xml",
-      ".png": "image/png"
-    };
-    const contentType = mimeTypes[ext] || "text/plain";
-    res.writeHead(200, { "Content-Type": contentType });
-    fs.createReadStream(filePath).pipe(res);
-  } else {
-    res.writeHead(404);
-    res.end("Not Found");
+    if (pathname.startsWith("/api/v2/daily/") && req.method === "GET") {
+      const dateStr = pathname.replace("/api/v2/daily/", "").trim();
+      const fullDay = getDailyFullV2(dateStr);
+      if (!fullDay) return sendJson(res, 404, { error: "Registro diario no encontrado" });
+      sendJson(res, 200, fullDay);
+      return;
+    }
+
+    if (pathname === "/api/v2/reports" && req.method === "GET") {
+      sendJson(res, 200, loadMarkdownReports());
+      return;
+    }
+
+    if (pathname === "/api/v2/pacing-eval" && (req.method === "POST" || req.method === "GET")) {
+      const body = req.method === "POST" ? await readRequestBody(req) : Object.fromEntries(url.searchParams.entries());
+      const boot = getBootstrapV2();
+      const result = evaluateRacePacingStrategy({
+        distanceM: Number(body.distance_m) || 10000,
+        targetDurationS: Number(body.target_duration_s ?? body.target_sec) || 2800,
+        tempC: Number(body.temp_c ?? 16),
+        humidityPct: Number(body.humidity_pct ?? 55),
+        elevationGainM: Number(body.elevation_gain_m ?? 50),
+        csMps: boot.performance.critical_speed.cs_mps,
+        dPrimeM: boot.performance.critical_speed.d_prime_m,
+        cpWatts: boot.performance.critical_power.cp_watts
+      });
+      sendJson(res, 200, result);
+      return;
+    }
+
+    if ((pathname === "/api/v2/sync-gaps" || pathname === "/api/v2/sync/gaps") && req.method === "GET") {
+      const gaps = detectSyncGaps();
+      sendJson(res, 200, gaps);
+      return;
+    }
+
+    if (pathname === "/api/v2/sync" && req.method === "POST") {
+      if (isSyncRunning) {
+        return sendJson(res, 202, { ok: true, already_running: true, message: "Sincronización ya en curso..." });
+      }
+      const body = await readRequestBody(req);
+      const gaps = detectSyncGaps();
+
+      // Calibrar automáticamente los límites según los huecos detectados
+      const finalLimit = Number(body.limit) || gaps.recommended_params.limit;
+      const finalEnrichActivities = Number(body.enrich_activities) || gaps.recommended_params.enrich_activities;
+      const finalStreamLimit = Number(body.stream_limit) || gaps.recommended_params.stream_limit;
+      const finalEnrichDays = Number(body.enrich_days) || gaps.recommended_params.enrich_days;
+
+      isSyncRunning = true;
+      broadcastEvent("sync_progress", {
+        step: "gaps_detected",
+        pct: 2,
+        message: gaps.summary,
+        gaps
+      });
+
+      syncIncremental({
+        limit: finalLimit,
+        enrichActivities: finalEnrichActivities,
+        streamLimit: finalStreamLimit,
+        enrichDays: finalEnrichDays,
+        force: Boolean(body.force),
+        autoDetectGaps: false,
+        onProgress: (prog) => {
+          broadcastEvent("sync_progress", prog);
+        }
+      })
+        .then((result) => {
+          isSyncRunning = false;
+          invalidateRepositoryCache();
+          broadcastEvent("sync_progress", { step: "done", pct: 100, message: "Base de datos local sincronizada y huecos rellenados.", result });
+          broadcastEvent("reload", { timestamp: Date.now(), reason: "sync_complete" });
+        })
+        .catch((err) => {
+          isSyncRunning = false;
+          broadcastEvent("sync_progress", { step: "error", pct: 0, error: err.message, message: `Error de sincronización: ${err.message}` });
+        });
+
+      sendJson(res, 202, { ok: true, started: true, gaps_detected: gaps });
+      return;
+    }
+
+    // Garmin Workout Studio Endpoints (Preview -> Create -> Schedule -> Delete)
+    if (pathname === "/api/v2/workouts" && req.method === "GET") {
+      if (url.searchParams.get("live") === "1") {
+        const refreshed = await refreshLocalWorkoutsCache();
+        invalidateRepositoryCache();
+        return sendJson(res, 200, { workouts: refreshed, source: "garmin_live" });
+      }
+      const boot = getBootstrapV2();
+      sendJson(res, 200, { workouts: boot.athlete.saved_workouts || [], source: "local_cache" });
+      return;
+    }
+
+    if (pathname === "/api/v2/workouts/preview" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const sport = body.sport === "strength" ? "strength" : "running";
+      const data = await invokeGarminWorkoutCli({
+        action: sport === "strength" ? "preview_strength" : "preview_running",
+        workout: body.workout
+      });
+      sendJson(res, 200, data);
+      return;
+    }
+
+    if (pathname === "/api/v2/workouts/create" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const sport = body.sport === "strength" ? "strength" : "running";
+      const data = await invokeGarminWorkoutCli({
+        action: sport === "strength" ? "create_strength" : "create_running",
+        workout: body.workout,
+        confirmation_token: body.confirmation_token || "",
+        confirm: Boolean(body.confirm),
+        schedule_date: body.schedule_date || null
+      });
+      await refreshLocalWorkoutsCache().catch(() => {});
+      invalidateRepositoryCache();
+      broadcastEvent("reload", { timestamp: Date.now(), reason: "workout_created" });
+      sendJson(res, 200, data);
+      return;
+    }
+
+    if (pathname === "/api/v2/workouts/schedule" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const data = await invokeGarminWorkoutCli({
+        action: "schedule",
+        workout_id: body.workout_id,
+        date: body.date
+      });
+      sendJson(res, 200, data);
+      return;
+    }
+
+    if (pathname === "/api/v2/workouts/delete" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const data = await invokeGarminWorkoutCli({
+        action: "delete",
+        workout_id: body.workout_id,
+        confirmation_token: body.confirmation_token || "",
+        confirm: Boolean(body.confirm)
+      });
+      if (data.deleted) {
+        await refreshLocalWorkoutsCache().catch(() => {});
+        invalidateRepositoryCache();
+        broadcastEvent("reload", { timestamp: Date.now(), reason: "workout_deleted" });
+      }
+      sendJson(res, 200, data);
+      return;
+    }
+
+    // =========================================================================
+    // LEGACY V1 ENDPOINTS (100% Backward Compatibility, Upgraded Math)
+    // =========================================================================
+
+    if (pathname === "/api/summary" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      sendJson(res, 200, {
+        timestamp: boot.meta.generated_at,
+        daily: boot.today_snapshot.daily_raw,
+        latest_metrics: boot.today_snapshot.autonomic,
+        weekly_volume: {
+          currentWeekKm: boot.volume.rolling_7d.current_km,
+          prevWeekKm: boot.volume.rolling_7d.prev_km,
+          runsThisWeek: boot.volume.rolling_7d.runs_count
+        },
+        last_activity: boot.latest_run || boot.activities[0] || null,
+        total_activities: boot.meta.total_activities,
+        polarized: boot.pmc.tid_windows.all
+      });
+      return;
+    }
+
+    if (pathname === "/api/health" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      sendJson(res, 200, boot.autonomic_series);
+      return;
+    }
+
+    if (pathname === "/api/activities" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      sendJson(res, 200, boot.activities);
+      return;
+    }
+
+    if (pathname.startsWith("/api/activity/") && req.method === "GET") {
+      const aid = pathname.replace("/api/activity/", "").trim();
+      const full = getActivityFullV2(aid, { skipStreamChannels: true });
+      if (!full) return sendJson(res, 404, { error: "Actividad no encontrada" });
+      sendJson(res, 200, full);
+      return;
+    }
+
+    if (pathname === "/api/pmc" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      sendJson(res, 200, {
+        pmc: boot.pmc.series,
+        polarized: boot.pmc.tid_windows.all
+      });
+      return;
+    }
+
+    if (pathname === "/api/bests" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      const mmp = boot.performance.mmp_pace_curve;
+      const b1k = mmp.find((x) => x.key === "1k");
+      const b5k = mmp.find((x) => x.key === "5k");
+      const rp = boot.performance.race_predictions;
+      const maxElevAct = boot.activities.reduce(
+        (best, a) => ((a.elevation_gain_meters || 0) > best.gain ? { gain: a.elevation_gain_meters, date: a.start_time, activityName: a.name } : best),
+        { gain: 0, date: "", activityName: "" }
+      );
+
+      sendJson(res, 200, {
+        best1k: b1k
+          ? { paceSeconds: b1k.duration_s, paceStr: b1k.pace_min_km, date: b1k.date, activityName: b1k.activity_name }
+          : { paceSeconds: 9999, paceStr: "N/A", date: "", activityName: "" },
+        best5k: b5k
+          ? { durationSeconds: b5k.duration_s, timeStr: b5k.duration_formatted, date: b5k.date, activityName: b5k.activity_name }
+          : { durationSeconds: 999999, timeStr: "N/A", date: "", activityName: "" },
+        longestRun: {
+          km: boot.performance.longest_run_km,
+          date: "",
+          activityName: "Récord Personal"
+        },
+        maxElevation: maxElevAct,
+        predictions: {
+          vo2_max: boot.athlete.profile?.vo2_max_running || 52.5,
+          fitness_age: boot.today_snapshot.daily_raw?.running_fitness?.fitness_age || 18,
+          predicted_5k: formatDuration(rp.find((x) => x.key === "5k")?.consensus_seconds),
+          predicted_10k: formatDuration(rp.find((x) => x.key === "10k")?.consensus_seconds),
+          predicted_half: formatDuration(rp.find((x) => x.key === "half_marathon")?.consensus_seconds),
+          predicted_marathon: formatDuration(rp.find((x) => x.key === "marathon")?.consensus_seconds)
+        }
+      });
+      return;
+    }
+
+    if (pathname.startsWith("/api/")) {
+      sendJson(res, 404, { error: `Endpoint API no encontrado: ${pathname}` });
+      return;
+    }
+
+    // =========================================================================
+    // STATIC ASSETS (Compiled React SPA in dist/ -> fallback to public/)
+    // =========================================================================
+    const webRoot = fs.existsSync(path.join(distDir, "index.html")) ? distDir : publicDir;
+    const safeRel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+    let filePath = path.join(webRoot, safeRel);
+
+    // SPA fallback for client-side routes
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+      filePath = path.join(webRoot, "index.html");
+    }
+
+    if (fs.existsSync(filePath)) {
+      const ext = path.extname(filePath).toLowerCase();
+      const mimeTypes = {
+        ".html": "text/html; charset=utf-8",
+        ".js": "text/javascript; charset=utf-8",
+        ".mjs": "text/javascript; charset=utf-8",
+        ".css": "text/css; charset=utf-8",
+        ".json": "application/json; charset=utf-8",
+        ".svg": "image/svg+xml",
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".woff2": "font/woff2",
+        ".ico": "image/x-icon"
+      };
+      const contentType = mimeTypes[ext] || "application/octet-stream";
+      const headers = { "Content-Type": contentType };
+      if (ext === ".html") {
+        headers["Cache-Control"] = "no-store, no-cache, must-revalidate";
+      }
+      res.writeHead(200, headers);
+      fs.createReadStream(filePath).pipe(res);
+    } else {
+      res.writeHead(404);
+      res.end("Not Found");
+    }
+  } catch (err) {
+    console.error(`[API Error] ${req.method} ${pathname}:`, err);
+    sendJson(res, 500, { error: err.message || "Internal Server Error" });
   }
 });
 
 server.listen(PORT, () => {
-  console.log(`=======================================================`);
-  console.log(`🚀 Garmin Running Dashboard activo en: http://localhost:${PORT}`);
-  console.log(`📡 Sincronización reactiva en tiempo real activada`);
-  console.log(`=======================================================`);
+  console.log(`==================================================================`);
+  console.log(`🚀 Cortex Run — Garmin Running Lab v2.0 activo en: http://localhost:${PORT}`);
+  console.log(`🧬 Motor Científico Local-First + Telemetría 1Hz + Workout Studio`);
+  console.log(`==================================================================`);
 });

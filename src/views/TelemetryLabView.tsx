@@ -1,0 +1,750 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  CloudSun,
+  Compass,
+  Cpu,
+  Flame,
+  Gauge,
+  Maximize2,
+  Search,
+  Timer,
+  Zap
+} from "lucide-react";
+import { ActivityFullDetail, BootstrapPayload } from "../types/telemetry";
+import { formatDateEs, formatDurationSec, formatSecToPace, formatSportLabel } from "../lib/formatters";
+import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
+import { EChartBox } from "../components/EChartBox";
+import { FullscreenModal } from "../components/FullscreenModal";
+
+interface TelemetryLabViewProps {
+  data: BootstrapPayload;
+  selectedActivityId: string | null;
+  onSelectActivityId: (id: string) => void;
+}
+
+export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
+  data,
+  selectedActivityId,
+  onSelectActivityId
+}) => {
+  const [search, setSearch] = useState("");
+  const [sportFilter, setSportFilter] = useState<"all" | "running" | "other">("running");
+  const [detail, setDetail] = useState<ActivityFullDetail | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [colorMode, setColorMode] = useState<MapColorMode>("pace");
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [splitTab, setSplitTab] = useState<"km" | "typed">("km");
+  const [splitsModalOpen, setSplitsModalOpen] = useState(false);
+
+  const activeId = useMemo(() => {
+    if (selectedActivityId) return selectedActivityId;
+    const firstRun = data.activities.find((a) => a.activity_type.includes("run") && a.distance_km > 0.5);
+    return firstRun?.activity_id || data.activities[0]?.activity_id || "";
+  }, [selectedActivityId, data.activities]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    let cancelled = false;
+    setLoading(true);
+    setHoverIdx(null);
+    fetch(`/api/v2/activity/${activeId}`)
+      .then((r) => r.json())
+      .then((doc) => {
+        if (!cancelled) {
+          setDetail(doc);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId]);
+
+  const filteredActivities = useMemo(() => {
+    return data.activities.filter((a) => {
+      if (sportFilter === "running" && !a.activity_type.includes("run")) return false;
+      if (sportFilter === "other" && a.activity_type.includes("run")) return false;
+      if (!search.trim()) return true;
+      const q = search.toLowerCase();
+      return (a.name || "").toLowerCase().includes(q) || (a.date || "").includes(q);
+    });
+  }, [data.activities, sportFilter, search]);
+
+  // Multi-channel synchronized 1Hz Oscilloscope Option
+  const streamChartOption = useMemo(() => {
+    const ch = detail?.stream?.channels;
+    if (!ch || !ch.elapsed_s?.length) return null;
+
+    const xLabels = ch.distance_m.map((d, idx) =>
+      d !== null && d > 0 ? `${(d / 1000).toFixed(2)} km` : `${Math.round((ch.elapsed_s[idx] || 0) / 60)}m`
+    );
+
+    return {
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "cross", lineStyle: { color: "#38bdf8", width: 1 } },
+        backgroundColor: "rgba(12,13,18,0.95)",
+        borderColor: "rgba(255,255,255,0.12)",
+        textStyle: { color: "#f1f5f9", fontSize: 11 },
+        formatter: (params: Array<{ seriesName: string; value: number | null; color: string; dataIndex: number }>) => {
+          if (!params.length) return "";
+          const idx = params[0].dataIndex;
+          const distKm = ch.distance_m[idx] ? `${(ch.distance_m[idx]! / 1000).toFixed(2)} km` : "";
+          const timeS = formatDurationSec(ch.elapsed_s[idx]);
+          let html = `<div style="font-weight:700;margin-bottom:4px;color:#38bdf8">${distKm} · ${timeS}</div>`;
+          for (const p of params) {
+            if (p.value === null || p.value === undefined) continue;
+            const formattedVal = p.seriesName.includes("Ritmo")
+              ? formatSecToPace(p.value, true)
+              : p.seriesName.includes("D'")
+              ? `${p.value} m`
+              : `${p.value}`;
+            html += `<div style="display:flex;justify-content:space-between;gap:14px">
+              <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName}</span>
+              <strong style="font-family:JetBrains Mono,monospace">${formattedVal}</strong>
+            </div>`;
+          }
+          return html;
+        }
+      },
+      axisPointer: { link: [{ xAxisIndex: "all" }] },
+      dataZoom: [
+        { type: "inside", xAxisIndex: [0, 1, 2], start: 0, end: 100 },
+        {
+          type: "slider",
+          xAxisIndex: [0, 1, 2],
+          height: 18,
+          bottom: 4,
+          borderColor: "rgba(255,255,255,0.08)",
+          fillerColor: "rgba(56,189,248,0.15)",
+          textStyle: { color: "#94a3b8", fontSize: 10 }
+        }
+      ],
+      grid: [
+        { left: 48, right: 46, top: "6%", height: "22%" },
+        { left: 48, right: 46, top: "38%", height: "22%" },
+        { left: 48, right: 46, top: "70%", height: "20%" }
+      ],
+      xAxis: [
+        { type: "category", gridIndex: 0, data: xLabels, axisLabel: { show: false }, axisTick: { show: false } },
+        { type: "category", gridIndex: 1, data: xLabels, axisLabel: { show: false }, axisTick: { show: false } },
+        {
+          type: "category",
+          gridIndex: 2,
+          data: xLabels,
+          axisLabel: { color: "#94a3b8", fontSize: 10 }
+        }
+      ],
+      yAxis: [
+        {
+          type: "value",
+          gridIndex: 0,
+          name: "FC / GAP",
+          inverse: false,
+          min: "dataMin",
+          splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
+          axisLabel: { color: "#fb7185", fontSize: 10 }
+        },
+        {
+          type: "value",
+          gridIndex: 0,
+          position: "right",
+          inverse: true,
+          min: 180,
+          max: 520,
+          splitLine: { show: false },
+          axisLabel: {
+            color: "#38bdf8",
+            fontSize: 10,
+            formatter: (v: number) => formatSecToPace(v)
+          }
+        },
+        {
+          type: "value",
+          gridIndex: 1,
+          name: "Potencia (W) / GCT (ms)",
+          splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
+          axisLabel: { color: "#c084fc", fontSize: 10 }
+        },
+        {
+          type: "value",
+          gridIndex: 2,
+          name: "Reserva D' (m)",
+          splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
+          axisLabel: { color: "#34d399", fontSize: 10 }
+        }
+      ],
+      series: [
+        {
+          name: "FC (bpm)",
+          type: "line",
+          xAxisIndex: 0,
+          yAxisIndex: 0,
+          showSymbol: false,
+          data: ch.hr_bpm,
+          lineStyle: { color: "#fb7185", width: 1.8 },
+          itemStyle: { color: "#fb7185" }
+        },
+        {
+          name: "Ritmo GAP (min/km)",
+          type: "line",
+          xAxisIndex: 0,
+          yAxisIndex: 1,
+          showSymbol: false,
+          smooth: 0.2,
+          data: ch.gap_pace_sec_km?.map((v) => (v && v < 540 ? v : null)),
+          lineStyle: { color: "#38bdf8", width: 1.8 },
+          itemStyle: { color: "#38bdf8" }
+        },
+        {
+          name: "Potencia (W)",
+          type: "line",
+          xAxisIndex: 1,
+          yAxisIndex: 2,
+          showSymbol: false,
+          smooth: 0.15,
+          data: ch.power_w,
+          lineStyle: { color: "#c084fc", width: 1.6 },
+          areaStyle: { color: "rgba(192,132,252,0.10)" },
+          itemStyle: { color: "#c084fc" }
+        },
+        {
+          name: "Tiempo Contacto GCT (ms)",
+          type: "line",
+          xAxisIndex: 1,
+          yAxisIndex: 2,
+          showSymbol: false,
+          data: ch.gct_ms,
+          lineStyle: { color: "#fbbf24", width: 1.3, type: "dashed" },
+          itemStyle: { color: "#fbbf24" }
+        },
+        {
+          name: "Tanque Anaeróbico Skiba D'bal",
+          type: "line",
+          xAxisIndex: 2,
+          yAxisIndex: 3,
+          showSymbol: false,
+          data: ch.d_prime_bal_m,
+          lineStyle: { color: "#34d399", width: 2 },
+          areaStyle: { color: "rgba(52,211,153,0.12)" },
+          itemStyle: { color: "#34d399" }
+        }
+      ]
+    };
+  }, [detail]);
+
+  // Work-Quartiles Durability Chart
+  const quartilesOption = useMemo(() => {
+    const qs = detail?.analytics?.work_quartiles || [];
+    if (qs.length === 0) return null;
+    return {
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: "rgba(12,13,18,0.95)",
+        borderColor: "rgba(255,255,255,0.12)",
+        textStyle: { color: "#f1f5f9", fontSize: 12 }
+      },
+      legend: {
+        top: 0,
+        textStyle: { color: "#94a3b8", fontSize: 11 }
+      },
+      grid: { top: 34, right: 44, bottom: 26, left: 44 },
+      xAxis: {
+        type: "category",
+        data: qs.map((q) => `${q.quartile} (${q.work_range_kj})`),
+        axisLabel: { color: "#94a3b8", fontSize: 11 }
+      },
+      yAxis: [
+        {
+          type: "value",
+          name: "EF GAP",
+          min: (val: { min: number }) => Math.max(0, Number((val.min * 0.92).toFixed(2))),
+          splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
+          axisLabel: { color: "#38bdf8", fontSize: 10 }
+        },
+        {
+          type: "value",
+          name: "k_leg (kN/m)",
+          min: (val: { min: number }) => Math.max(0, Number((val.min * 0.9).toFixed(1))),
+          splitLine: { show: false },
+          axisLabel: { color: "#34d399", fontSize: 10 }
+        }
+      ],
+      series: [
+        {
+          name: "Eficiencia Aeróbica GAP (m/latido)",
+          type: "bar",
+          barWidth: "36%",
+          data: qs.map((q) => q.ef_gap),
+          itemStyle: { color: "#38bdf8", borderRadius: [8, 8, 0, 0] }
+        },
+        {
+          name: "Rigidez Reactiva k_leg (kN/m)",
+          type: "line",
+          yAxisIndex: 1,
+          symbolSize: 8,
+          data: qs.map((q) => q.avg_k_leg_kn_m),
+          lineStyle: { color: "#34d399", width: 2.5 },
+          itemStyle: { color: "#34d399" }
+        }
+      ]
+    };
+  }, [detail]);
+
+  const sm = detail?.analytics?.spring_mass;
+  const pm = detail?.analytics?.power_metrics;
+  const th = detail?.analytics?.thermal;
+
+  const renderSplitsTable = (fullHeight = false) => {
+    if (!detail) return null;
+    return (
+      <div className={fullHeight ? "overflow-x-auto" : "max-h-72 overflow-y-auto"}>
+        {splitTab === "km" ? (
+          <table className="w-full text-left text-xs">
+            <thead className="sticky top-0 bg-[#12131a] text-[10px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="py-2.5 px-2.5">#</th>
+                <th className="py-2.5 px-2.5">Dist</th>
+                <th className="py-2.5 px-2.5">Ritmo</th>
+                <th className="py-2.5 px-2.5">GAP</th>
+                <th className="py-2.5 px-2.5">FC</th>
+                <th className="py-2.5 px-2.5">Watts</th>
+                <th className="py-2.5 px-2.5">GCT</th>
+                <th className="py-2.5 px-2.5">Cadencia</th>
+                <th className="py-2.5 px-2.5">Desnivel</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] font-mono-num">
+              {(detail.splits || []).map((sp) => (
+                <tr key={sp.split_index} className="hover:bg-white/[0.03]">
+                  <td className="py-2.5 px-2.5 text-slate-400">{sp.split_index}</td>
+                  <td className="py-2.5 px-2.5 text-slate-200">{(sp.distance_meters / 1000).toFixed(2)}k</td>
+                  <td className="py-2.5 px-2.5 font-semibold text-sky-300">{sp.pace_min_km || "—"}</td>
+                  <td className="py-2.5 px-2.5 text-emerald-300">{sp.gap_pace_min_km || sp.pace_min_km || "—"}</td>
+                  <td className="py-2.5 px-2.5 text-rose-300">{sp.avg_heart_rate ? Math.round(sp.avg_heart_rate) : "—"}</td>
+                  <td className="py-2.5 px-2.5 text-violet-300">{sp.avg_power ? `${Math.round(sp.avg_power)}W` : "—"}</td>
+                  <td className="py-2.5 px-2.5 text-amber-300">{sp.avg_gct_ms ? `${Math.round(sp.avg_gct_ms)}ms` : "—"}</td>
+                  <td className="py-2.5 px-2.5 text-slate-300">{sp.avg_cadence_spm ? `${Math.round(sp.avg_cadence_spm)}` : "—"}</td>
+                  <td className="py-2.5 px-2.5 text-slate-400">
+                    +{Math.round(sp.elevation_gain_meters || 0)}/-{Math.round(sp.elevation_loss_meters || 0)}m
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <table className="w-full text-left text-xs">
+            <thead className="sticky top-0 bg-[#12131a] text-[10px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th className="py-2.5 px-2.5">#</th>
+                <th className="py-2.5 px-2.5">Fase</th>
+                <th className="py-2.5 px-2.5">Dist</th>
+                <th className="py-2.5 px-2.5">Ritmo</th>
+                <th className="py-2.5 px-2.5">FC</th>
+                <th className="py-2.5 px-2.5">Watts</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.06] font-mono-num">
+              {(detail.typed_splits || []).map((ts) => (
+                <tr key={ts.index} className="hover:bg-white/[0.03]">
+                  <td className="py-2.5 px-2.5 text-slate-400">{ts.index}</td>
+                  <td className="py-2.5 px-2.5 font-sans font-semibold text-white">{ts.type}</td>
+                  <td className="py-2.5 px-2.5">{ts.distance_meters ? `${(ts.distance_meters / 1000).toFixed(2)}k` : "—"}</td>
+                  <td className="py-2.5 px-2.5 text-sky-300">{ts.pace_min_km || "—"}</td>
+                  <td className="py-2.5 px-2.5 text-rose-300">{ts.avg_hr ? Math.round(ts.avg_hr) : "—"}</td>
+                  <td className="py-2.5 px-2.5 text-violet-300">{ts.avg_power ? `${Math.round(ts.avg_power)}W` : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="grid grid-cols-1 gap-7 xl:grid-cols-12">
+      {/* Left Sidebar: Clean Activity Catalog */}
+      <div className="obs-card p-5 xl:col-span-3 flex flex-col max-h-[920px]">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            Sesiones ({filteredActivities.length})
+          </h2>
+          <div className="apple-segmented">
+            {(
+              [
+                ["running", "Correr"],
+                ["all", "Todo"],
+                ["other", "Cross"]
+              ] as const
+            ).map(([k, lbl]) => (
+              <button
+                key={k}
+                onClick={() => setSportFilter(k)}
+                className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                  sportFilter === k ? "apple-segmented-btn-active" : ""
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="relative mt-3.5">
+          <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filtrar carrera o fecha..."
+            className="w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-sky-400/50 focus:outline-none"
+          />
+        </div>
+
+        <div className="mt-3.5 flex-1 space-y-2 overflow-y-auto pr-1">
+          {filteredActivities.map((act) => {
+            const active = act.activity_id === activeId;
+            return (
+              <button
+                key={act.activity_id}
+                onClick={() => onSelectActivityId(act.activity_id)}
+                className={`w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${
+                  active
+                    ? "border-sky-400/50 bg-sky-400/10 shadow-sm"
+                    : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.14] hover:bg-white/[0.04]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="truncate text-xs font-semibold text-white">{act.name}</div>
+                  {act.has_stream && (
+                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[9px] font-semibold text-emerald-300">
+                      1Hz
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                  <span>{formatDateEs(act.date, true)}</span>
+                  <span className="font-mono-num font-semibold text-sky-300">
+                    {act.distance_km > 0 ? `${act.distance_km.toFixed(2)} km` : `${act.duration_min} min`}
+                  </span>
+                </div>
+                {act.avg_pace && (
+                  <div className="mt-1 flex items-center justify-between font-mono-num text-[10px] text-slate-500">
+                    <span>{act.avg_pace}</span>
+                    <span>{act.avg_heart_rate ? `${act.avg_heart_rate} bpm` : ""}</span>
+                    <span>{act.loads?.unified_tss ? `${act.loads.unified_tss} TSS` : ""}</span>
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main Telemetry Workspace */}
+      <div className="space-y-7 xl:col-span-9">
+        {loading || !detail ? (
+          <div className="obs-card flex h-96 items-center justify-center text-sm text-slate-400">
+            Cargando telemetría 1Hz y cartografía desde la base local...
+          </div>
+        ) : (
+          <>
+            {/* Apple-Clean Session Hero Banner (4 Spacious Pillars instead of 8 cramped boxes) */}
+            <div className="obs-card-hero p-7">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
+                    <Compass className="h-3.5 w-3.5" />
+                    {formatSportLabel(detail.activity_type)} · {detail.start_time}
+                  </div>
+                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{detail.name}</h2>
+                </div>
+
+                {th && (
+                  <div className="flex items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-2.5 text-xs">
+                    <CloudSun className="h-4 w-4 text-amber-300" />
+                    <div>
+                      <div className="font-mono-num font-semibold text-white">
+                        {th.temp_c}°C · Rocío {th.dew_point_c}°C · HR {th.humidity_pct ?? "—"}%
+                      </div>
+                      <div className="text-[11px] text-amber-200/90">
+                        {th.stress_band}{" "}
+                        {th.ideal_12c_pace_min_km ? `(Equiv. 12°C: ${th.ideal_12c_pace_min_km})` : ""}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+                  <div className="text-[11px] font-medium text-slate-400">Distancia & Duración</div>
+                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-white">
+                    {Number(detail.distance_km ?? (detail.distance_meters || 0) / 1000).toFixed(2)} km
+                  </div>
+                  <div className="mt-0.5 font-mono-num text-xs text-slate-400">
+                    Tiempo: {formatDurationSec(detail.duration_seconds)}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+                  <div className="text-[11px] font-medium text-slate-400">Ritmo Real & GAP</div>
+                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-sky-300">
+                    {detail.avg_pace || "—"}
+                  </div>
+                  <div className="mt-0.5 font-mono-num text-xs text-emerald-300">
+                    GAP llano: {detail.avg_gap_pace || detail.avg_pace || "—"}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+                  <div className="text-[11px] font-medium text-slate-400">Pulso & Potencia</div>
+                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-rose-300">
+                    {detail.avg_heart_rate ? `${detail.avg_heart_rate} bpm` : "—"}
+                  </div>
+                  <div className="mt-0.5 font-mono-num text-xs text-violet-300">
+                    Máx {detail.max_heart_rate || "—"} · {detail.avg_power ? `${detail.avg_power}W (NP ${detail.normalised_power || detail.avg_power}W)` : "Sin potencia"}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
+                  <div className="text-[11px] font-medium text-slate-400">Carga & Desnivel</div>
+                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-amber-300">
+                    {detail.loads?.unified_tss} TSS
+                  </div>
+                  <div className="mt-0.5 font-mono-num text-xs text-slate-400">
+                    +{Math.round(detail.elevation_gain_meters || 0)} m · TRIMP {detail.loads?.banister_trimp}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* GPS Interactive Map + Synchronized 1Hz Multi-Channel Oscilloscope */}
+            <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+              <div className="obs-card p-6 lg:col-span-5 flex flex-col justify-between">
+                <div className="mb-3">
+                  <h3 className="text-base font-bold text-white">Ruta GPS & Biomecánica Espacial</h3>
+                  <p className="text-xs text-slate-400">
+                    Colorea por ritmo, pulso, potencia o GCT · Pulsa Ampliar para vista teatro
+                  </p>
+                </div>
+
+                <InteractiveRunMap
+                  activity={detail}
+                  colorMode={colorMode}
+                  onColorModeChange={setColorMode}
+                  hoverSampleIndex={hoverIdx}
+                />
+              </div>
+
+              <div className="obs-card p-6 lg:col-span-7">
+                {streamChartOption ? (
+                  <EChartBox
+                    option={streamChartOption}
+                    height={395}
+                    onAxisHoverIndex={setHoverIdx}
+                    title="Osciloscopio Multicanal 1Hz + Reserva D'bal"
+                    subtitle={`${detail.stream?.sample_count.toLocaleString("es-ES")} muestras sincronizadas con el mapa GPS`}
+                    actionableTip="Usa la rueda del ratón para hacer zoom sobre cualquier intervalo: vigila si el GCT (línea ámbar) sube cuando el tanque anaeróbico D'bal (verde) cae."
+                  />
+                ) : (
+                  <div className="flex h-[395px] items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.02] text-xs text-slate-400">
+                    Sin stream 1Hz almacenado para esta sesión histórica; revisa abajo los parciales ajustados por pendiente (GAP).
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Morin Spring-Mass Biomechanics + Work-Indexed Durability Q1..Q4 */}
+            {sm && (
+              <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+                <div className="obs-card p-6 lg:col-span-5">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                    <Cpu className="h-3.5 w-3.5" />
+                    Modelo Masa-Resorte (Morin 2005)
+                  </div>
+                  <h3 className="mt-1 text-lg font-bold text-white">{sm.stiffness_rating}</h3>
+
+                  <div className="mt-4 grid grid-cols-2 gap-3">
+                    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                      <div className="text-[11px] text-slate-400">Rigidez Pierna (k_leg)</div>
+                      <div className="mt-1 font-mono-num text-lg font-bold text-emerald-300">{sm.k_leg_kn_m} kN/m</div>
+                      <div className="text-[10px] text-slate-500">Adimensional: {sm.k_leg_dimensionless}</div>
+                    </div>
+                    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                      <div className="text-[11px] text-slate-400">Rigidez Vertical (k_vert)</div>
+                      <div className="mt-1 font-mono-num text-lg font-bold text-sky-300">{sm.k_vert_kn_m} kN/m</div>
+                      <div className="text-[10px] text-slate-500">Compresión ΔL: {sm.leg_compression_cm} cm</div>
+                    </div>
+                    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                      <div className="text-[11px] text-slate-400">Pico Fuerza vGRF</div>
+                      <div className="mt-1 font-mono-num text-lg font-bold text-amber-300">{sm.peak_vgrf_kn} kN</div>
+                      <div className="text-[10px] text-slate-500">{sm.peak_vgrf_bw}x Peso Corporal</div>
+                    </div>
+                    <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                      <div className="text-[11px] text-slate-400">Duty Factor / Vuelo</div>
+                      <div className="mt-1 font-mono-num text-lg font-bold text-violet-300">{sm.duty_factor_pct}%</div>
+                      <div className="text-[10px] text-slate-500">Fase Aérea: {sm.flight_time_ms} ms</div>
+                    </div>
+                    {pm && (
+                      <>
+                        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                          <div className="text-[11px] text-slate-400">Running Effectiveness</div>
+                          <div className="mt-1 font-mono-num text-lg font-bold text-sky-200">{pm.running_effectiveness}</div>
+                          <div className="text-[10px] text-slate-500">GAP RE: {pm.gap_effectiveness}</div>
+                        </div>
+                        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
+                          <div className="text-[11px] text-slate-400">Coste Energético ECOR</div>
+                          <div className="mt-1 font-mono-num text-lg font-bold text-white">{pm.ecor_kj_kg_km}</div>
+                          <div className="text-[10px] text-slate-500">kJ/kg/km · VI {pm.variability_index}</div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="obs-card p-6 lg:col-span-7">
+                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
+                    <Gauge className="h-3.5 w-3.5" />
+                    Durabilidad por Cuartiles de Trabajo (Q1 → Q4)
+                  </div>
+                  {quartilesOption ? (
+                    <EChartBox
+                      option={quartilesOption}
+                      height={260}
+                      title={`Deriva GAP ${detail.analytics.decoupling_gap_pct ?? "—"}% · Retención k_leg ${detail.analytics.k_leg_retention_pct ?? "—"}%`}
+                      subtitle={`Score de Durabilidad Mecánica: ${detail.analytics.durability_score ?? "—"}/100`}
+                      actionableTip="Una deriva aeróbica GAP menor al 5% entre Q1 y Q4 confirma que tu base mitocondrial soporta esta distancia sin desacople cardíaco."
+                    />
+                  ) : (
+                    <p className="mt-6 text-xs text-slate-400">{detail.analytics.decoupling_status}</p>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Splits / Typed Intervals + HR & Power Zones */}
+            <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+              <div className="obs-card p-6 lg:col-span-7">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+                    <Timer className="h-4 w-4 text-sky-400" />
+                    Parciales & Dinámica por Km
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="apple-segmented">
+                      <button
+                        onClick={() => setSplitTab("km")}
+                        className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                          splitTab === "km" ? "apple-segmented-btn-active" : ""
+                        }`}
+                      >
+                        1 km ({detail.splits?.length || 0})
+                      </button>
+                      {detail.typed_splits && detail.typed_splits.length > 0 && (
+                        <button
+                          onClick={() => setSplitTab("typed")}
+                          className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                            splitTab === "typed" ? "apple-segmented-btn-active" : ""
+                          }`}
+                        >
+                          Fases ({detail.typed_splits.length})
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => setSplitsModalOpen(true)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                    >
+                      <Maximize2 className="h-3 w-3 text-sky-400" />
+                      Ampliar
+                    </button>
+                  </div>
+                </div>
+
+                {renderSplitsTable(false)}
+              </div>
+
+              {/* Dual HR & Power Zone Distribution */}
+              <div className="obs-card p-6 lg:col-span-5 space-y-5">
+                <div>
+                  <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-rose-400">
+                    <Flame className="h-3.5 w-3.5" />
+                    Zonas de Frecuencia Cardíaca
+                  </div>
+                  <div className="space-y-2.5">
+                    {(() => {
+                      const tot = (detail.hr_zones || []).reduce((s, z) => s + z.seconds_in_zone, 0) || 1;
+                      const colors = ["bg-sky-400", "bg-emerald-400", "bg-amber-400", "bg-orange-500", "bg-rose-500"];
+                      return (detail.hr_zones || []).map((z, i) => {
+                        const pct = Math.round((z.seconds_in_zone / tot) * 100);
+                        return (
+                          <div key={z.zone_number}>
+                            <div className="mb-1 flex justify-between text-[11px]">
+                              <span className="text-slate-300">
+                                Z{z.zone_number} · {z.zone_name}{" "}
+                                {z.zone_low_boundary ? `(>${z.zone_low_boundary} bpm)` : ""}
+                              </span>
+                              <span className="font-mono-num text-slate-200">
+                                {formatDurationSec(z.seconds_in_zone)} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                              <div className={`h-full rounded-full ${colors[i % colors.length]}`} style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        );
+                      });
+                    })()}
+                  </div>
+                </div>
+
+                {detail.power_zones && detail.power_zones.length > 0 && (
+                  <div className="pt-3 border-t border-white/[0.07]">
+                    <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-violet-400">
+                      <Zap className="h-3.5 w-3.5" />
+                      Zonas de Potencia en Muñeca (Watts)
+                    </div>
+                    <div className="space-y-2">
+                      {(() => {
+                        const tot = detail.power_zones.reduce((s, z) => s + z.seconds_in_zone, 0) || 1;
+                        return detail.power_zones.map((pz) => {
+                          const pct = Math.round((pz.seconds_in_zone / tot) * 100);
+                          return (
+                            <div key={pz.zone_number} className="flex items-center gap-3 text-[11px]">
+                              <span className="w-24 shrink-0 text-slate-400 font-mono-num">
+                                Z{pz.zone_number} {pz.zone_low_watts ? `>${pz.zone_low_watts}W` : ""}
+                              </span>
+                              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                                <div className="h-full rounded-full bg-violet-400" style={{ width: `${pct}%` }} />
+                              </div>
+                              <span className="w-12 text-right font-mono-num text-slate-200">{pct}%</span>
+                            </div>
+                          );
+                        });
+                      })()}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Fullscreen Splits Lightbox */}
+      <FullscreenModal
+        open={splitsModalOpen}
+        onClose={() => setSplitsModalOpen(false)}
+        title={detail ? `Desglose Completo de Parciales · ${detail.name}` : "Parciales"}
+        subtitle={detail ? `${detail.start_time} · Distancia ${Number(detail.distance_km || 0).toFixed(2)} km · GAP Medio ${detail.avg_gap_pace || detail.avg_pace}` : ""}
+        actionableTip="Compara la primera mitad frente a la segunda mitad en ritmo GAP y tiempo de contacto (GCT): los parciales donde el GAP empeora mientras el pulso y el GCT suben revelan el punto exacto de fatiga neuromuscular."
+      >
+        {renderSplitsTable(true)}
+      </FullscreenModal>
+    </div>
+  );
+};

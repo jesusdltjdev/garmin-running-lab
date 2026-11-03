@@ -21,3 +21,5 @@ Desktop.ini
 # Temporary and build files
 *.tmp
 *.temp
+*.tsbuildinfo
+

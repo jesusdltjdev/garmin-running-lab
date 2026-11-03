@@ -1,31 +1,147 @@
 {
+  "schema_version": 2,
   "activity_id": "24280223812",
   "name": "Ogíjares Carrera",
+  "location_name": "Ogíjares",
   "activity_type": "running",
   "start_time": "2026-09-08T08:27:09.0",
+  "start_lat": 37.122243,
+  "start_lon": -3.631651,
+  "end_lat": 37.118013,
+  "end_lon": -3.632565,
   "duration_seconds": 211.777,
+  "moving_duration_seconds": 207.0,
   "distance_meters": 479.15,
-  "avg_heart_rate": 129,
-  "max_heart_rate": 143,
-  "avg_power": 232,
-  "max_power": 290,
-  "normalised_power": 242,
-  "calories": 33,
-  "elevation_gain_meters": 3,
+  "avg_heart_rate": 129.0,
+  "max_heart_rate": 143.0,
+  "min_heart_rate": 76.0,
+  "avg_power": 232.0,
+  "max_power": 290.0,
+  "normalised_power": 242.0,
+  "calories": 33.0,
+  "bmr_calories": 5.0,
+  "elevation_gain_meters": 3.0,
   "elevation_loss_meters": 0.0,
-  "avg_speed_mps": 2.263000011444092,
-  "max_speed_mps": 2.3889999389648438,
+  "min_elevation_meters": 718.6,
+  "max_elevation_meters": 723.8,
+  "avg_speed_mps": 2.263,
+  "max_speed_mps": 2.389,
+  "avg_gap_speed_mps": 2.279,
+  "avg_pace_min_km": "7:22 /km",
+  "avg_gap_pace_min_km": "7:19 /km",
   "training_effect_aerobic": 0.5,
   "training_effect_anaerobic": 0.0,
+  "running_dynamics": {
+    "avg_cadence_spm": 166.9,
+    "max_cadence_spm": 178.0,
+    "avg_ground_contact_time_ms": 274.6,
+    "avg_stride_length_cm": 80.3,
+    "avg_vertical_oscillation_cm": 7.77,
+    "avg_vertical_ratio_pct": 9.68,
+    "steps": 598
+  },
+  "physiological_impact": {
+    "garmin_training_load": 6.6,
+    "training_effect_label": "RECOVERY",
+    "aerobic_te_message": "RECOVERY_5",
+    "anaerobic_te_message": "NO_ANAEROBIC_BENEFIT_0",
+    "total_work_kj": 49.1,
+    "recovery_hr_2min_bpm": null,
+    "water_estimated_ml": 57,
+    "body_battery_delta": -1,
+    "workout_rpe": 10.0,
+    "workout_feel": 50,
+    "moderate_intensity_min": 1,
+    "vigorous_intensity_min": 1
+  },
+  "weather": {
+    "temp_c": 18.9,
+    "apparent_temp_c": 18.9,
+    "dew_point_c": 8.9,
+    "temp_f": 66.0,
+    "dew_point_f": 48.0,
+    "humidity_pct": 52.0,
+    "wind_speed_kmh": 4.8,
+    "wind_gust_kmh": null,
+    "wind_dir": "s",
+    "condition": "Mostly Clear",
+    "station_name": "Granada / Armilla"
+  },
   "splits": [
     {
       "split_index": 1,
       "distance_meters": 479.15,
       "duration_seconds": 211.777,
-      "avg_heart_rate": 129,
-      "avg_speed_mps": 2.263000011444092,
-      "elevation_gain_meters": 3,
-      "pace_min_km": "7:22 /km"
+      "avg_heart_rate": 129.0,
+      "max_heart_rate": 143.0,
+      "avg_speed_mps": 2.263,
+      "avg_gap_speed_mps": 2.279,
+      "pace_min_km": "7:22 /km",
+      "gap_pace_min_km": "7:19 /km",
+      "elevation_gain_meters": 3.0,
+      "elevation_loss_meters": 0.0,
+      "avg_power": 232.0,
+      "normalised_power": 242.0,
+      "avg_cadence_spm": 166.9,
+      "avg_gct_ms": 274.6,
+      "avg_stride_cm": 80.3,
+      "avg_vert_osc_cm": 7.77
+    }
+  ],
+  "typed_splits": [
+    {
+      "index": 1,
+      "type": "INTERVAL_ACTIVE",
+      "distance_meters": 479.15,
+      "duration_seconds": 211.78,
+      "pace_min_km": "7:22 /km",
+      "avg_speed_mps": 2.263,
+      "avg_gap_speed_mps": 2.279,
+      "avg_heart_rate": 129.0,
+      "max_heart_rate": 143.0,
+      "avg_power": 232.0,
+      "normalised_power": 242.0,
+      "avg_cadence_spm": 166.9,
+      "avg_gct_ms": 274.6,
+      "avg_stride_cm": 80.3,
+      "avg_vert_osc_cm": 7.77,
+      "elevation_gain_m": 3.0
+    },
+    {
+      "index": 2,
+      "type": "RWD_STAND",
+      "distance_meters": 7.3,
+      "duration_seconds": 7.0,
+      "pace_min_km": "15:59 /km",
+      "avg_speed_mps": 1.043,
+      "avg_gap_speed_mps": 0.297,
+      "avg_heart_rate": 77.0,
+      "max_heart_rate": 78.0,
+      "avg_power": 0.0,
+      "normalised_power": null,
+      "avg_cadence_spm": 22.6,
+      "avg_gct_ms": null,
+      "avg_stride_cm": 277.3,
+      "avg_vert_osc_cm": null,
+      "elevation_gain_m": 0.0
+    },
+    {
+      "index": 3,
+      "type": "RWD_RUN",
+      "distance_meters": 471.85,
+      "duration_seconds": 204.75,
+      "pace_min_km": "7:14 /km",
+      "avg_speed_mps": 2.304,
+      "avg_gap_speed_mps": 2.346,
+      "avg_heart_rate": 131.0,
+      "max_heart_rate": 143.0,
+      "avg_power": 240.0,
+      "normalised_power": 242.0,
+      "avg_cadence_spm": 171.8,
+      "avg_gct_ms": 274.6,
+      "avg_stride_cm": 80.3,
+      "avg_vert_osc_cm": 7.77,
+      "elevation_gain_m": 3.0
     }
   ],
   "hr_zones": [
@@ -60,5 +176,38 @@
       "zone_low_boundary": 185
     }
   ],
-  "avg_pace_min_km": "7:22 /km"
+  "power_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "PZ1 Recuperación Activa",
+      "seconds_in_zone": 188.15,
+      "zone_low_boundary": 223
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "PZ2 Resistencia Aeróbica",
+      "seconds_in_zone": 9.0,
+      "zone_low_boundary": 276
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "PZ3 Tempo / Maratón",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 310
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "PZ4 Umbral rFTP",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 344
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "PZ5 Supra-Umbral / VO2max",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 396
+    }
+  ],
+  "strength_sets": null,
+  "has_stream": true
 }

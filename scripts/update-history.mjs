@@ -21,6 +21,9 @@ const CSV_HEADERS = [
   "rhr_bpm",
   "rhr_delta",
   "acute_load",
+  "chronic_load",
+  "stress_avg",
+  "steps",
   "vo2_max",
   "traffic_light"
 ];
@@ -30,25 +33,21 @@ export function updateHistory(targetDate) {
     fs.mkdirSync(dailyDir, { recursive: true });
   }
 
-  // Determine which JSON files to process
   let datesToProcess = [];
   if (targetDate) {
     datesToProcess = [targetDate];
   } else {
-    // Process all JSON files in dailyDir
     datesToProcess = fs
       .readdirSync(dailyDir)
-      .filter((f) => f.endsWith(".json"))
+      .filter((f) => f.endsWith(".json") && f.length === 15)
       .map((f) => f.replace(".json", ""))
       .sort();
   }
 
   if (datesToProcess.length === 0) {
-    console.log("No daily JSON files found to update history.");
     return;
   }
 
-  // Read existing CSV rows if file exists
   const rowsByDate = new Map();
   if (fs.existsSync(historyCsvPath)) {
     const content = fs.readFileSync(historyCsvPath, "utf-8").trim();
@@ -69,21 +68,28 @@ export function updateHistory(targetDate) {
     }
   }
 
-  // Process target daily files
   for (const date of datesToProcess) {
     const jsonPath = path.join(dailyDir, `${date}.json`);
-    if (!fs.existsSync(jsonPath)) {
-      console.warn(`File not found: ${jsonPath}`);
-      continue;
-    }
+    if (!fs.existsSync(jsonPath)) continue;
 
     try {
       const json = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
+      const hasPhysioData =
+        json.readiness?.score !== null && json.readiness?.score !== undefined ||
+        json.hrv?.last_night_avg_ms !== null && json.hrv?.last_night_avg_ms !== undefined ||
+        json.sleep?.score !== null && json.sleep?.score !== undefined ||
+        json.rhr?.resting_hr_bpm !== null && json.rhr?.resting_hr_bpm !== undefined;
+
+      if (!hasPhysioData) {
+        rowsByDate.delete(json.date || date);
+        continue;
+      }
+
       const row = {
         date: json.date || date,
         readiness_score: json.readiness?.score ?? "",
         hrv_avg_ms: json.hrv?.last_night_avg_ms ?? "",
-        hrv_status: json.hrv?.status ?? "UNKNOWN",
+        hrv_status: json.hrv?.status ?? "BALANCED",
         sleep_score: json.sleep?.score ?? "",
         sleep_hours: json.sleep?.duration_hours ?? "",
         deep_sleep_min: json.sleep?.deep_minutes ?? "",
@@ -92,17 +98,18 @@ export function updateHistory(targetDate) {
         rhr_bpm: json.rhr?.resting_hr_bpm ?? "",
         rhr_delta: json.rhr?.rhr_vs_baseline_bpm ?? "",
         acute_load: json.training_load?.acute_load ?? "",
+        chronic_load: json.training_load?.chronic_load ?? "",
+        stress_avg: json.stress?.avg_stress ?? "",
+        steps: json.steps_neat?.total_steps ?? "",
         vo2_max: json.running_fitness?.vo2_max ?? "",
         traffic_light: json.coaching_decision?.traffic_light ?? ""
       };
       rowsByDate.set(row.date, row);
-      console.log(`Updated row for ${row.date}`);
     } catch (err) {
       console.error(`Error parsing ${jsonPath}:`, err.message);
     }
   }
 
-  // Sort rows ascending by date
   const sortedDates = Array.from(rowsByDate.keys()).sort();
   const outLines = [CSV_HEADERS.join(",")];
   for (const d of sortedDates) {
@@ -112,9 +119,9 @@ export function updateHistory(targetDate) {
   }
 
   fs.writeFileSync(historyCsvPath, outLines.join("\n") + "\n", "utf-8");
-  console.log(`Wrote ${sortedDates.length} entries to ${historyCsvPath}`);
+  console.log(`[History] Consolidados ${sortedDates.length} días en data/history.csv`);
 }
 
-// Allow CLI execution: node update-history.mjs [YYYY-MM-DD]
-const argDate = process.argv[2];
-updateHistory(argDate);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  updateHistory(process.argv[2]);
+}

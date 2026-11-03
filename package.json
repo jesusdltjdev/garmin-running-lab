@@ -1,10 +1,34 @@
 {
-  "name": "garmin-running-dashboard",
-  "version": "1.0.0",
-  "description": "Visualizador web local y reactivo para corredores Garmin",
+  "name": "cortex-run-garmin-lab",
+  "version": "2.0.0",
+  "description": "Cortex Run — Garmin Running Lab v2.0: Observatorio Científico Local-First de Fisiología, Biomecánica 1Hz y Prescripción IA",
   "type": "module",
   "main": "server.mjs",
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "sync": "node scripts/sync-incremental.mjs",
+    "sync:backfill": "node scripts/sync-incremental.mjs --backfill",
+    "history": "node scripts/update-history.mjs",
+    "test": "node --experimental-strip-types --test tests/analytics.test.mjs tests/gps-map-bounds.test.mjs"
+  },
+  "dependencies": {
+    "echarts": "^5.6.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.475.0",
+    "marked": "^15.0.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/leaflet": "^1.9.16",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0"
   }
 }
