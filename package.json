@@ -11,7 +11,7 @@
     "sync": "node scripts/sync-incremental.mjs",
     "sync:backfill": "node scripts/sync-incremental.mjs --backfill",
     "history": "node scripts/update-history.mjs",
-    "test": "node --experimental-strip-types --test tests/analytics.test.mjs tests/gps-map-bounds.test.mjs"
+    "test": "node --experimental-strip-types --test tests/analytics.test.mjs tests/gps-map-bounds.test.mjs tests/ai-canvas.test.mjs"
   },
   "dependencies": {
     "echarts": "^5.6.0",

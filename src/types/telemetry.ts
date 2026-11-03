@@ -6,7 +6,8 @@ export type ViewId =
   | "pmc"
   | "performance"
   | "workouts"
-  | "reports";
+  | "reports"
+  | "ai_canvas";
 
 export interface AthleteThresholds {
   lthr_bpm: number;
@@ -842,4 +843,45 @@ export interface BootstrapPayload {
     updated_at: string;
     content: string;
   }>;
+  ai_canvas?: AiCanvasPayload;
+}
+
+export interface AiCanvasMetric {
+  label: string;
+  value: string;
+  subtext?: string;
+  change?: string;
+  change_type?: "positive" | "negative" | "neutral";
+  color?: string;
+}
+
+export interface AiCanvasSection {
+  title: string;
+  icon?: string;
+  badge?: string;
+  content: string;
+  type?: "analysis" | "physiology" | "prescription" | "warning";
+}
+
+export interface AiCanvasChart {
+  id: string;
+  title: string;
+  subtitle?: string;
+  tip?: string;
+  height?: number;
+  option: Record<string, unknown>;
+}
+
+export interface AiCanvasPayload {
+  version: string;
+  last_updated: string;
+  query: string;
+  source: string;
+  status_badge: string;
+  timeframe: string;
+  executive_summary: string;
+  kpis: AiCanvasMetric[];
+  charts: AiCanvasChart[];
+  sections: AiCanvasSection[];
+  suggested_questions: string[];
 }

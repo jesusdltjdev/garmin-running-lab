@@ -14,12 +14,13 @@
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
 * **Fecha de corte y última verificación:** `2026-11-03`
-* **Estado de la suite de pruebas:** ✅ **14 / 14 tests unitarios en verde (`npm test`)**
+* **Estado de la suite de pruebas:** ✅ **17 / 17 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
-  * `tests/gps-map-bounds.test.mjs`: 7 tests de recreación y verificación del bug de coordenadas GPS en Leaflet/ECharts.
-* **Estado del Frontend:** ✅ **Compilado y empaquetado al 100%** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 + ECharts 5.6 + Leaflet 1.9).
-* **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`), con Live Reload mediante Server-Sent Events (SSE) en `data/` y `reports/`.
-* **Estado de Ejecutables Windows:** ✅ Binarios nativos en C# (.NET Framework 4) compilados en la raíz sin dependencias externas:
+  * `tests/gps-map-bounds.test.mjs`: 7 tests de coordenadas GPS en Leaflet/ECharts.
+  * `tests/ai-canvas.test.mjs`: 3 tests del motor de Pizarra Dinámica IA, generación in-situ de evolución de umbral y correlaciones.
+* **Estado del Frontend:** ✅ **Compilado y empaquetado al 100%** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 + ECharts 5.6 + Leaflet 1.9 + Pizarra IA).
+* **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`), con Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
+* **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
   * `Garmin Running Lab.exe`: Lanza el servidor en segundo plano, comprueba el puerto 3333 y abre el navegador por defecto.
   * `Sincronizar Garmin.exe`: Ejecuta la sincronización incremental en consola interactiva.
   * `Detener Servidor.exe`: Cierra de forma limpia los procesos de Node en el puerto 3333.
@@ -88,6 +89,19 @@
   2. **Módulo de saneamiento:** Creación de `src/lib/geo-utils.ts` (`isValidLatLng`, `resolveSafeHoverCoord`, `sanitizeCoordinates`, `filterStreamGpsPoints`).
   3. **Corrección de componentes:** Actualización de `src/components/InteractiveRunMap.tsx` y `src/components/EChartBox.tsx`.
   4. **Verificación:** Los 14 tests de la suite (`npm test`) pasaron en verde y la compilación `npm run build` (`tsc -b && vite build`) finalizó sin advertencias ni errores.
+
+### Hito 5: Creación del Visualizador IA Local (Pizarra Dinámica Beta) & Sincronización GitHub
+* **Petición del usuario:** Crear una sección llamada "Visualizador IA local" (beta) como whiteboard dinámico donde la IA pueda crear in-situ gráficos interactivos para preguntas del usuario (ej. mejora de ritmos de umbral en los últimos 3 meses). Investigar la mejor implementación, aplicarla, reportar los cambios y sincronizar el repositorio con GitHub con commits estructurados periódicos.
+* **Investigación y Diseño Arquitectónico:**
+  * Se diseñó un contrato de datos extensible `AiCanvasPayload` con soporte para métricas KPI con deltas, gráficos interactivos ECharts multieje, secciones narrativas con renderizado Markdown/LaTeX y sugerencias dinámicas.
+  * Se integró con la persistencia local en `data/ai_whiteboard.json` y los endpoints `/api/v2/ai-canvas` y `/api/v2/ai-canvas/ask` en `server.mjs`.
+  * Mediante el sistema de Server-Sent Events (SSE) y `fs.watch`, cualquier actualización generada por la IA o por la API se refleja instantáneamente en el navegador del usuario en vivo sin recargas forzadas.
+* **Implementación:**
+  1. **Motor analítico:** `server/analytics/ai-canvas-engine.mjs` calculando la evolución real de umbral (+87 s/km en 90 días, pasando de 6:06/km a 4:39/km y rFTP 352W) y correlaciones biometría-sueño.
+  2. **Frontend UI:** `src/views/AiCanvasView.tsx` con barra de consulta interactiva, selector de preguntas preset, tarjetas de KPI con estilo glassmorphism Obsidian, gráficos ECharts con zoom y botón de copiar prompt para el chat.
+  3. **Integración global:** Añadida pestaña "Pizarra IA" en `App.tsx` y navegación rápida en `CommandPalette.tsx` (`Ctrl+K`).
+  4. **Pruebas unitarias:** Creado `tests/ai-canvas.test.mjs` elevando la suite a **17/17 tests en verde**.
+  5. **Control de versiones:** Sincronizado el historial completo con GitHub (`origin/main`) mediante commits convencionales estructurados.
 
 ---
 

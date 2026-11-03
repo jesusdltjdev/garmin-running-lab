@@ -8,7 +8,10 @@ import {
   getDailyFullV2,
   loadMarkdownReports,
   invalidateRepositoryCache,
-  evaluateRacePacingStrategy
+  evaluateRacePacingStrategy,
+  saveAiCanvasPayload,
+  buildThresholdProgressionCanvas,
+  buildSleepHrvCorrelationCanvas
 } from "./server/data-repository.mjs";
 import { invokeGarminWorkoutCli, refreshLocalWorkoutsCache } from "./server/mcp-workout-bridge.mjs";
 import { syncIncremental } from "./scripts/sync-incremental.mjs";
@@ -140,6 +143,48 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/v2/reports" && req.method === "GET") {
       sendJson(res, 200, loadMarkdownReports());
+      return;
+    }
+
+    // AI Whiteboard & In-Situ Visualizer Endpoints (Local First)
+    if (pathname === "/api/v2/ai-canvas" && req.method === "GET") {
+      const boot = getBootstrapV2();
+      sendJson(res, 200, boot.ai_canvas);
+      return;
+    }
+
+    if (pathname === "/api/v2/ai-canvas" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const canvasPayload = body.canvas || body;
+      saveAiCanvasPayload(canvasPayload);
+      invalidateRepositoryCache();
+      broadcastEvent("ai_canvas_updated", canvasPayload);
+      broadcastEvent("reload", { timestamp: Date.now(), reason: "ai_canvas_updated" });
+      sendJson(res, 200, { ok: true, message: "Pizarra IA actualizada con éxito", canvas: canvasPayload });
+      return;
+    }
+
+    if (pathname === "/api/v2/ai-canvas/ask" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const q = String(body.question || body.query || "").toLowerCase();
+      const boot = getBootstrapV2();
+      let generatedCanvas = null;
+
+      if (q.includes("sueño") || q.includes("hrv") || q.includes("vfc") || q.includes("recupera")) {
+        generatedCanvas = buildSleepHrvCorrelationCanvas(boot.autonomic_series, boot.correlations_dataset);
+      } else {
+        generatedCanvas = buildThresholdProgressionCanvas(boot.activities, boot.athlete.profile, boot.performance);
+      }
+
+      if (body.question && body.question.length > 5) {
+        generatedCanvas.query = body.question;
+      }
+
+      saveAiCanvasPayload(generatedCanvas);
+      invalidateRepositoryCache();
+      broadcastEvent("ai_canvas_updated", generatedCanvas);
+      broadcastEvent("reload", { timestamp: Date.now(), reason: "ai_canvas_updated" });
+      sendJson(res, 200, { ok: true, canvas: generatedCanvas });
       return;
     }
 

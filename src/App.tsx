@@ -12,6 +12,7 @@ import {
   TrendingUp,
   Trophy,
   Watch,
+  Brain,
   X
 } from "lucide-react";
 import { BootstrapPayload, ViewId, WorkoutTemplate } from "./types/telemetry";
@@ -25,6 +26,7 @@ import { LoadPmcView } from "./views/LoadPmcView";
 import { CriticalSpeedRaceView } from "./views/CriticalSpeedRaceView";
 import { WorkoutStudioView } from "./views/WorkoutStudioView";
 import { ReportsScienceView } from "./views/ReportsScienceView";
+import { AiCanvasView } from "./views/AiCanvasView";
 
 const NAV_ITEMS: Array<{
   id: ViewId;
@@ -33,6 +35,7 @@ const NAV_ITEMS: Array<{
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   { id: "command", label: "Hoy", subtitle: "Síntesis & Acción Diaria", icon: Sparkles },
+  { id: "ai_canvas", label: "Pizarra IA", subtitle: "Visualizador Dinámico [BETA]", icon: Brain },
   { id: "biomechanics", label: "Biomecánica", subtitle: "GCT, Cadencia & Técnica", icon: Footprints },
   { id: "telemetry", label: "Sesiones & GPS", subtitle: "Mapa 1Hz, GAP & Parciales", icon: Activity },
   { id: "autonomic", label: "Recuperación", subtitle: "VFC, Sueño & Sistema SNA", icon: HeartPulse },
@@ -353,6 +356,7 @@ export const App: React.FC = () => {
                 onOpenWorkoutTemplate={handleOpenWorkoutTemplate}
               />
             )}
+            {activeView === "ai_canvas" && <AiCanvasView data={data} />}
             {activeView === "biomechanics" && (
               <BiomechanicsView data={data} onInspectActivity={handleInspectActivity} />
             )}

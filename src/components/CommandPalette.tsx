@@ -9,6 +9,7 @@ import {
   Trophy,
   Watch,
   FileText,
+  Brain,
   RefreshCw,
   X
 } from "lucide-react";
@@ -41,6 +42,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const navActions = useMemo(
     () => [
       { id: "command" as ViewId, label: "Hoy · Síntesis Diaria, Palancas Actuables & Plan", icon: Sparkles, tag: "Inicio" },
+      { id: "ai_canvas" as ViewId, label: "Pizarra IA · Visualizador Dinámico In-Situ [BETA]", icon: Brain, tag: "IA Lab" },
       { id: "biomechanics" as ViewId, label: "Biomecánica & Técnica (GCT, Cadencia, Zancada, k_leg)", icon: Footprints, tag: "Técnica" },
       { id: "telemetry" as ViewId, label: "Sesiones & GPS (Telemetría 1Hz, Mapa & Parciales)", icon: Activity, tag: "GPS 1Hz" },
       { id: "autonomic" as ViewId, label: "Recuperación (VFC, Sueño Circadiano & Sistema SNA)", icon: HeartPulse, tag: "Salud" },

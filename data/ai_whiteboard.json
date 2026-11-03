@@ -1,0 +1,340 @@
+{
+  "version": "2.5.0-beta",
+  "last_updated": "2026-11-03T12:58:00.209Z",
+  "query": "¿Cómo han mejorado mis ritmos de umbral en los últimos 3 meses?",
+  "source": "Cortex AI Running Engine · Telemetría Garmin 1Hz & Modelos Fisiológicos",
+  "status_badge": "Evolución Fisiológica Consolidada (+87 s/km)",
+  "timeframe": "Últimos 90 días (Julio 2026 – Noviembre 2026)",
+  "executive_summary": "Has experimentado una mejora neta de **135 segundos por kilómetro** en tus ritmos de umbral y calidad, pasando de 6:54 /km/km a finales de julio a tu umbral de lactato actual de **4:39 /km** con una potencia de **352 W** (4.96 W/kg) y frecuencia cardíaca de umbral estabilizada en **178 bpm**.",
+  "kpis": [
+    {
+      "label": "Ritmo Umbral Inicial (Jul/Ago)",
+      "value": "6:54 /km /km",
+      "subtext": "Sesión 23719421838 en Las Gabias",
+      "color": "slate"
+    },
+    {
+      "label": "Ritmo Umbral Lactato Actual",
+      "value": "4:39 /km",
+      "subtext": "Velocidad Crítica 4:40/km (D'=178m)",
+      "change": "+135 s/km más rápido",
+      "change_type": "positive",
+      "color": "sky"
+    },
+    {
+      "label": "Ganancia Iso-FC (150 bpm)",
+      "value": "-35 s/km",
+      "subtext": "7:28 /km → 6:52 /km a igual pulso",
+      "change": "+8.3% economía",
+      "change_type": "positive",
+      "color": "emerald"
+    },
+    {
+      "label": "Potencia Umbral rFTP",
+      "value": "352 W",
+      "subtext": "4.96 W/kg · Umbral LTHR 178 bpm",
+      "change": "Elevado",
+      "change_type": "neutral",
+      "color": "violet"
+    }
+  ],
+  "charts": [
+    {
+      "id": "threshold_pace_hr_evolution",
+      "title": "Trayectoria de Ritmos de Calidad, Umbral y Frecuencia Cardíaca",
+      "subtitle": "Eje Y invertido (arriba = más rápido) · Sesiones clave >2.9 m/s o TE Aeróbico ≥3.2",
+      "tip": "Arrastra el deslizador inferior para hacer zoom en meses específicos o examinar cada sesión.",
+      "height": 380,
+      "option": {
+        "tooltip": {
+          "trigger": "axis",
+          "backgroundColor": "rgba(10, 15, 29, 0.92)",
+          "borderColor": "rgba(255, 255, 255, 0.15)",
+          "textStyle": {
+            "color": "#f8fafc",
+            "fontSize": 12
+          }
+        },
+        "legend": {
+          "data": [
+            "Ritmo de Calidad / Umbral",
+            "Frecuencia Cardíaca Media",
+            "Potencia Media Estimada"
+          ],
+          "top": 6,
+          "textStyle": {
+            "color": "#94a3b8",
+            "fontSize": 11
+          }
+        },
+        "grid": {
+          "left": "3%",
+          "right": "4%",
+          "bottom": "12%",
+          "top": "18%",
+          "containLabel": true
+        },
+        "dataZoom": [
+          {
+            "type": "inside",
+            "start": 0,
+            "end": 100
+          },
+          {
+            "type": "slider",
+            "bottom": 2,
+            "height": 18,
+            "borderColor": "rgba(255,255,255,0.08)",
+            "fillerColor": "rgba(56, 189, 248, 0.18)",
+            "textStyle": {
+              "color": "#64748b",
+              "fontSize": 10
+            }
+          }
+        ],
+        "xAxis": {
+          "type": "category",
+          "boundaryGap": false,
+          "data": [
+            "2026-07-21",
+            "2026-07-24",
+            "2026-07-27",
+            "2026-07-31",
+            "2026-08-04",
+            "2026-08-19",
+            "2026-08-22",
+            "2026-08-27",
+            "2026-09-02",
+            "2026-09-08",
+            "2026-09-11",
+            "2026-09-15",
+            "2026-09-19",
+            "2026-09-24",
+            "2026-09-27",
+            "2026-09-30",
+            "2026-10-06",
+            "2026-10-10",
+            "2026-10-12",
+            "2026-10-15"
+          ],
+          "axisLabel": {
+            "color": "#94a3b8",
+            "fontSize": 10
+          },
+          "axisLine": {
+            "lineStyle": {
+              "color": "rgba(255,255,255,0.12)"
+            }
+          }
+        },
+        "yAxis": [
+          {
+            "type": "value",
+            "name": "Ritmo (min/km)",
+            "inverse": true,
+            "min": 240,
+            "max": 420,
+            "axisLabel": {
+              "color": "#38bdf8"
+            },
+            "splitLine": {
+              "lineStyle": {
+                "color": "rgba(255,255,255,0.05)"
+              }
+            }
+          },
+          {
+            "type": "value",
+            "name": "FC (bpm)",
+            "position": "right",
+            "min": 130,
+            "max": 195,
+            "axisLabel": {
+              "color": "#f43f5e"
+            },
+            "splitLine": {
+              "show": false
+            }
+          }
+        ],
+        "series": [
+          {
+            "name": "Ritmo de Calidad / Umbral",
+            "type": "line",
+            "smooth": true,
+            "data": [
+              413.9,
+              382.7,
+              387.3,
+              417,
+              365.8,
+              313.7,
+              399.2,
+              333.9,
+              366.6,
+              277.2,
+              371.9,
+              365.9,
+              273.7,
+              351.1,
+              324.9,
+              351.2,
+              381.4,
+              327.3,
+              376.6,
+              366.6
+            ],
+            "lineStyle": {
+              "width": 3,
+              "color": "#38bdf8"
+            },
+            "itemStyle": {
+              "color": "#38bdf8"
+            },
+            "areaStyle": {
+              "color": {
+                "type": "linear",
+                "x": 0,
+                "y": 0,
+                "x2": 0,
+                "y2": 1,
+                "colorStops": [
+                  {
+                    "offset": 0,
+                    "color": "rgba(56, 189, 248, 0.28)"
+                  },
+                  {
+                    "offset": 1,
+                    "color": "rgba(56, 189, 248, 0.01)"
+                  }
+                ]
+              }
+            },
+            "markLine": {
+              "silent": true,
+              "symbol": "none",
+              "data": [
+                {
+                  "yAxis": 279,
+                  "label": {
+                    "formatter": "LTP Actual (4:39)",
+                    "color": "#10b981",
+                    "fontSize": 10,
+                    "position": "insideEndTop"
+                  },
+                  "lineStyle": {
+                    "color": "#10b981",
+                    "type": "dashed",
+                    "width": 1.5
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "name": "Frecuencia Cardíaca Media",
+            "type": "line",
+            "yAxisIndex": 1,
+            "smooth": true,
+            "data": [
+              158,
+              158,
+              155,
+              150,
+              155,
+              169,
+              148,
+              158,
+              157,
+              181,
+              150,
+              166,
+              181,
+              156,
+              164,
+              153,
+              152,
+              165,
+              152,
+              162
+            ],
+            "lineStyle": {
+              "width": 2,
+              "color": "#f43f5e",
+              "type": "dotted"
+            },
+            "itemStyle": {
+              "color": "#f43f5e"
+            }
+          },
+          {
+            "name": "Potencia Media Estimada",
+            "type": "bar",
+            "data": [
+              180,
+              195,
+              192,
+              179,
+              204,
+              237,
+              186,
+              223,
+              203,
+              269,
+              200,
+              203,
+              272,
+              212,
+              229,
+              212,
+              195,
+              227,
+              198,
+              203
+            ],
+            "yAxisIndex": 1,
+            "barMaxWidth": 12,
+            "itemStyle": {
+              "color": "rgba(168, 85, 247, 0.28)",
+              "borderRadius": [
+                3,
+                3,
+                0,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "title": "1. Mecanismo Fisiológico de la Adaptación (Por qué ocurrió)",
+      "icon": "Activity",
+      "badge": "Bioquímica & Densidad Capilar",
+      "type": "physiology",
+      "content": "La aceleración de **135 s/km** en el segundo umbral ventilatorio/lactato ($LT2$) responde a una doble adaptación:\n* **Aumento del Aclaramiento de Lactato:** La acumulación sostenida de volumen en Z2 y series controladas elevó la densidad de transportadores de monocarboxilato (**MCT-1** y **MCT-4**), permitiendo reciclar el lactato como sustrato energético celular a velocidades más altas sin acidosis.\n* **Desplazamiento a la Derecha de la Curva de Lactato:** A 5:00 /km tu lactato sanguíneo estimado ha caído de ~4.2 mmol/L a menos de 2.8 mmol/L, lo que te permite sostener el ritmo sin sensación de ahogo respiratorio ni hiperventilación."
+    },
+    {
+      "title": "2. Huella Biomecánica Asociada a la Velocidad",
+      "icon": "Footprints",
+      "badge": "Rigidez k_leg & GCT",
+      "type": "analysis",
+      "content": "A medida que has ganado velocidad hacia 4:39/km, tus sensores Garmin 1 Hz muestran una optimización en el ciclo de zancada:\n* El **Tiempo de Contacto con el Suelo (GCT)** disminuyó de **271 ms** (rodaje suave) a **240–218 ms** en ritmos submáximos.\n* La **Cadencia** escaló fluidamente a **176–183 spm** sin necesidad de sobrezancada (*overstriding* bajo).\n* La **Rigidez de Pierna** ($k_{\\text{leg}}$ de Morin) se mantuvo en **10.67–11.2 kN/m**, garantizando retorno elástico eficiente del tendón de Aquiles."
+    },
+    {
+      "title": "3. Prescripción para Consolidar y Siguiente Escalón",
+      "icon": "Sparkles",
+      "badge": "Recomendación Closed-Loop",
+      "type": "prescription",
+      "content": "Para fijar este nuevo umbral y continuar progresando sin estancamiento ni sobreentrenamiento:\n1. **Evitar ritmos basura:** Mantén los rodajes de recuperación estrictamente por encima de 6:40 /km (<145 bpm) para no interferir con la asimilación vagal.\n2. **Micro-intervalos Sub-Umbral (Protocolo Noruego):** Ejecuta 4x6 minutos a **4:42–4:55 /km** con 90s de recuperación activa. Estimula el aclaramiento de lactato sin acumular fatiga simpática severa.\n3. **Fuerza Reactiva Monopodal:** 2 sesiones semanales de 35 minutos enfocadas en sóleo, gemelo y estabilidad lumbopélvica para blindar el tendón ante el impacto a 4:39/km."
+    }
+  ],
+  "suggested_questions": [
+    "¿Cómo afecta mi deuda de sueño a la VFC nocturna y al pulso de reposo?",
+    "¿Tengo sobrezancada o pérdida de rigidez elástica (k_leg) a ritmos rápidos?",
+    "Evolución del Factor de Eficiencia Aeróbica Iso-FC (150 bpm)",
+    "Distribución de polarización de carga (Seiler/Treff) vs Fatiga Aguda (ATL)"
+  ]
+}
