@@ -103,6 +103,13 @@
   4. **Pruebas unitarias:** Creado `tests/ai-canvas.test.mjs` elevando la suite a **17/17 tests en verde**.
   5. **Control de versiones:** Sincronizado el historial completo con GitHub (`origin/main`) mediante commits convencionales estructurados.
 
+### Hito 6: Prueba en Vivo del Visualizador IA — Análisis Comparado VO2max (Garmin) vs VDOT (Jack Daniels)
+* **Petición del usuario:** "Vamos a hacer una prueba, mide el cambio de mi vo2 max al principio y ahora y mi vdot y explicamelos de manera visual tambien."
+* **Implementación:**
+  * Se extrajeron los registros históricos de VO2max desde `data/history.csv` (54.2 ml/kg/min inicial -> 53.1 ml/kg/min actual) y los tiempos de calidad para calcular el VDOT de Daniels-Gilbert (36.5 inicial -> 45.1 actual, +23.5% de ganancia).
+  * Se inyectó en vivo el payload en `data/ai_whiteboard.json` con gráfico interactivo multieje ECharts (VDOT en eje verde izquierdo vs VO2max en eje azul derecho), tarjetas de deltas e interpretación fisiológica de la disociación entre capacidad pulmonar y economía de zancada.
+  * El navegador del usuario recibe la actualización en vivo al instante mediante Server-Sent Events (SSE).
+
 ---
 
 ## 🛠️ 4. Protocolo Obligatorio para Próximas Sesiones y Nuevos Equipos

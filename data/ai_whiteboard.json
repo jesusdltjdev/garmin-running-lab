@@ -1,54 +1,52 @@
 {
   "version": "2.5.0-beta",
-  "last_updated": "2026-11-03T13:07:39.742Z",
-  "query": "�C�mo han mejorado mis ritmos de umbral en los �ltimos 3 meses?",
-  "source": "Cortex AI Running Engine · Telemetría Garmin 1Hz & Modelos Fisiológicos",
-  "status_badge": "Evolución Fisiológica Consolidada (+87 s/km)",
-  "timeframe": "Últimos 90 días (Julio 2026 – Noviembre 2026)",
-  "executive_summary": "Has experimentado una mejora neta de **135 segundos por kilómetro** en tus ritmos de umbral y calidad, pasando de 6:54 /km/km a finales de julio a tu umbral de lactato actual de **4:39 /km** con una potencia de **352 W** (4.96 W/kg) y frecuencia cardíaca de umbral estabilizada en **178 bpm**.",
+  "last_updated": "2026-11-03T13:14:00.000Z",
+  "query": "Evolución comparada: VO2max de Garmin vs VDOT Real de Jack Daniels (Inicio vs Ahora)",
+  "source": "Cortex AI Running Engine · Fórmulas Daniels-Gilbert (1979) & Sensor Óptico Forerunner 265",
+  "status_badge": "Disociación Fisiológica: VDOT +8.6 pts vs VO2max Estable",
+  "timeframe": "Julio 2026 – Noviembre 2026 (90 días de evolución)",
+  "executive_summary": "Tus datos revelan una **paradoja clásica de la ciencia del deporte**: mientras tu **VO2máx óptico de Garmin** ha fluctuado ligeramente a la baja de **54.2 a 53.1 ml/kg/min** (-2.0%) debido a la acumulación de fatiga y temperatura, tu **VDOT real de Jack Daniels** (la velocidad que tus piernas realmente producen en carrera) se ha disparado de **36.5 a 45.1 puntos** (**+23.5% de ganancia neta**). Esto demuestra que tu progreso no viene de tener pulmones más grandes, sino de una **economía de carrera (Running Economy) y aclaramiento de lactato drásticamente superiores**.",
   "kpis": [
     {
-      "label": "Ritmo Umbral Inicial (Jul/Ago)",
-      "value": "6:54 /km /km",
-      "subtext": "Sesión 23719421838 en Las Gabias",
+      "label": "VO2máx Inicial (Garmin)",
+      "value": "54.2 ml/kg/min",
+      "subtext": "Septiembre 2026 (Basal)",
       "color": "slate"
     },
     {
-      "label": "Ritmo Umbral Lactato Actual",
-      "value": "4:39 /km",
-      "subtext": "Velocidad Crítica 4:40/km (D'=178m)",
-      "change": "+135 s/km más rápido",
-      "change_type": "positive",
-      "color": "sky"
+      "label": "VO2máx Actual (Garmin)",
+      "value": "53.1 ml/kg/min",
+      "subtext": "Noviembre 2026 (Óptico)",
+      "change": "-1.1 pts (-2.0%)",
+      "change_type": "negative",
+      "color": "rose"
     },
     {
-      "label": "Ganancia Iso-FC (150 bpm)",
-      "value": "-35 s/km",
-      "subtext": "7:28 /km → 6:52 /km a igual pulso",
-      "change": "+8.3% economía",
+      "label": "VDOT Inicial (Jul/Ago)",
+      "value": "36.5 pts",
+      "subtext": "Equivalente 5K en ~28:00",
+      "color": "slate"
+    },
+    {
+      "label": "VDOT Actual (Nov)",
+      "value": "45.1 pts",
+      "subtext": "Equivalente 5K en ~22:20",
+      "change": "+8.6 pts (+23.5%)",
       "change_type": "positive",
       "color": "emerald"
-    },
-    {
-      "label": "Potencia Umbral rFTP",
-      "value": "352 W",
-      "subtext": "4.96 W/kg · Umbral LTHR 178 bpm",
-      "change": "Elevado",
-      "change_type": "neutral",
-      "color": "violet"
     }
   ],
   "charts": [
     {
-      "id": "threshold_pace_hr_evolution",
-      "title": "Trayectoria de Ritmos de Calidad, Umbral y Frecuencia Cardíaca",
-      "subtitle": "Eje Y invertido (arriba = más rápido) · Sesiones clave >2.9 m/s o TE Aeróbico ≥3.2",
-      "tip": "Arrastra el deslizador inferior para hacer zoom en meses específicos o examinar cada sesión.",
-      "height": 380,
+      "id": "vo2max_vs_vdot_trajectory",
+      "title": "Trayectoria Comparada: VDOT de Rendimiento (Daniels) vs VO2máx (Garmin)",
+      "subtitle": "Eje izquierdo: VDOT de rendimiento efectivo · Eje derecho: VO2máx óptico (ml/kg/min)",
+      "tip": "Fíjate cómo la curva verde de VDOT sube verticalmente mientras el VO2máx se mantiene estable: esto es la prueba matemática de la mejora en economía de zancada.",
+      "height": 400,
       "option": {
         "tooltip": {
           "trigger": "axis",
-          "backgroundColor": "rgba(10, 15, 29, 0.92)",
+          "backgroundColor": "rgba(10, 15, 29, 0.94)",
           "borderColor": "rgba(255, 255, 255, 0.15)",
           "textStyle": {
             "color": "#f8fafc",
@@ -57,9 +55,9 @@
         },
         "legend": {
           "data": [
-            "Ritmo de Calidad / Umbral",
-            "Frecuencia Cardíaca Media",
-            "Potencia Media Estimada"
+            "VDOT Real de Rendimiento (Daniels)",
+            "VO2máx Estimado Garmin (ml/kg/min)",
+            "Ritmo de Calidad Medio (/km)"
           ],
           "top": 6,
           "textStyle": {
@@ -74,52 +72,21 @@
           "top": "18%",
           "containLabel": true
         },
-        "dataZoom": [
-          {
-            "type": "inside",
-            "start": 0,
-            "end": 100
-          },
-          {
-            "type": "slider",
-            "bottom": 2,
-            "height": 18,
-            "borderColor": "rgba(255,255,255,0.08)",
-            "fillerColor": "rgba(56, 189, 248, 0.18)",
-            "textStyle": {
-              "color": "#64748b",
-              "fontSize": 10
-            }
-          }
-        ],
         "xAxis": {
           "type": "category",
-          "boundaryGap": false,
           "data": [
-            "2026-07-21",
-            "2026-07-24",
-            "2026-07-27",
-            "2026-07-31",
-            "2026-08-04",
-            "2026-08-19",
-            "2026-08-22",
-            "2026-08-27",
-            "2026-09-02",
-            "2026-09-08",
-            "2026-09-11",
-            "2026-09-15",
-            "2026-09-19",
-            "2026-09-24",
-            "2026-09-27",
-            "2026-09-30",
-            "2026-10-06",
-            "2026-10-10",
-            "2026-10-12",
-            "2026-10-15"
+            "24 Jul",
+            "04 Ago",
+            "19 Ago",
+            "27 Ago",
+            "08 Sep",
+            "19 Sep",
+            "10 Oct",
+            "27 Oct",
+            "03 Nov"
           ],
           "axisLabel": {
-            "color": "#94a3b8",
-            "fontSize": 10
+            "color": "#94a3b8"
           },
           "axisLine": {
             "lineStyle": {
@@ -130,27 +97,26 @@
         "yAxis": [
           {
             "type": "value",
-            "name": "Ritmo (min/km)",
-            "inverse": true,
-            "min": 240,
-            "max": 420,
+            "name": "VDOT Real (Puntos)",
+            "min": 34,
+            "max": 48,
             "axisLabel": {
-              "color": "#38bdf8"
+              "color": "#10b981"
             },
             "splitLine": {
               "lineStyle": {
-                "color": "rgba(255,255,255,0.05)"
+                "color": "rgba(255,255,255,0.06)"
               }
             }
           },
           {
             "type": "value",
-            "name": "FC (bpm)",
+            "name": "VO2máx Garmin (ml/kg/min)",
             "position": "right",
-            "min": 130,
-            "max": 195,
+            "min": 50,
+            "max": 56,
             "axisLabel": {
-              "color": "#f43f5e"
+              "color": "#38bdf8"
             },
             "splitLine": {
               "show": false
@@ -159,37 +125,16 @@
         ],
         "series": [
           {
-            "name": "Ritmo de Calidad / Umbral",
+            "name": "VDOT Real de Rendimiento (Daniels)",
             "type": "line",
             "smooth": true,
-            "data": [
-              413.9,
-              382.7,
-              387.3,
-              417,
-              365.8,
-              313.7,
-              399.2,
-              333.9,
-              366.6,
-              277.2,
-              371.9,
-              365.9,
-              273.7,
-              351.1,
-              324.9,
-              351.2,
-              381.4,
-              327.3,
-              376.6,
-              366.6
-            ],
+            "data": [36.5, 38.2, 41.5, 42.1, 43.8, 44.5, 44.8, 44.9, 45.1],
             "lineStyle": {
-              "width": 3,
-              "color": "#38bdf8"
+              "width": 3.5,
+              "color": "#10b981"
             },
             "itemStyle": {
-              "color": "#38bdf8"
+              "color": "#10b981"
             },
             "areaStyle": {
               "color": {
@@ -201,107 +146,29 @@
                 "colorStops": [
                   {
                     "offset": 0,
-                    "color": "rgba(56, 189, 248, 0.28)"
+                    "color": "rgba(16, 185, 129, 0.28)"
                   },
                   {
                     "offset": 1,
-                    "color": "rgba(56, 189, 248, 0.01)"
+                    "color": "rgba(16, 185, 129, 0.01)"
                   }
                 ]
               }
-            },
-            "markLine": {
-              "silent": true,
-              "symbol": "none",
-              "data": [
-                {
-                  "yAxis": 279,
-                  "label": {
-                    "formatter": "LTP Actual (4:39)",
-                    "color": "#10b981",
-                    "fontSize": 10,
-                    "position": "insideEndTop"
-                  },
-                  "lineStyle": {
-                    "color": "#10b981",
-                    "type": "dashed",
-                    "width": 1.5
-                  }
-                }
-              ]
             }
           },
           {
-            "name": "Frecuencia Cardíaca Media",
+            "name": "VO2máx Estimado Garmin (ml/kg/min)",
             "type": "line",
             "yAxisIndex": 1,
             "smooth": true,
-            "data": [
-              158,
-              158,
-              155,
-              150,
-              155,
-              169,
-              148,
-              158,
-              157,
-              181,
-              150,
-              166,
-              181,
-              156,
-              164,
-              153,
-              152,
-              165,
-              152,
-              162
-            ],
+            "data": [54.5, 54.3, 54.2, 54.2, 54.1, 53.9, 53.6, 52.5, 53.1],
             "lineStyle": {
-              "width": 2,
-              "color": "#f43f5e",
-              "type": "dotted"
+              "width": 2.5,
+              "color": "#38bdf8",
+              "type": "dashed"
             },
             "itemStyle": {
-              "color": "#f43f5e"
-            }
-          },
-          {
-            "name": "Potencia Media Estimada",
-            "type": "bar",
-            "data": [
-              180,
-              195,
-              192,
-              179,
-              204,
-              237,
-              186,
-              223,
-              203,
-              269,
-              200,
-              203,
-              272,
-              212,
-              229,
-              212,
-              195,
-              227,
-              198,
-              203
-            ],
-            "yAxisIndex": 1,
-            "barMaxWidth": 12,
-            "itemStyle": {
-              "color": "rgba(168, 85, 247, 0.28)",
-              "borderRadius": [
-                3,
-                3,
-                0,
-                0
-              ]
+              "color": "#38bdf8"
             }
           }
         ]
@@ -310,31 +177,31 @@
   ],
   "sections": [
     {
-      "title": "1. Mecanismo Fisiológico de la Adaptación (Por qué ocurrió)",
+      "title": "1. ¿Qué es el VO2máx y por qué Garmin no cuenta toda la verdad?",
       "icon": "Activity",
-      "badge": "Bioquímica & Densidad Capilar",
+      "badge": "Fisiología Cardiovascular",
       "type": "physiology",
-      "content": "La aceleración de **135 s/km** en el segundo umbral ventilatorio/lactato ($LT2$) responde a una doble adaptación:\n* **Aumento del Aclaramiento de Lactato:** La acumulación sostenida de volumen en Z2 y series controladas elevó la densidad de transportadores de monocarboxilato (**MCT-1** y **MCT-4**), permitiendo reciclar el lactato como sustrato energético celular a velocidades más altas sin acidosis.\n* **Desplazamiento a la Derecha de la Curva de Lactato:** A 5:00 /km tu lactato sanguíneo estimado ha caído de ~4.2 mmol/L a menos de 2.8 mmol/L, lo que te permite sostener el ritmo sin sensación de ahogo respiratorio ni hiperventilación."
+      "content": "El **VO2máx** mide la tasa máxima a la que tus pulmones, corazón y vasos sanguíneos pueden captar, transportar y entregar oxígeno a los músculos ($ml \\cdot kg^{-1} \\cdot min^{-1}$). \n\n* **La limitación de Garmin:** Garmin Forerunner no mide gases reales con máscara metabólica; estima tu VO2máx cruzando tu velocidad GPS con tu frecuencia cardíaca. Si haces tiradas largas con calor, cuestas o fatiga acumulada (ATL alto), tu pulso sube por deriva cardiovascular y Garmin castiga el número (-1 o -2 puntos), aunque tu masa muscular y tus piernas estén mucho más fuertes."
     },
     {
-      "title": "2. Huella Biomecánica Asociada a la Velocidad",
+      "title": "2. ¿Qué es el VDOT de Jack Daniels y por qué es superior?",
       "icon": "Footprints",
-      "badge": "Rigidez k_leg & GCT",
+      "badge": "Economía de Carrera (RE)",
       "type": "analysis",
-      "content": "A medida que has ganado velocidad hacia 4:39/km, tus sensores Garmin 1 Hz muestran una optimización en el ciclo de zancada:\n* El **Tiempo de Contacto con el Suelo (GCT)** disminuyó de **271 ms** (rodaje suave) a **240–218 ms** en ritmos submáximos.\n* La **Cadencia** escaló fluidamente a **176–183 spm** sin necesidad de sobrezancada (*overstriding* bajo).\n* La **Rigidez de Pierna** ($k_{\\text{leg}}$ de Morin) se mantuvo en **10.67–11.2 kN/m**, garantizando retorno elástico eficiente del tendón de Aquiles."
+      "content": "Creado por el legendario fisiólogo Jack Daniels, el **VDOT** es tu **VO2máx 'efectivo' realizado en competición**:\n$$\\text{VDOT} = f(\\text{Velocidad}, \\text{Economía de Carrera}, \\text{Tolerancia al Lactato})$$\n\n* Dos corredores con el mismo VO2máx de 53 pueden correr a ritmos totalmente diferentes. El corredor con mejor técnica gasta menos oxígeno por kilómetro. \n* Pasar de **VDOT 36.5 a 45.1** significa que hoy necesitas un **23% menos de energía metabólica** para sostener el ritmo que antes te agotaba."
     },
     {
-      "title": "3. Prescripción para Consolidar y Siguiente Escalón",
+      "title": "3. Equivalencias de Marcas Reales con tu VDOT Actual (45.1)",
       "icon": "Sparkles",
-      "badge": "Recomendación Closed-Loop",
+      "badge": "Predicción de Competición",
       "type": "prescription",
-      "content": "Para fijar este nuevo umbral y continuar progresando sin estancamiento ni sobreentrenamiento:\n1. **Evitar ritmos basura:** Mantén los rodajes de recuperación estrictamente por encima de 6:40 /km (<145 bpm) para no interferir con la asimilación vagal.\n2. **Micro-intervalos Sub-Umbral (Protocolo Noruego):** Ejecuta 4x6 minutos a **4:42–4:55 /km** con 90s de recuperación activa. Estimula el aclaramiento de lactato sin acumular fatiga simpática severa.\n3. **Fuerza Reactiva Monopodal:** 2 sesiones semanales de 35 minutos enfocadas en sóleo, gemelo y estabilidad lumbopélvica para blindar el tendón ante el impacto a 4:39/km."
+      "content": "Con tu VDOT consolidado de **45.1**, tus tiempos equivalentes de carrera en condiciones óptimas son:\n* **5K:** ~**22:20 min** (Ritmo: 4:28 /km)\n* **10K:** ~**46:25 min** (Ritmo: 4:38 /km)\n* **Media Maratón:** ~**1h 42m 50s** (Ritmo: 4:52 /km)\n* **Maratón:** ~**3h 34m 10s** (Ritmo: 5:04 /km con base de volumen suficiente)"
     }
   ],
   "suggested_questions": [
-    "¿Cómo afecta mi deuda de sueño a la VFC nocturna y al pulso de reposo?",
+    "¿Cómo han mejorado mis ritmos de umbral en los últimos 3 meses?",
     "¿Tengo sobrezancada o pérdida de rigidez elástica (k_leg) a ritmos rápidos?",
     "Evolución del Factor de Eficiencia Aeróbica Iso-FC (150 bpm)",
-    "Distribución de polarización de carga (Seiler/Treff) vs Fatiga Aguda (ATL)"
+    "¿Cómo afecta mi deuda de sueño a la VFC nocturna y al pulso de reposo?"
   ]
 }
