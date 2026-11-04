@@ -126,6 +126,19 @@
   5. **Consolidación Git:**
      * Sincronizados e integrados en GitHub (`origin/main`) todos los registros diarios hasta `2026-11-04` y la carrera `24956430062`.
 
+### Hito 8: Recompilación y Verificación de Ejecutables Nativos Windows (.exe) (2026-11-04)
+* **Petición del usuario:** "Hazme el ejecutable".
+* **Acciones ejecutadas:**
+  1. Validación completa de la suite de pruebas unitarias (`npm test`): 19/19 tests pasando al 100%.
+  2. Recompilación y empaquetado del frontend (`tsc -b && vite build`), actualizando el directorio `dist/` con chunks optimizados (bundle principal 267 KB).
+  3. Compilación nativa de los 5 binarios para Windows con Microsoft .NET C# Compiler (`csc.exe`):
+     * `Garmin Running Lab.exe`: Lanzador principal sin consola que levanta `server.mjs` en segundo plano y abre la interfaz web en `http://localhost:3333`.
+     * `Sincronizar Garmin.exe`: Ejecutable interactivo para descarga incremental de nuevas sesiones, streams 1 Hz y salud diaria.
+     * `Sincronizar Entre PCs.exe`: Herramienta de sincronización Git y verificación de dependencias/tokens entre múltiples puestos de trabajo.
+     * `Detener Servidor.exe`: Cierre seguro del servidor Node en el puerto 3333.
+     * `Probar Conexion Garmin.exe`: Test de credenciales y conectividad con Garmin Connect.
+  4. Ajuste cosmético de etiquetas en `scripts/build-executables.bat` (`[1/5]` a `[5/5]`).
+
 ---
 
 ## 🛠️ 4. Protocolo Obligatorio para Próximas Sesiones y Nuevos Equipos
