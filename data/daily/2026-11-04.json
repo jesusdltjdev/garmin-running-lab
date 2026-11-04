@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "schema_version": 2,
+  "date": "2026-11-04",
+  "timestamp": "2026-11-04T09:46:43.909118",
+  "readiness": {
+    "score": null,
+    "level": null,
+    "recovery_time_hours": 0,
+    "feedback_short": null
+  },
+  "hrv": {
+    "last_night_avg_ms": null,
+    "last_night_5min_high_ms": null,
+    "status": "BALANCED",
+    "baseline_low": 80.0,
+    "baseline_high": 108.0,
+    "seven_day_avg_ms": null
+  },
+  "sleep": {
+    "score": null,
+    "quality": null,
+    "duration_hours": null,
+    "deep_minutes": null,
+    "rem_minutes": null,
+    "light_minutes": null,
+    "awake_minutes": 0,
+    "nap_minutes": 0,
+    "sleep_need_minutes": 480,
+    "restless_moments": null,
+    "avg_sleep_stress": null,
+    "avg_respiration": null,
+    "avg_spo2": null,
+    "lowest_spo2": null,
+    "bedtime_timestamp_local": null,
+    "waketime_timestamp_local": null,
+    "insight": null
+  },
+  "sleep_kinetics": {
+    "hrv_5min_curve": [],
+    "hypnogram": []
+  },
+  "body_battery": {
+    "morning_level": null,
+    "lowest_level": null,
+    "overnight_recharge": null,
+    "daily_drain": null
+  },
+  "rhr": {
+    "resting_hr_bpm": null,
+    "rhr_vs_baseline_bpm": null,
+    "max_hr_day_bpm": null,
+    "min_hr_day_bpm": null
+  },
+  "stress": {
+    "avg_stress": null,
+    "max_stress": null,
+    "rest_minutes": null,
+    "low_minutes": null,
+    "medium_minutes": null,
+    "high_minutes": null
+  },
+  "respiration": {
+    "avg_sleep_brpm": null,
+    "avg_waking_brpm": null,
+    "lowest_brpm": null,
+    "highest_brpm": null
+  },
+  "steps_neat": {
+    "total_steps": null,
+    "step_goal": null,
+    "total_calories": null,
+    "active_calories": null,
+    "bmr_calories": null,
+    "floors_climbed": null,
+    "moderate_intensity_min": null,
+    "vigorous_intensity_min": null
+  },
+  "training_load": {
+    "acute_load": null,
+    "chronic_load": null,
+    "garmin_acwr": null,
+    "training_status": null
+  },
+  "running_fitness": {
+    "vo2_max": 53.1,
+    "fitness_age": 18,
+    "predicted_5k_seconds": 1316,
+    "predicted_10k_seconds": 2810,
+    "predicted_half_marathon_seconds": 6426,
+    "predicted_marathon_seconds": 14244
+  },
+  "coaching_decision": {
+    "traffic_light": "VERDE",
+    "headline": "Recuperación óptima: luz verde para sesión de calidad o volumen",
+    "target_intensity": "Moderada a Alta (Zona 3-5 / Calidad o Tirada Larga)"
+  }
+}

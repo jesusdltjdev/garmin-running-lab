@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { marked } from "marked";
-import { BookOpen, FileText, FlaskConical, GitCommitHorizontal, Maximize2 } from "lucide-react";
+import { BookOpen, FileDown, FileText, FlaskConical, GitCommitHorizontal, Maximize2 } from "lucide-react";
 import { BootstrapPayload } from "../types/telemetry";
 import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
@@ -42,6 +42,62 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
     if (!activeReport) return "";
     return marked.parse(activeReport.content, { async: false }) as string;
   }, [activeReport]);
+
+  const handlePrintPdfReport = () => {
+    if (!activeReport) return;
+    const printWin = window.open("", "_blank", "width=920,height=840");
+    if (!printWin) {
+      window.print();
+      return;
+    }
+    printWin.document.write(`<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>${activeReport.title} — Cortex Run</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.6;
+      font-size: 13px;
+      margin: 0;
+      padding: 0;
+    }
+    .header {
+      border-bottom: 2px solid #0284c7;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .brand { font-weight: 800; font-size: 15px; color: #0284c7; letter-spacing: -0.02em; }
+    .meta { font-size: 11px; color: #64748b; }
+    h1 { font-size: 20px; color: #0f172a; margin: 0 0 12px 0; }
+    h2 { font-size: 15px; color: #0369a1; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 20px; }
+    h3 { font-size: 13.5px; color: #1e293b; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+    blockquote { border-left: 3px solid #0284c7; margin: 12px 0; padding: 6px 12px; background: #f8fafc; color: #334155; }
+    code { font-family: Consolas, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">CORTEX RUN · GARMIN RUNNING LAB v2.5</div>
+    <div class="meta">Informe Clínico & Fisiológico · ${activeReport.date}</div>
+  </div>
+  ${renderedReportHtml}
+  <script>
+    window.onload = function() { setTimeout(function() { window.print(); }, 200); };
+  </script>
+</body>
+</html>`);
+    printWin.document.close();
+  };
 
   // Compute Pearson r & OLS regression line on selected X and Y
   const corrAnalysis = useMemo(() => {
@@ -262,13 +318,22 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
                 </select>
               )}
               {activeReport && (
-                <button
-                  onClick={() => setReportModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
-                >
-                  <Maximize2 className="h-3 w-3 text-sky-400" />
-                  Modo lectura
-                </button>
+                <>
+                  <button
+                    onClick={handlePrintPdfReport}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-semibold text-sky-300 transition hover:bg-sky-400/20 hover:text-white cursor-pointer"
+                  >
+                    <FileDown className="h-3.5 w-3.5" />
+                    Exportar PDF
+                  </button>
+                  <button
+                    onClick={() => setReportModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                  >
+                    <Maximize2 className="h-3 w-3 text-sky-400" />
+                    Modo lectura
+                  </button>
+                </>
               )}
             </div>
           </div>

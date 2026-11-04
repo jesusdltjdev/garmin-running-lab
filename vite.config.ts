@@ -7,7 +7,16 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
-    chunkSizeWarningLimit: 1600
+    chunkSizeWarningLimit: 1100,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom"],
+          "vendor-echarts": ["echarts"],
+          "vendor-map-ui": ["leaflet", "lucide-react", "marked"]
+        }
+      }
+    }
   },
   server: {
     port: 5173,

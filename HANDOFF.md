@@ -13,23 +13,24 @@
 
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
-* **Fecha de corte y última verificación:** `2026-11-03`
+* **Fecha de corte y última verificación:** `2026-11-04`
 * **Estado de la suite de pruebas:** ✅ **19 / 19 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
   * `tests/gps-map-bounds.test.mjs`: 7 tests de coordenadas GPS en Leaflet/ECharts.
   * `tests/ai-canvas.test.mjs`: 5 tests del motor de Pizarra Dinámica IA (umbral, deuda de sueño, biomecánica Morin k_leg, Iso-HR 150 bpm y carga PMC).
-* **Estado del Frontend:** ✅ **Compilado y empaquetado al 100%** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 + ECharts 5.6 + Leaflet 1.9 + Pizarra IA).
+* **Estado del Frontend:** ✅ **Compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 + ECharts 5.6 + Leaflet 1.9 + Pizarra IA + Exportación PDF). Bundle inicial reducido de `1.65 MB` a `267 KB` (`82.5 KB` gzip).
 * **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
 * **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
   * `Garmin Running Lab.exe`: Lanza el servidor en segundo plano, comprueba el puerto 3333 y abre el navegador por defecto.
   * `Sincronizar Garmin.exe`: Ejecuta la sincronización incremental en consola interactiva.
+  * `Sincronizar Entre PCs.exe`: Verifica dependencias locales (`node_modules`), descarga cambios del otro PC (`git pull --rebase --autostash`) y sube datos nuevos a GitHub automáticamente.
   * `Detener Servidor.exe`: Cierra de forma limpia los procesos de Node en el puerto 3333.
   * `Probar Conexion Garmin.exe`: Verifica tokens y conectividad con Garmin Connect.
 * **Estado de la Base de Datos Local (`data/`):**
-  * `57` carreras enriquecidas en `data/activities/` con telemetría, Running Dynamics y clima.
-  * `34` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (incluyendo carreras recientes de noviembre 2026).
-  * `36` registros diarios completos en `data/daily/` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
-  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-03`.
+  * `55` carreras enriquecidas en `data/activities/` con telemetría, Running Dynamics y clima (incluyendo sesión `24956430062`).
+  * `32` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (incluyendo carreras recientes de noviembre 2026).
+  * `37` registros diarios completos en `data/daily/` hasta `2026-11-04` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
+  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-04`.
   * Perfil del atleta y umbrales en `data/athlete/profile.json`, `data/athlete/records.json` y `data/athlete/workouts.json`.
 
 ---
@@ -110,6 +111,21 @@
   * Se inyectó en vivo el payload en `data/ai_whiteboard.json` con gráfico interactivo multieje ECharts (VDOT en eje verde izquierdo vs VO2max en eje azul derecho), tarjetas de deltas e interpretación fisiológica de la disociación entre capacidad pulmonar y economía de zancada.
   * El navegador del usuario recibe la actualización en vivo al instante mediante Server-Sent Events (SSE).
 
+### Hito 7: Arquitectura Multi-PC, Code-Splitting Vite, Soporte Python 3.14 & Exportación PDF (2026-11-04)
+* **Petición del usuario:** "¿Está funcionando en este PC el código? Lo estoy haciendo en dos ordenadores así que la estructura debe permitir esto. ¿Alguna mejora rápida más que puedas hacer?"
+* **Mejoras implementadas:**
+  1. **Soporte Multi-PC y Python 3.14 en Bridges:**
+     * Se añadió `resolveTokenDir()` con cascada (`~/.garminconnect` -> `~/.garmin_mcp_tokens` -> `~/.garmin`) en `server/mcp-workout-bridge.mjs` (que antes apuntaba de forma fija a `.garmin_mcp_tokens`).
+     * Se añadió detección explícita de `Python314` en `scripts/sync-incremental.mjs`, `server/mcp-workout-bridge.mjs` y `garmin-login.mjs`.
+  2. **Ejecutable `Sincronizar Entre PCs.exe` (`launcher_src/CambiarDePC.cs`):**
+     * Comprueba e instala `node_modules` si falta en el ordenador actual, descarga cambios del otro PC (`git pull --rebase --autostash`), hace commit/push de las nuevas sesiones o biometría locales y verifica los tokens OAuth de Garmin del usuario.
+  3. **Optimización de Chunks Vite (`React.lazy` + `manualChunks`):**
+     * Carga diferida (`Suspense` + `lazy`) para las 8 vistas secundarias en `src/App.tsx` y separación de chunks en `vite.config.ts`. El bundle principal pasó de `1,648 KB` a `267 KB` (`82.5 KB` gzip) y el tiempo de build bajó a ~19s.
+  4. **Exportación Directa de Informes en PDF:**
+     * Añadido botón `"Exportar PDF"` en la vista *Ciencia & Notas* (`src/views/ReportsScienceView.tsx`) con hoja de estilos editorial A4 lista para imprimir/guardar como PDF.
+  5. **Consolidación Git:**
+     * Sincronizados e integrados en GitHub (`origin/main`) todos los registros diarios hasta `2026-11-04` y la carrera `24956430062`.
+
 ---
 
 ## 🛠️ 4. Protocolo Obligatorio para Próximas Sesiones y Nuevos Equipos
@@ -141,7 +157,7 @@ flowchart TD
 * [x] Detección automática de huecos al sincronizar por fecha (`sync-gap-detector.mjs`).
 * [x] Resolución de tokens de Garmin Connect (`~/.garminconnect`).
 * [x] Corrección TDD del bug de Leaflet/ECharts en sesión GPS (`Invalid LatLng object`).
-* [ ] **Optimización de Chunks Vite:** Code-splitting dinámico (`dynamic import()`) para el visor de mapas y gráficos pesados para reducir el bundle principal por debajo de 1 MB.
-* [ ] **Exportación de Informes en PDF:** Botón de descarga directa a PDF en la vista de *Ciencia & Notas* e informes diarios de recuperación.
+* [x] **Optimización de Chunks Vite:** Code-splitting dinámico (`dynamic import()`) para el visor de mapas y gráficos pesados para reducir el bundle principal por debajo de 1 MB.
+* [x] **Exportación de Informes en PDF:** Botón de descarga directa a PDF en la vista de *Ciencia & Notas* e informes diarios de recuperación.
 * [ ] **Constructor Visual de Workouts en UI:** Diseñador interactivo de entrenamientos estructurados por bloques (intervalos, umbral, VO2max) con previsualización gráfica de potencia/ritmo antes de enviarlos al reloj.
 * [ ] **Sincronización Periódica en Segundo Plano:** Opción configurable en la aplicación para sincronizar automáticamente cada mañana sin interacción manual.

@@ -14,8 +14,10 @@ function resolveGarminPython() {
     return process.env.GARMIN_PYTHON_PATH;
   }
   const directPys = [
+    "C:\\Python314\\python.exe",
     "C:\\Python313\\python.exe",
     "C:\\Python312\\python.exe",
+    path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python314", "python.exe"),
     path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python313", "python.exe"),
     path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python312", "python.exe")
   ];

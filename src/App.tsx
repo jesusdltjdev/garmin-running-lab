@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
   Activity,
   Command,
@@ -19,14 +19,31 @@ import { BootstrapPayload, ViewId, WorkoutTemplate } from "./types/telemetry";
 import { CommandPalette } from "./components/CommandPalette";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { CommandCenterView } from "./views/CommandCenterView";
-import { BiomechanicsView } from "./views/BiomechanicsView";
-import { TelemetryLabView } from "./views/TelemetryLabView";
-import { AutonomicSleepView } from "./views/AutonomicSleepView";
-import { LoadPmcView } from "./views/LoadPmcView";
-import { CriticalSpeedRaceView } from "./views/CriticalSpeedRaceView";
-import { WorkoutStudioView } from "./views/WorkoutStudioView";
-import { ReportsScienceView } from "./views/ReportsScienceView";
-import { AiCanvasView } from "./views/AiCanvasView";
+
+const BiomechanicsView = lazy(() =>
+  import("./views/BiomechanicsView").then((m) => ({ default: m.BiomechanicsView }))
+);
+const TelemetryLabView = lazy(() =>
+  import("./views/TelemetryLabView").then((m) => ({ default: m.TelemetryLabView }))
+);
+const AutonomicSleepView = lazy(() =>
+  import("./views/AutonomicSleepView").then((m) => ({ default: m.AutonomicSleepView }))
+);
+const LoadPmcView = lazy(() =>
+  import("./views/LoadPmcView").then((m) => ({ default: m.LoadPmcView }))
+);
+const CriticalSpeedRaceView = lazy(() =>
+  import("./views/CriticalSpeedRaceView").then((m) => ({ default: m.CriticalSpeedRaceView }))
+);
+const WorkoutStudioView = lazy(() =>
+  import("./views/WorkoutStudioView").then((m) => ({ default: m.WorkoutStudioView }))
+);
+const ReportsScienceView = lazy(() =>
+  import("./views/ReportsScienceView").then((m) => ({ default: m.ReportsScienceView }))
+);
+const AiCanvasView = lazy(() =>
+  import("./views/AiCanvasView").then((m) => ({ default: m.AiCanvasView }))
+);
 
 const NAV_ITEMS: Array<{
   id: ViewId;
@@ -348,34 +365,43 @@ export const App: React.FC = () => {
         {/* Active Scientific View with Generous Apple Breathing Room */}
         <main className="mx-auto w-full max-w-[1520px] flex-1 px-5 py-6 sm:px-8 sm:py-8">
           <ErrorBoundary resetKey={`${activeView}-${selectedActivityId || ""}`}>
-            {activeView === "command" && (
-              <CommandCenterView
-                data={data}
-                onNavigate={setActiveView}
-                onInspectActivity={handleInspectActivity}
-                onOpenWorkoutTemplate={handleOpenWorkoutTemplate}
-              />
-            )}
-            {activeView === "ai_canvas" && <AiCanvasView data={data} />}
-            {activeView === "biomechanics" && (
-              <BiomechanicsView data={data} onInspectActivity={handleInspectActivity} />
-            )}
-            {activeView === "telemetry" && (
-              <TelemetryLabView
-                data={data}
-                selectedActivityId={selectedActivityId}
-                onSelectActivityId={setSelectedActivityId}
-              />
-            )}
-            {activeView === "autonomic" && <AutonomicSleepView data={data} />}
-            {activeView === "pmc" && <LoadPmcView data={data} />}
-            {activeView === "performance" && (
-              <CriticalSpeedRaceView data={data} onInspectActivity={handleInspectActivity} />
-            )}
-            {activeView === "workouts" && (
-              <WorkoutStudioView data={data} initialTemplate={selectedWorkoutTpl} />
-            )}
-            {activeView === "reports" && <ReportsScienceView data={data} />}
+            <Suspense
+              fallback={
+                <div className="flex min-h-[360px] flex-col items-center justify-center text-slate-400">
+                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
+                  <p className="mt-3 text-xs font-medium tracking-tight">Cargando módulo científico...</p>
+                </div>
+              }
+            >
+              {activeView === "command" && (
+                <CommandCenterView
+                  data={data}
+                  onNavigate={setActiveView}
+                  onInspectActivity={handleInspectActivity}
+                  onOpenWorkoutTemplate={handleOpenWorkoutTemplate}
+                />
+              )}
+              {activeView === "ai_canvas" && <AiCanvasView data={data} />}
+              {activeView === "biomechanics" && (
+                <BiomechanicsView data={data} onInspectActivity={handleInspectActivity} />
+              )}
+              {activeView === "telemetry" && (
+                <TelemetryLabView
+                  data={data}
+                  selectedActivityId={selectedActivityId}
+                  onSelectActivityId={setSelectedActivityId}
+                />
+              )}
+              {activeView === "autonomic" && <AutonomicSleepView data={data} />}
+              {activeView === "pmc" && <LoadPmcView data={data} />}
+              {activeView === "performance" && (
+                <CriticalSpeedRaceView data={data} onInspectActivity={handleInspectActivity} />
+              )}
+              {activeView === "workouts" && (
+                <WorkoutStudioView data={data} initialTemplate={selectedWorkoutTpl} />
+              )}
+              {activeView === "reports" && <ReportsScienceView data={data} />}
+            </Suspense>
           </ErrorBoundary>
         </main>
       </div>

@@ -18,8 +18,10 @@ function resolveGarminPython() {
     return process.env.GARMIN_PYTHON_PATH;
   }
   const directPys = [
+    "C:\\Python314\\python.exe",
     "C:\\Python313\\python.exe",
     "C:\\Python312\\python.exe",
+    path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python314", "python.exe"),
     path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python313", "python.exe"),
     path.join(process.env.LOCALAPPDATA || "", "Programs", "Python", "Python312", "python.exe")
   ];
@@ -37,10 +39,33 @@ function resolveGarminPython() {
   return "python";
 }
 
+function resolveTokenDir() {
+  if (process.env.GARMIN_TOKEN_DIR && fs.existsSync(process.env.GARMIN_TOKEN_DIR)) {
+    return process.env.GARMIN_TOKEN_DIR;
+  }
+  if (process.env.GARMINTOKENS && fs.existsSync(process.env.GARMINTOKENS)) {
+    return process.env.GARMINTOKENS;
+  }
+  const userHome = process.env.USERPROFILE || process.env.HOME || "";
+  const candidates = [
+    path.join(userHome, ".garminconnect"),
+    path.join(userHome, ".garmin_mcp_tokens"),
+    path.join(userHome, ".garmin")
+  ];
+  for (const c of candidates) {
+    if (fs.existsSync(c)) {
+      try {
+        const files = fs.readdirSync(c);
+        if (files.length > 0) return c;
+      } catch {}
+    }
+  }
+  return path.join(userHome, ".garminconnect");
+}
+
 export function invokeGarminWorkoutCli(payloadObj) {
   const pyExe = resolveGarminPython();
-  const userHome = process.env.USERPROFILE || process.env.HOME || "";
-  const tokenDir = process.env.GARMIN_TOKEN_DIR || path.join(userHome, ".garmin_mcp_tokens");
+  const tokenDir = resolveTokenDir();
 
   return new Promise((resolve, reject) => {
     const child = spawn(pyExe, [cliPath], {

@@ -598,7 +598,7 @@
   },
   "rhr": {
     "resting_hr_bpm": 46,
-    "rhr_vs_baseline_bpm": 1.9,
+    "rhr_vs_baseline_bpm": 1.7,
     "max_hr_day_bpm": 125,
     "min_hr_day_bpm": 42
   },

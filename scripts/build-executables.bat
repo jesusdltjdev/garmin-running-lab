@@ -16,8 +16,12 @@ echo [3/4] Compilando Detener Servidor.exe ...
 "%CSC%" /nologo /target:winexe /optimize+ /r:System.Windows.Forms.dll,System.Drawing.dll,System.Management.dll /win32icon:garmin.ico /out:"Detener Servidor.exe" launcher_src\DetenerServidor.cs
 if %errorlevel% neq 0 goto :error
 
-echo [4/4] Compilando Probar Conexion Garmin.exe ...
+echo [4/5] Compilando Probar Conexion Garmin.exe ...
 "%CSC%" /nologo /target:exe /optimize+ /win32icon:garmin.ico /out:"Probar Conexion Garmin.exe" launcher_src\ProbarConexionGarmin.cs
+if %errorlevel% neq 0 goto :error
+
+echo [5/5] Compilando Sincronizar Entre PCs.exe ...
+"%CSC%" /nologo /target:exe /optimize+ /win32icon:garmin.ico /out:"Sincronizar Entre PCs.exe" launcher_src\CambiarDePC.cs
 if %errorlevel% neq 0 goto :error
 
 echo Todos los ejecutables se compilaron con exito.

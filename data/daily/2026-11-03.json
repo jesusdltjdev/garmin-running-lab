@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "schema_version": 2,
   "date": "2026-11-03",
-  "timestamp": "2026-11-03T11:45:22.613776",
+  "timestamp": "2026-11-03T23:59:00+01:00",
   "readiness": {
     "score": 88,
     "level": "HIGH",
@@ -656,45 +656,45 @@
   },
   "body_battery": {
     "morning_level": 100,
-    "lowest_level": 39,
+    "lowest_level": 30,
     "overnight_recharge": 61,
-    "daily_drain": 3
+    "daily_drain": 70
   },
   "rhr": {
     "resting_hr_bpm": 42,
-    "rhr_vs_baseline_bpm": -2.1,
-    "max_hr_day_bpm": 79,
+    "rhr_vs_baseline_bpm": -2.3,
+    "max_hr_day_bpm": 189,
     "min_hr_day_bpm": 40
   },
   "stress": {
-    "avg_stress": 9,
-    "max_stress": 76,
-    "rest_minutes": 604,
-    "low_minutes": 11,
-    "medium_minutes": 3,
-    "high_minutes": 1
+    "avg_stress": 23,
+    "max_stress": 97,
+    "rest_minutes": 694,
+    "low_minutes": 190,
+    "medium_minutes": 122,
+    "high_minutes": 38
   },
   "respiration": {
     "avg_sleep_brpm": 15.0,
-    "avg_waking_brpm": 13.0,
-    "lowest_brpm": 9.0,
-    "highest_brpm": 18.0
+    "avg_waking_brpm": 14.0,
+    "lowest_brpm": 7.0,
+    "highest_brpm": 21.0
   },
   "steps_neat": {
-    "total_steps": 26,
+    "total_steps": 12351,
     "step_goal": 10570,
-    "total_calories": 893,
-    "active_calories": 0,
-    "bmr_calories": 893,
-    "floors_climbed": 0.0,
-    "moderate_intensity_min": 0,
-    "vigorous_intensity_min": 0
+    "total_calories": 2438,
+    "active_calories": 581,
+    "bmr_calories": 1857,
+    "floors_climbed": 15.2,
+    "moderate_intensity_min": 1,
+    "vigorous_intensity_min": 26
   },
   "training_load": {
-    "acute_load": 101.0,
+    "acute_load": 248.0,
     "chronic_load": 219.0,
-    "garmin_acwr": 0.4,
-    "training_status": "RECOVERY_2"
+    "garmin_acwr": 1.1,
+    "training_status": "MAINTAINING_3"
   },
   "running_fitness": {
     "vo2_max": 53.1,
