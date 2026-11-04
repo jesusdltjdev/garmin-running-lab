@@ -470,7 +470,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`==================================================================`);
   console.log(`🚀 Cortex Run — Garmin Running Lab v2.0 activo en: http://localhost:${PORT}`);
   console.log(`🧬 Motor Científico Local-First + Telemetría 1Hz + Workout Studio`);

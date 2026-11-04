@@ -139,6 +139,19 @@
      * `Probar Conexion Garmin.exe`: Test de credenciales y conectividad con Garmin Connect.
   4. Ajuste cosmético de etiquetas en `scripts/build-executables.bat` (`[1/5]` a `[5/5]`).
 
+### Hito 9: Lanzador Autónomo para el Escritorio y Resolución Dinámica de Ruta (2026-11-04)
+* **Petición del usuario:** "Hazme un ejecutable en el escritorio."
+* **Problema resuelto:** Al ubicar el ejecutable en el Escritorio u otra carpeta fuera del repositorio, el launcher anterior no encontraba `server.mjs` porque utilizaba `BaseDirectory`.
+* **Solución implementada:**
+  1. **Resolución dinámica de proyecto (`ResolveProjectDir`):** Implementado en `launcher_src/GarminRunningLab.cs` un algoritmo de búsqueda en cascada que evalúa:
+     - El directorio local del ejecutable.
+     - La ruta predeterminada `G:\Mi unidad\Correr`.
+     - Todas las unidades de disco montadas en el sistema (detección automática de la letra asignada a Google Drive en cualquiera de los dos PCs).
+     - Carpetas estándar del perfil de usuario (`UserProfile`).
+  2. **Compatibilidad IPv4/IPv6 en Windows:** `server.mjs` configurado para escuchar en `'0.0.0.0'`, garantizando conexión inmediata tanto por `localhost` como por `127.0.0.1`.
+  3. **Despliegue directo al Escritorio:** Actualizado `scripts/build-executables.bat` para que, tras compilar, copie e instale automáticamente el binario final en `C:\Users\Jesus\Desktop\Garmin Running Lab.exe`.
+  4. **Verificación:** Ejecución y respuesta HTTP 200 comprobada con el ejecutable arrancado desde el Escritorio, y 19/19 tests unitarios en verde (`npm test`).
+
 ---
 
 ## 🛠️ 4. Protocolo Obligatorio para Próximas Sesiones y Nuevos Equipos

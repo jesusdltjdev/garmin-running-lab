@@ -14,7 +14,18 @@ namespace GarminRunningLab
         {
             try
             {
-                string projectDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
+                string projectDir = ResolveProjectDir();
+                if (string.IsNullOrEmpty(projectDir))
+                {
+                    MessageBox.Show(
+                        "No se pudo encontrar la carpeta del proyecto Garmin Running Lab (server.mjs).\n\n" +
+                        "Asegúrate de que Google Drive o la carpeta del proyecto esté accesible (ej. G:\\Mi unidad\\Correr).",
+                        "Garmin Running Lab — Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error
+                    );
+                    return;
+                }
 
                 string nodeExe = ResolveNodeExe();
                 if (string.IsNullOrEmpty(nodeExe))
@@ -32,7 +43,7 @@ namespace GarminRunningLab
                 if (!File.Exists(serverScript))
                 {
                     MessageBox.Show(
-                        "No se encontró el archivo del servidor:\n" + serverScript + "\n\nAsegúrate de ejecutar este archivo desde la carpeta raíz del proyecto.",
+                        "No se encontró el archivo del servidor:\n" + serverScript + "\n\nAsegúrate de ejecutar este archivo desde la carpeta raíz del proyecto o tener acceso a ella.",
                         "Garmin Running Lab — Error",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Error
@@ -48,7 +59,7 @@ namespace GarminRunningLab
                     // 2. Iniciar server.mjs de forma silenciosa e independiente
                     ProcessStartInfo psi = new ProcessStartInfo();
                     psi.FileName = nodeExe;
-                    psi.Arguments = "server.mjs";
+                    psi.Arguments = "\"" + serverScript + "\"";
                     psi.WorkingDirectory = projectDir;
                     psi.WindowStyle = ProcessWindowStyle.Hidden;
                     psi.CreateNoWindow = true;
@@ -146,6 +157,67 @@ namespace GarminRunningLab
             foreach (string loc in standardLocations)
             {
                 if (File.Exists(loc)) return loc;
+            }
+
+            return null;
+        }
+
+        static string ResolveProjectDir()
+        {
+            // 1. Directorio actual donde reside el ejecutable
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
+            if (File.Exists(Path.Combine(baseDir, "server.mjs")))
+            {
+                return baseDir;
+            }
+
+            // 2. Ubicación predeterminada estándar (Google Drive en G:)
+            string defaultPath = @"G:\Mi unidad\Correr";
+            if (File.Exists(Path.Combine(defaultPath, "server.mjs")))
+            {
+                return defaultPath;
+            }
+
+            // 3. Comprobar todas las unidades montadas (por si Google Drive tiene otra letra en otro PC)
+            try
+            {
+                foreach (DriveInfo drive in DriveInfo.GetDrives())
+                {
+                    if (!drive.IsReady) continue;
+                    string root = drive.RootDirectory.FullName;
+                    string[] candidates = new string[]
+                    {
+                        Path.Combine(root, "Mi unidad", "Correr"),
+                        Path.Combine(root, "Correr"),
+                        Path.Combine(root, "garmin-running-lab")
+                    };
+                    foreach (string cand in candidates)
+                    {
+                        if (File.Exists(Path.Combine(cand, "server.mjs")))
+                        {
+                            return cand;
+                        }
+                    }
+                }
+            }
+            catch { }
+
+            // 4. Comprobar carpeta de usuario estándar
+            string userProf = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string[] userCandidates = new string[]
+            {
+                Path.Combine(userProf, "Google Drive", "Mi unidad", "Correr"),
+                Path.Combine(userProf, "Mi unidad", "Correr"),
+                Path.Combine(userProf, "Correr"),
+                Path.Combine(userProf, "Documents", "Correr"),
+                Path.Combine(userProf, "Documents", "garmin-running-lab")
+            };
+            foreach (string cand in userCandidates)
+            {
+                if (File.Exists(Path.Combine(cand, "server.mjs")))
+                {
+                    return cand;
+                }
             }
 
             return null;

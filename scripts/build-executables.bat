@@ -24,7 +24,15 @@ echo [5/5] Compilando Sincronizar Entre PCs.exe ...
 "%CSC%" /nologo /target:exe /optimize+ /win32icon:garmin.ico /out:"Sincronizar Entre PCs.exe" launcher_src\CambiarDePC.cs
 if %errorlevel% neq 0 goto :error
 
-echo Todos los ejecutables se compilaron con exito.
+echo.
+echo Desplegando en el Escritorio del usuario...
+if exist "%USERPROFILE%\Desktop" (
+    copy /y "Garmin Running Lab.exe" "%USERPROFILE%\Desktop\Garmin Running Lab.exe" >nul
+    echo [OK] Copiado Garmin Running Lab.exe en %USERPROFILE%\Desktop\
+)
+
+echo.
+echo Todos los ejecutables se compilaron y desplegaron con exito.
 exit /b 0
 
 :error
