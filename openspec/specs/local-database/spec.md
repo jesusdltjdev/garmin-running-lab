@@ -13,11 +13,11 @@ The database SHALL maintain an atomic catalog index of all running and fitness a
 - **THEN** it SHALL read `data/activities/_index.json` to filter by date, distance, pace, or duration without opening individual session files.
 
 ### Requirement: Atomic Activity Detail Storage
-The system SHALL persist complete session analytics, typed splits, heart rate zones, power zones, running dynamics, and weather in dedicated per-activity JSON files.
+The system SHALL persist complete session analytics, typed splits, heart rate zones, power zones, running dynamics, cycling metrics, swimming metrics, and weather in dedicated per-activity JSON files.
 
 #### Scenario: Fetching activity details
 - **WHEN** an activity is selected by ID
-- **THEN** the system SHALL load `data/activities/{activity_id}.json` containing typed splits (`RWD_RUN`, `RWD_WALK`), time-in-zones for heart rate and power, and mean running dynamics.
+- **THEN** the system SHALL load `data/activities/{activity_id}.json` containing typed splits (`RWD_RUN`, `RWD_WALK`, `SWIM_LENGTH`), time-in-zones for heart rate and power, and discipline-specific dynamics (running gait, cycling power/cadence, or swimming SWOLF/strokes).
 
 ### Requirement: High-Frequency 1 Hz Telemetry Storage
 The system SHALL store 1 Hz sensor channels and polyline coordinates in dedicated stream files.

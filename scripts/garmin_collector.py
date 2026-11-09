@@ -108,6 +108,18 @@ def format_speed_pace(speed_mps: float | None) -> str | None:
     return format_pace(1000.0, 1000.0 / speed_mps)
 
 
+def format_swim_pace(distance_m: float | None, duration_s: float | None) -> str | None:
+    if not distance_m or distance_m <= 0 or not duration_s or duration_s <= 0:
+        return None
+    sec_per_100m = duration_s / (distance_m / 100.0)
+    mins = int(sec_per_100m // 60)
+    secs = int(round(sec_per_100m % 60))
+    if secs == 60:
+        mins += 1
+        secs = 0
+    return f"{mins}:{secs:02d} /100m"
+
+
 def format_duration_hms(seconds: float | None) -> str | None:
     if seconds is None or seconds < 0:
         return None
@@ -769,6 +781,48 @@ def sync_activities(
                 # Garmin encodes RPE 10..100 (steps of 10 -> 1..10 Borg CR10)
                 rpe_10 = round(raw_rpe / 10.0, 1) if raw_rpe and raw_rpe > 10 else raw_rpe
 
+                # Multi-sport metrics detection (Cycling & Swimming)
+                act_type_lower = str(act_type).lower()
+                is_cycling = "cycl" in act_type_lower or "bik" in act_type_lower
+                cycling_doc = None
+                bike_cad = opt_float(summary.get("averageBikingCadenceInRPM")) or opt_float(summary.get("averageCadence"))
+                max_bike_cad = opt_float(summary.get("maxBikingCadenceInRPM")) or opt_float(summary.get("maxCadence"))
+                np_pwr = opt_float(summary.get("normalizedPower"))
+                vi_val = round(np_pwr / avg_pwr, 2) if (np_pwr and avg_pwr and avg_pwr > 0) else None
+                spd_mps = opt_float(summary.get("averageSpeed"), 4)
+                spd_kmh = round(spd_mps * 3.6, 2) if spd_mps else None
+                if is_cycling or bike_cad is not None or (np_pwr is not None and not ("run" in act_type_lower)):
+                    cycling_doc = {
+                        "avg_cadence_rpm": bike_cad,
+                        "max_cadence_rpm": max_bike_cad,
+                        "avg_power_w": avg_pwr,
+                        "max_power_w": opt_float(summary.get("maxPower"), 1),
+                        "normalized_power_w": np_pwr,
+                        "functional_threshold_power": opt_int(summary.get("functionalThresholdPower")),
+                        "training_stress_score": opt_float(summary.get("trainingStressScore"), 1),
+                        "intensity_factor": opt_float(summary.get("intensityFactor"), 3),
+                        "variability_index": vi_val,
+                        "total_work_kj": work_kj,
+                        "left_right_balance": summary.get("leftRightBalance"),
+                        "speed_kmh": spd_kmh,
+                    }
+
+                swimming_doc = None
+                if is_swim or summary.get("averageSWOLF") is not None or summary.get("poolLength") is not None:
+                    swimming_doc = {
+                        "pool_length_meters": opt_float(summary.get("poolLength"), 1),
+                        "total_lengths": opt_int(summary.get("totalLengths")),
+                        "active_lengths": opt_int(summary.get("activeLengths")),
+                        "average_swolf": opt_int(summary.get("averageSWOLF")),
+                        "best_swolf": opt_int(summary.get("bestSWOLF")),
+                        "total_strokes": opt_int(summary.get("totalStrokes")),
+                        "average_strokes_per_length": opt_float(summary.get("averageStrokes"), 1),
+                        "average_stroke_distance_m": opt_float(summary.get("averageStrokeDistance"), 2),
+                        "average_swim_cadence_spm": opt_float(summary.get("averageSwimCadenceInStrokesPerMinute"), 1),
+                        "avg_pace_100m": format_swim_pace(dist_meters, dur_seconds),
+                        "stroke_type": summary.get("strokeType") or "FREESTYLE",
+                    }
+
                 enriched_doc = {
                     "schema_version": 2,
                     "activity_id": aid,
@@ -826,6 +880,8 @@ def sync_activities(
                         "vigorous_intensity_min": opt_int(summary.get("vigorousIntensityMinutes")),
                     },
                     "weather": weather_doc,
+                    "cycling_metrics": cycling_doc,
+                    "swimming_metrics": swimming_doc,
                     "splits": parsed_splits,
                     "typed_splits": parsed_typed_splits,
                     "hr_zones": parsed_hr_zones,

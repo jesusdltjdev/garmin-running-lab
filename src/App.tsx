@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, startTransition, useCallback, useEffect, useState } from "react";
 import {
   Activity,
-  Brain,
+  Bot,
   Command,
   FileText,
   Footprints,
@@ -44,8 +44,8 @@ const WorkoutStudioView = lazy(() =>
 const ReportsScienceView = lazy(() =>
   import("./views/ReportsScienceView").then((m) => ({ default: m.ReportsScienceView }))
 );
-const AiCanvasView = lazy(() =>
-  import("./views/AiCanvasView").then((m) => ({ default: m.AiCanvasView }))
+const AiBridgeView = lazy(() =>
+  import("./views/AiBridgeView").then((m) => ({ default: m.AiBridgeView }))
 );
 
 const NAV_ITEMS: Array<{
@@ -56,7 +56,7 @@ const NAV_ITEMS: Array<{
   mobilePrimary?: boolean;
 }> = [
   { id: "command", label: "Hoy", subtitle: "Síntesis & Acción Diaria", icon: Sparkles, mobilePrimary: true },
-  { id: "ai_canvas", label: "Pizarra IA", subtitle: "Visualizador Dinámico [BETA]", icon: Brain },
+  { id: "ai_bridge", label: "Centro IA", subtitle: "Exportador & MCP", icon: Bot },
   { id: "biomechanics", label: "Biomecánica", subtitle: "GCT, Cadencia & Técnica", icon: Footprints, mobilePrimary: true },
   { id: "telemetry", label: "Sesiones & GPS", subtitle: "Mapa 1Hz, GAP & Parciales", icon: Activity, mobilePrimary: true },
   { id: "autonomic", label: "Recuperación", subtitle: "VFC, Sueño & Sistema SNA", icon: HeartPulse },
@@ -467,7 +467,7 @@ export const App: React.FC = () => {
                   onOpenWorkoutTemplate={handleOpenWorkoutTemplate}
                 />
               )}
-              {activeView === "ai_canvas" && <AiCanvasView data={data} />}
+              {activeView === "ai_bridge" && <AiBridgeView data={data} />}
               {activeView === "biomechanics" && (
                 <BiomechanicsView data={data} onInspectActivity={handleInspectActivity} />
               )}

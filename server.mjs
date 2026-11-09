@@ -8,18 +8,14 @@ import {
   getDailyFullV2,
   loadMarkdownReports,
   invalidateRepositoryCache,
-  evaluateRacePacingStrategy,
-  saveAiCanvasPayload,
-  buildThresholdProgressionCanvas,
-  buildSleepHrvCorrelationCanvas,
-  buildBiomechanicsCanvas,
-  buildIsoHrProgressionCanvas,
-  buildPmcLoadCanvas
+  evaluateRacePacingStrategy
 } from "./server/data-repository.mjs";
 import { invokeGarminWorkoutCli, refreshLocalWorkoutsCache } from "./server/mcp-workout-bridge.mjs";
 import { syncIncremental } from "./scripts/sync-incremental.mjs";
 import { detectSyncGaps } from "./server/sync-gap-detector.mjs";
 import { formatDuration } from "./server/analytics/math-utils.mjs";
+import { buildAiExportBundle, estimateAiExportBundle, getMasterSportsPrompt } from "./server/ai-export.mjs";
+import { MCP_TOOLS, handleMcpToolCall } from "./server/mcp-server-handler.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3333;
@@ -149,52 +145,64 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    // AI Whiteboard & In-Situ Visualizer Endpoints (Local First)
-    if (pathname === "/api/v2/ai-canvas" && req.method === "GET") {
-      const boot = getBootstrapV2();
-      sendJson(res, 200, boot.ai_canvas);
+    // AI Export & Chatbot Bridge Endpoints (Free LLMs / Local MCP)
+    if (pathname === "/api/v2/export/ai-bundle" && req.method === "GET") {
+      const options = Object.fromEntries(url.searchParams.entries());
+      options.include_gps = options.include_gps === "true" || options.include_gps === "1";
+      options.include_splits = options.include_splits !== "false";
+      options.include_dynamics = options.include_dynamics !== "false";
+      options.include_zones = options.include_zones !== "false";
+      options.include_health = options.include_health === "true" || options.include_health === "1";
+      const bundle = buildAiExportBundle(options);
+      res.setHeader("Content-Disposition", `attachment; filename="cortex-run-ai-export-${options.sport || "all"}.json"`);
+      sendJson(res, 200, bundle);
       return;
     }
 
-    if (pathname === "/api/v2/ai-canvas" && req.method === "POST") {
-      const body = await readRequestBody(req);
-      const canvasPayload = body.canvas || body;
-      saveAiCanvasPayload(canvasPayload);
-      invalidateRepositoryCache();
-      broadcastEvent("ai_canvas_updated", canvasPayload);
-      broadcastEvent("reload", { timestamp: Date.now(), reason: "ai_canvas_updated" });
-      sendJson(res, 200, { ok: true, message: "Pizarra IA actualizada con éxito", canvas: canvasPayload });
+    if (pathname === "/api/v2/export/estimate" && req.method === "GET") {
+      const options = Object.fromEntries(url.searchParams.entries());
+      options.include_gps = options.include_gps === "true" || options.include_gps === "1";
+      options.include_splits = options.include_splits !== "false";
+      options.include_dynamics = options.include_dynamics !== "false";
+      options.include_zones = options.include_zones !== "false";
+      options.include_health = options.include_health === "true" || options.include_health === "1";
+      const estimate = estimateAiExportBundle(options);
+      sendJson(res, 200, estimate);
       return;
     }
 
-    if (pathname === "/api/v2/ai-canvas/ask" && req.method === "POST") {
-      const body = await readRequestBody(req);
-      const q = String(body.question || body.query || "").toLowerCase();
-      const boot = getBootstrapV2();
-      let generatedCanvas = null;
-
-      if (q.includes("sueño") || q.includes("hrv") || q.includes("vfc") || q.includes("recupera") || q.includes("dormir")) {
-        generatedCanvas = buildSleepHrvCorrelationCanvas(boot.autonomic_series, boot.correlations_dataset);
-      } else if (q.includes("biomecanica") || q.includes("cadencia") || q.includes("gct") || q.includes("k_leg") || q.includes("sobrezancada") || q.includes("zancada") || q.includes("tecnica")) {
-        generatedCanvas = buildBiomechanicsCanvas(boot.biomechanics_lab);
-      } else if (q.includes("iso-fc") || q.includes("aerobico") || q.includes("150") || q.includes("mismo pulso") || q.includes("eficiencia")) {
-        generatedCanvas = buildIsoHrProgressionCanvas(boot.actionable_insights);
-      } else if (q.includes("carga") || q.includes("pmc") || q.includes("fatiga") || q.includes("forma") || q.includes("tsb") || q.includes("ctl") || q.includes("atl") || q.includes("volumen")) {
-        generatedCanvas = buildPmcLoadCanvas(boot.pmc);
-      } else {
-        generatedCanvas = buildThresholdProgressionCanvas(boot.activities, boot.athlete.profile, boot.performance);
-      }
-
-      if (body.question && body.question.length > 5) {
-        generatedCanvas.query = body.question;
-      }
-
-      saveAiCanvasPayload(generatedCanvas);
-      invalidateRepositoryCache();
-      broadcastEvent("ai_canvas_updated", generatedCanvas);
-      broadcastEvent("reload", { timestamp: Date.now(), reason: "ai_canvas_updated" });
-      sendJson(res, 200, { ok: true, canvas: generatedCanvas });
+    if (pathname === "/api/v2/export/prompt" && req.method === "GET") {
+      const sport = url.searchParams.get("sport") || "all";
+      sendJson(res, 200, { sport, prompt: getMasterSportsPrompt(sport) });
       return;
+    }
+
+    // Local Background MCP Endpoint (JSON-RPC 2.0 over HTTP)
+    if (pathname === "/mcp" || pathname === "/api/mcp") {
+      if (req.method === "GET") {
+        sendJson(res, 200, {
+          name: "cortex-run-mcp",
+          version: "2.5.0",
+          status: "active",
+          tools: MCP_TOOLS
+        });
+        return;
+      }
+      if (req.method === "POST") {
+        const body = await readRequestBody(req);
+        const { id, method, params } = body;
+        if (method === "tools/list") {
+          sendJson(res, 200, { jsonrpc: "2.0", id, result: { tools: MCP_TOOLS } });
+          return;
+        }
+        if (method === "tools/call") {
+          const result = await handleMcpToolCall(params?.name, params?.arguments || {});
+          sendJson(res, 200, { jsonrpc: "2.0", id, result });
+          return;
+        }
+        sendJson(res, 200, { jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found" } });
+        return;
+      }
     }
 
     if (pathname === "/api/v2/pacing-eval" && (req.method === "POST" || req.method === "GET")) {

@@ -52,5 +52,5 @@ The interface SHALL provide a keyboard-accessible command palette for global sea
 The interface SHALL update dynamically upon receiving Server-Sent Events from the backend.
 
 #### Scenario: Receiving database change notification
-- **WHEN** an SSE event (`sync_completed`, `ai_canvas_updated`) is received on `/api/live`
+- **WHEN** an SSE event (`sync_completed`) is received on `/api/live`
 - **THEN** the client SHALL update reactive queries and refresh visual state without requiring a full page reload.

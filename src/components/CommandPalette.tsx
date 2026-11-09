@@ -10,7 +10,7 @@ import {
   Trophy,
   Watch,
   FileText,
-  Brain,
+  Bot,
   RefreshCw,
   CornerDownLeft
 } from "lucide-react";
@@ -34,7 +34,7 @@ type PaletteItem =
 
 const NAV_ACTIONS: Array<{ id: ViewId; label: string; icon: React.ComponentType<{ className?: string }>; tag: string }> = [
   { id: "command", label: "Hoy · Síntesis diaria, palancas y plan", icon: Sparkles, tag: "Inicio" },
-  { id: "ai_canvas", label: "Pizarra IA · Visualizador dinámico", icon: Brain, tag: "IA Lab" },
+  { id: "ai_bridge", label: "Centro IA · Exportador JSON & Servidor MCP", icon: Bot, tag: "IA Bridge" },
   { id: "biomechanics", label: "Biomecánica y técnica (GCT, cadencia, k_leg)", icon: Footprints, tag: "Técnica" },
   { id: "telemetry", label: "Sesiones y GPS (telemetría 1 Hz, mapa, parciales)", icon: Activity, tag: "GPS 1Hz" },
   { id: "autonomic", label: "Recuperación (VFC, sueño, sistema nervioso)", icon: HeartPulse, tag: "Salud" },

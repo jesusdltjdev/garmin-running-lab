@@ -14,15 +14,6 @@ import { buildCriticalSpeedAndRaceModels, evaluateRacePacingStrategy } from "./a
 import { buildDailyCoachPrescription } from "./analytics/coach-prescriber.mjs";
 import { buildBiomechanicsLab } from "./analytics/biomechanics-lab.mjs";
 import { buildActionableInsights } from "./analytics/actionable-insights.mjs";
-import {
-  getOrCreateAiCanvasPayload,
-  saveAiCanvasPayload,
-  buildThresholdProgressionCanvas,
-  buildSleepHrvCorrelationCanvas,
-  buildBiomechanicsCanvas,
-  buildIsoHrProgressionCanvas,
-  buildPmcLoadCanvas
-} from "./analytics/ai-canvas-engine.mjs";
 import { detectSyncGaps } from "./sync-gap-detector.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -257,6 +248,8 @@ export function getBootstrapV2() {
       total_work_kj: act.physiological_impact?.total_work_kj ?? null,
       recovery_hr_2min_bpm: act.physiological_impact?.recovery_heart_rate_2min ?? null,
       running_dynamics: act.running_dynamics || null,
+      cycling_metrics: act.cycling_metrics || null,
+      swimming_metrics: act.swimming_metrics || null,
       weather: act.weather || null,
       loads,
       durability_summary: dur
@@ -496,8 +489,7 @@ export function getBootstrapV2() {
     },
     performance,
     correlations_dataset: correlationsDataset,
-    reports,
-    ai_canvas: getOrCreateAiCanvasPayload(enrichedCatalog, athleteProfile, performance)
+    reports
   };
 
   return cachedBootstrap;
@@ -612,12 +604,5 @@ export function getDailyFullV2(dateStr) {
 }
 
 export {
-  evaluateRacePacingStrategy,
-  getOrCreateAiCanvasPayload,
-  saveAiCanvasPayload,
-  buildThresholdProgressionCanvas,
-  buildSleepHrvCorrelationCanvas,
-  buildBiomechanicsCanvas,
-  buildIsoHrProgressionCanvas,
-  buildPmcLoadCanvas
+  evaluateRacePacingStrategy
 };

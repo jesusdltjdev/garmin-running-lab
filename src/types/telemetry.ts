@@ -1,13 +1,41 @@
 export type ViewId =
   | "command"
+  | "ai_bridge"
   | "biomechanics"
   | "telemetry"
   | "autonomic"
   | "pmc"
   | "performance"
   | "workouts"
-  | "reports"
-  | "ai_canvas";
+  | "reports";
+
+export interface CyclingMetrics {
+  avg_cadence_rpm?: number | null;
+  max_cadence_rpm?: number | null;
+  avg_power_w?: number | null;
+  max_power_w?: number | null;
+  normalized_power_w?: number | null;
+  intensity_factor?: number | null;
+  training_stress_score?: number | null;
+  variability_index?: number | null;
+  total_work_kj?: number | null;
+  left_right_balance?: string | null;
+  speed_kmh?: number | null;
+}
+
+export interface SwimmingMetrics {
+  pool_length_meters?: number | null;
+  total_lengths?: number | null;
+  active_lengths?: number | null;
+  average_swolf?: number | null;
+  best_swolf?: number | null;
+  total_strokes?: number | null;
+  average_strokes_per_length?: number | null;
+  average_stroke_distance_m?: number | null;
+  average_swim_cadence_spm?: number | null;
+  avg_pace_100m?: string | null;
+  stroke_type?: string | null;
+}
 
 export interface AthleteThresholds {
   lthr_bpm: number;
@@ -294,6 +322,8 @@ export interface ActivityCatalogItem {
     avg_vertical_oscillation_cm?: number | null;
     avg_vertical_ratio_pct?: number | null;
   } | null;
+  cycling_metrics?: CyclingMetrics | null;
+  swimming_metrics?: SwimmingMetrics | null;
   weather: {
     temp_c?: number | null;
     apparent_temp_c?: number | null;
@@ -843,45 +873,4 @@ export interface BootstrapPayload {
     updated_at: string;
     content: string;
   }>;
-  ai_canvas?: AiCanvasPayload;
-}
-
-export interface AiCanvasMetric {
-  label: string;
-  value: string;
-  subtext?: string;
-  change?: string;
-  change_type?: "positive" | "negative" | "neutral";
-  color?: string;
-}
-
-export interface AiCanvasSection {
-  title: string;
-  icon?: string;
-  badge?: string;
-  content: string;
-  type?: "analysis" | "physiology" | "prescription" | "warning";
-}
-
-export interface AiCanvasChart {
-  id: string;
-  title: string;
-  subtitle?: string;
-  tip?: string;
-  height?: number;
-  option: Record<string, unknown>;
-}
-
-export interface AiCanvasPayload {
-  version: string;
-  last_updated: string;
-  query: string;
-  source: string;
-  status_badge: string;
-  timeframe: string;
-  executive_summary: string;
-  kpis: AiCanvasMetric[];
-  charts: AiCanvasChart[];
-  sections: AiCanvasSection[];
-  suggested_questions: string[];
 }

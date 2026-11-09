@@ -25,4 +25,7 @@ Desktop.ini
 *.tmp
 *.temp
 *.tsbuildinfo
+distribucion-amigos/
+*.zip
+data/ai_whiteboard.json
 

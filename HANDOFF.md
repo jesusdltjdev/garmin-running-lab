@@ -17,15 +17,17 @@
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
 * **Fecha de corte y última verificación:** `2026-11-09`
-* **Estado de la suite de pruebas:** ✅ **29 / 29 tests unitarios en verde (`npm test`)**
+* **Estado de la suite de pruebas:** ✅ **31 / 31 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
   * `tests/gps-map-bounds.test.mjs`: 11 tests de coordenadas GPS, prevención de excepciones Leaflet y coloreado multicanal 1Hz (pulso, cadencia, potencia, ritmo, GCT, vert_ratio, elevación).
-  * `tests/ai-canvas.test.mjs`: 5 tests del motor de Pizarra Dinámica IA (umbral, deuda de sueño, biomecánica Morin k_leg, Iso-HR 150 bpm y carga PMC).
   * `tests/map-tiles.test.mjs`: 6 tests de resolución de capas cartográficas Leaflet (prevención de watermark CARTO, OSM Dark CSS, CARTO API Key, Esri Dark Gray, Satélite/Topo e instanciación Leaflet).
-* **Framework de Especificaciones:** ✅ **OpenSpec v1.16+ (`openspec/`)** configurado como metodología oficial de Spec-Driven Development con 8 capacidades modulares y 38 requisitos verificados en modo estricto (`npm run openspec -- validate --specs --strict`). Integración total con slash commands de Antigravity (`/opsx-*`) y Gemini CLI (`.gemini/`).
-* **Estado del Frontend:** ✅ **Design System 3.0 compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 `@theme` OKLCH + Fuentes Variable Autoalojadas `@fontsource-variable` + Primitivos Radix Dialog accesibles + Librería UI `src/ui/` + Tema global ECharts `cortex-dark` con muestreo LTTB 1Hz + Teselas CartoDB Dark Matter + Anillo `@property` GPU). Bundle de aplicación reducido a `~70 KB` (`~21 KB` gzip).
-* **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
+  * `tests/multisport.test.mjs`: 3 tests de física multideporte (cálculo de IF y TSS en ciclismo, SWOLF y ritmo /100m en natación, y tipado de disciplinas).
+  * `tests/ai-bridge.test.mjs`: 4 tests del motor de IA (paquete exportable JSON sin GPS por defecto, estimador reactivo de tokens/KB, prompt maestro deportivo adaptativo, y herramientas del servidor MCP local).
+* **Framework de Especificaciones:** ✅ **OpenSpec v1.16+ (`openspec/`)** configurado como metodología oficial de Spec-Driven Development con 9 capacidades modulares principales y validación estricta al 100% (`npm run openspec -- validate --specs --strict`). Capacidades: `ai-chatbot-bridge`, `autonomic-health-sleep`, `biomechanics-telemetry`, `data-sync-pipeline`, `design-system-ui`, `local-database`, `sports-science-analytics`, `standalone-onboarding-installer`, `workout-architect-bridge` (retirada `ai-whiteboard`). Integración total con slash commands de Antigravity (`/opsx-*`) y Gemini CLI (`.gemini/`).
+* **Estado del Frontend:** ✅ **Design System 3.0 compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build`. Retirada `AiCanvasView` y añadida nueva página **"Centro IA" (`AiBridgeView.tsx`)** con exportador configurable, estimador en vivo de tokens, prompt maestro y configuración MCP.
+* **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE), endpoints de exportación para IA (`/api/v2/export/ai-bundle`, `/api/v2/export/estimate`, `/api/v2/export/prompt`) y servidor local Model Context Protocol (MCP) en `/mcp` embebido en segundo plano.
 * **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
+  * `Instalador Cortex Run.exe`: Asistente de bienvenida y onboarding interactivo para nuevos usuarios/amigos (pide email, contraseña enmascarada, 2FA, crea base de datos limpia y sincroniza 30 días).
   * `Garmin Running Lab.exe`: Lanza el servidor en segundo plano, comprueba el puerto 3333 y abre el navegador por defecto.
   * `Sincronizar Garmin.exe`: Ejecuta la sincronización incremental en consola interactiva.
   * `Sincronizar Entre PCs.exe`: Verifica dependencias locales (`node_modules`), descarga cambios del otro PC (`git pull --rebase --autostash`) y sube datos nuevos a GitHub automáticamente.
@@ -279,6 +281,43 @@
      * `npm run openspec -- doctor`: Raíz de OpenSpec validada y en perfecto estado.
      * `npm test`: **29 / 29 tests unitarios aprobados al 100%**.
      * `npm run build`: Compilación de producción `tsc -b && vite build` finalizada sin errores.
+
+### Hito 15: Distribución Portable para Amigos, Centro IA (Exportador Multi-Sport + MCP), Soporte de Ciclismo y Natación, y Retiro de Pizarra IA (OpenSpec `friend-onboarding-and-retire-whiteboard`)
+* **Petición del usuario:**
+  1. Retirar la Pizarra IA experimental tanto de la aplicación compartida como de la del autor.
+  2. Implementar soporte completo de Ciclismo y Natación como disciplinas de primer orden junto a la carrera a pie.
+  3. Crear un Centro IA en la web para que amigos analicen sus datos con su propia IA en 3 modalidades:
+     - Web Gratuito (ChatGPT, Claude, Gemini) con exportador JSON optimizado en peso/tokens y System Prompt Maestro.
+     - Servidor Local MCP activo en segundo plano en la app para Claude Desktop y Cursor.
+     - Antigravity / Gemini CLI nativo sin configuración adicional.
+  4. Crear un instalador ejecutable autónomo y seguro que solicite credenciales de Garmin Connect (enmascaradas y con 2FA), monte un entorno de base de datos local limpia y descargue 30 días de datos.
+  5. Empaquetar todo en una distribución portable `.zip` lista para enviar a amigos con instrucciones paso a paso.
+* **Solución técnica implementada:**
+  1. **Retiro de Pizarra IA:**
+     - Eliminados `src/views/AiCanvasView.tsx`, `server/analytics/ai-canvas-engine.mjs`, `data/ai_whiteboard.json` y `tests/ai-canvas.test.mjs`.
+     - Depurados tipos en `src/types/telemetry.ts`, navegación en `src/App.tsx` y `src/components/CommandPalette.tsx`, y rutas en `server.mjs`.
+  2. **Motor Multideporte (Ciclismo y Natación):**
+     - En `scripts/garmin_collector.py` y `server/data-repository.mjs`: extracción y enriquecimiento de métricas de ciclismo (`normalizedPower`, `averageBikingCadenceInRPM`, `functionalThresholdPower`, `trainingStressScore`, `intensityFactor`, `totalWork`, `leftRightBalance`) y natación (`poolLength`, `totalLengths`, `averageSWOLF`, `totalStrokes`, `averageStrokes`, `averageSwimCadenceInStrokesPerMinute`, `strokeType`, ritmo `/100m`).
+     - Creada suite `tests/multisport.test.mjs` (3 tests de física de ciclismo y natación).
+  3. **Centro IA & Exportador Multi-Sport:**
+     - Creado `server/ai-export.mjs` con endpoints `/api/v2/export/ai-bundle`, `/api/v2/export/estimate` y `/api/v2/export/prompt`.
+     - La exclusión de GPS por defecto reduce el tamaño de los datos en **>85%** (56 actividades pasan de >150 KB a ~55 KB, <15k tokens), haciéndolos 100% compatibles con modelos gratuitos como GPT-4o y Claude Sonnet.
+     - Redactado `server/prompts/master-sports-prompt.md` con System Prompt Maestro adaptativo a la disciplina deportiva.
+     - Creada vista `src/views/AiBridgeView.tsx` con presets rápidos, filtros por deporte, selector de granularidad, estimador en tiempo real de tokens/KB, botón de copia de prompt y pestaña MCP.
+  4. **Servidor Local MCP Embebido:**
+     - Creado `server/mcp-server-handler.mjs` integrado en `server.mjs` con 5 herramientas deportivas (`get_athlete_overview`, `get_activities`, `get_activity_details`, `get_daily_recovery`, `get_training_load_pmc`).
+     - Creado puente stdio `scripts/cortex-mcp-server.mjs` para integración con Claude Desktop y Cursor.
+     - Creada suite `tests/ai-bridge.test.mjs` (4 tests de validación del exportador y MCP).
+  5. **Asistente Seguro de Onboarding y Ejecutable de Windows:**
+     - Creado script interactivo `scripts/onboarding_wizard.py` con entrada de contraseña enmascarada (`getpass`), desafío 2FA de 6 dígitos, almacenamiento seguro de tokens OAuth en `~/.garminconnect` y replicación local, inicialización de base de datos vacía (`data/activities/`, `data/streams/`, `data/daily/`, `data/athlete/`, `data/history.csv`, `data/sync_state.json`) y sincronización bootstrap de 30 días.
+     - Creado lanzador C# `launcher_src/InstaladorCortexRun.cs` y compilado con `csc.exe` a `Instalador Cortex Run.exe` en la raíz.
+  6. **Empaquetador de Distribución Portable:**
+     - Creado `scripts/package-distribution.mjs` (`npm run package:friends`) que genera `distribucion-amigos/` y `Cortex-Run-v2.0-Amigos.zip` (1.12 MB), con esqueleto limpio de base de datos, ejecutables nativos, guía de inicio rápido `LEEME_AMIGOS.txt` y estricta auditoría de seguridad que garantiza CERO tokens o actividades personales en el paquete.
+* **Verificación de Calidad:**
+  - `npm test`: **31 / 31 tests unitarios en verde**.
+  - `cmd /c "npm.cmd run build"`: Bundle Vite compilado limpiamente sin errores ni chunks de la pizarra antigua.
+  - `npm run openspec -- validate --specs --strict`: **9 / 9 especificaciones principales válidas al 100%**.
+  - Cambio OpenSpec `friend-onboarding-and-retire-whiteboard` archivado con éxito.
 
 ---
 
