@@ -3,6 +3,11 @@ import * as echarts from "echarts";
 import { Download, Maximize2 } from "lucide-react";
 import { FullscreenModal } from "./FullscreenModal";
 import { C } from "../design/tokens";
+import {
+  applyHighDensityOptimization,
+  CORTEX_THEME_NAME,
+  ensureCortexEChartsTheme
+} from "../design/echarts-theme";
 
 interface EChartBoxProps {
   option: echarts.EChartsCoreOption;
@@ -52,6 +57,7 @@ function normalizeChartOption(option: echarts.EChartsCoreOption, isExpanded = fa
   const rawX = rawObj.xAxis as Record<string, unknown> | Array<Record<string, unknown>> | undefined;
   const isSingleCategoryX =
     rawX && !Array.isArray(rawX) && (rawX.type === "category" || rawX.type === "value");
+  const optimizedSeries = applyHighDensityOptimization(rawObj.series);
 
   return {
     backgroundColor: "transparent",
@@ -60,6 +66,7 @@ function normalizeChartOption(option: echarts.EChartsCoreOption, isExpanded = fa
       color: C.fgMuted
     },
     ...option,
+    ...(optimizedSeries ? { series: optimizedSeries } : {}),
     ...(normalizedYAxis ? { yAxis: normalizedYAxis } : {}),
     ...(isExpanded && !hasDataZoom && isSingleCategoryX
       ? {
@@ -94,7 +101,8 @@ const RawEChartCanvas: React.FC<{
     const el = containerRef.current;
     if (!el) return;
 
-    const instance = echarts.init(el, undefined, { renderer: "canvas" });
+    ensureCortexEChartsTheme();
+    const instance = echarts.init(el, CORTEX_THEME_NAME, { renderer: "canvas" });
     chartRef.current = instance;
     if (instanceOutRef) instanceOutRef.current = instance;
 

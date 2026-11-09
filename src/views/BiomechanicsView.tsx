@@ -16,7 +16,7 @@ import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
 import { C } from "../design/tokens";
-import { Card, SegmentedControl, SectionHeader, StatusPill } from "../ui";
+import { Card, ReadinessRing, SegmentedControl, SectionHeader, StatusPill } from "../ui";
 
 interface BiomechanicsViewProps {
   data: BootstrapPayload;
@@ -404,26 +404,14 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
       <section className="obs-card-hero p-7 sm:p-9">
         <div className="grid grid-cols-1 items-center gap-8 xl:grid-cols-12">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center xl:col-span-5">
-            <div className="relative flex h-36 w-36 shrink-0 items-center justify-center self-center sm:self-auto">
-              <svg className="h-36 w-36 -rotate-90" viewBox="0 0 130 130">
-                <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="10" />
-                <circle
-                  cx="65"
-                  cy="65"
-                  r="54"
-                  fill="none"
-                  stroke={C.accent}
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(bio.overall_score / 100) * 339.3} 339.3`}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-eyebrow font-semibold uppercase tracking-wider text-slate-400">Técnica</span>
-                <span className="font-display text-4xl font-extrabold text-white">{bio.overall_score}</span>
-                <span className="text-xs text-sky-400">/ 100</span>
-              </div>
-            </div>
+            <ReadinessRing
+              score={bio.overall_score}
+              size={144}
+              strokeWidth={10}
+              color={C.accent}
+              label="Técnica"
+              sublabel={<span className="text-sky-400">/ 100</span>}
+            />
 
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/25 bg-sky-400/10 px-3 py-1 text-xs font-semibold text-sky-300">
@@ -530,6 +518,55 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                 subtitle={`Construida sobre ${totalSamples.toLocaleString("es-ES")} muestras en terreno llano (-3% a +3%)`}
                 actionableTip="Observa cómo a ritmo Umbral tu tiempo de contacto baja a 240 ms y tu Ratio Vertical mejora al 7.67%. El mayor margen de mejora económica está en acercar ligeramente la fluidez de Z2 (171 spm / 266 ms) sin aumentar el pulso."
               />
+
+              {/* Small Multiples Faceted Strip: Identical Scales Across Speed Bands (SPEC-06 FR-3.6) */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {bio.speed_profile.map((b) => {
+                  const gctPct = Math.max(15, Math.min(100, ((310 - (b.gct_ms ?? 260)) / 120) * 100));
+                  const cadPct = Math.max(15, Math.min(100, (((b.cadence_spm ?? 170) - 150) / 42) * 100));
+                  const vrPct = Math.max(15, Math.min(100, ((11.5 - (b.vert_ratio_pct ?? 8.5)) / 6) * 100));
+                  return (
+                    <div
+                      key={`sm-${b.id}`}
+                      className="rounded-2xl border border-line bg-white/[0.025] p-4 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-fg">{b.label}</span>
+                        <span className="font-mono-num text-xs text-accent">{b.avg_pace}</span>
+                      </div>
+                      <div className="space-y-1.5 font-mono-num text-xs">
+                        <div>
+                          <div className="flex justify-between text-fg-muted">
+                            <span>Reactividad GCT</span>
+                            <span className="text-fg">{b.gct_ms} ms</span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                            <div className="h-full rounded-full bg-sky-400" style={{ width: `${gctPct}%` }} />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between text-fg-muted">
+                            <span>Cadencia</span>
+                            <span className="text-emerald-300">{b.cadence_spm} spm</span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                            <div className="h-full rounded-full bg-emerald-400" style={{ width: `${cadPct}%` }} />
+                          </div>
+                        </div>
+                        <div>
+                          <div className="flex justify-between text-fg-muted">
+                            <span>Eficiencia RV</span>
+                            <span className="text-purple-300">{b.vert_ratio_pct}%</span>
+                          </div>
+                          <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                            <div className="h-full rounded-full bg-purple-400" style={{ width: `${vrPct}%` }} />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
 
               {/* Clean Speed Matrix Summary Strip */}
               <div className="flex items-center justify-between pt-2">

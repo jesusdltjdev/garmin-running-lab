@@ -114,11 +114,28 @@ const LeafletMapCanvas: React.FC<{
             attribution: "&copy; OpenTopoMap",
             maxZoom: 17
           })
-        : L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap",
-            className: "osm-dark-tiles",
-            maxZoom: 19
+        : L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+            attribution: "&copy; OpenStreetMap &copy; CARTO",
+            subdomains: "abcd",
+            maxZoom: 20
           });
+
+    if (mapStyle === "dark") {
+      let switchedToFallback = false;
+      tile.once("tileerror", () => {
+        if (switchedToFallback || !mapRef.current) return;
+        switchedToFallback = true;
+        mapRef.current.removeLayer(tile);
+        const fallback = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap",
+          className: "osm-dark-tiles",
+          maxZoom: 19
+        });
+        fallback.addTo(mapRef.current);
+        fallback.bringToBack();
+        baseLayerRef.current = fallback;
+      });
+    }
 
     tile.addTo(map);
     tile.bringToBack();

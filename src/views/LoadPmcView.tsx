@@ -78,12 +78,13 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           data: tssBars
         },
         {
-          name: "Fitness Crónico CTL (42d)",
+          name: "● Fitness Crónico CTL (42d)",
           type: "line",
           smooth: true,
+          symbol: "circle",
           showSymbol: false,
           data: ctlFull,
-          lineStyle: { color: C.accent, width: 2.6 },
+          lineStyle: { color: C.accent, width: 2.8, type: "solid" },
           areaStyle: { color: "rgba(56,189,248,0.10)" },
           itemStyle: { color: C.accent },
           markLine:
@@ -97,22 +98,24 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
               : undefined
         },
         {
-          name: "Fatiga Aguda ATL (7d)",
+          name: "◆ Fatiga Aguda ATL (7d)",
           type: "line",
           smooth: true,
+          symbol: "diamond",
           showSymbol: false,
           data: atlFull,
-          lineStyle: { color: C.strain, width: 2 },
+          lineStyle: { color: C.strain, width: 2.2, type: "dashed" },
           itemStyle: { color: C.strain }
         },
         {
-          name: "Equilibrio Forma TSB",
+          name: "▲ Equilibrio Forma TSB",
           type: "line",
           yAxisIndex: 1,
           smooth: true,
+          symbol: "triangle",
           showSymbol: false,
           data: tsbFull,
-          lineStyle: { color: C.recovery, width: 2, type: "dotted" },
+          lineStyle: { color: C.recovery, width: 2.2, type: "dotted" },
           itemStyle: { color: C.recovery }
         }
       ]

@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/* Propiedad tipada CSS para interpolar anillos radiales en GPU (SPEC-06 FR-3.5) */
+@property --ring-progress {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 /* ==========================================================================
    Cortex Run · Design System 3.0 (SPEC-06)
    Tokens semánticos en OKLCH. Espejo JS para canvas: src/design/tokens.ts
@@ -276,6 +283,12 @@
     background-size: 200% 100%;
     animation: var(--animate-shimmer);
     border-radius: 0.75rem;
+  }
+
+  /* Anillo radial animado con @property (FR-3.5) */
+  .readiness-ring-arc {
+    stroke-dasharray: calc(var(--ring-progress) * var(--ring-circumference, 364.4)) 999;
+    transition: --ring-progress 900ms var(--ease-out-expo), stroke 300ms ease;
   }
 }
 
