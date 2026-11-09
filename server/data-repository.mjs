@@ -397,9 +397,9 @@ export function getBootstrapV2() {
     .sort((a, b) => a.week_start.localeCompare(b.week_start))
     .slice(-12);
 
-  // 8. Latest Run Full Summary
+  // 8. Latest Run Full Summary (incluye telemetría 1Hz para coloreado dinámico GPS por pulso/cadencia/ritmo en home)
   const latestRunCatalog = enrichedCatalog.find((a) => String(a.activity_type || "").includes("run") && a.distance_km > 0.5) || enrichedCatalog[0] || null;
-  const latestRunFull = latestRunCatalog ? getActivityFullV2(latestRunCatalog.activity_id, { skipStreamChannels: true, preloadedPerf: performance, preloadedProfile: athleteProfile }) : null;
+  const latestRunFull = latestRunCatalog ? getActivityFullV2(latestRunCatalog.activity_id, { skipStreamChannels: false, preloadedPerf: performance, preloadedProfile: athleteProfile }) : null;
 
   // 9. Correlation Explorer Dataset (Autonomic + Sleep + PMC + Same-day Run)
   const correlationsDataset = autonomicSeries.map((dayRow) => {

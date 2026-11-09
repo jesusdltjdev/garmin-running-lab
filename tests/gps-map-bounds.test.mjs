@@ -4,8 +4,11 @@ import {
   isValidLatLng,
   resolveSafeHoverCoord,
   sanitizeCoordinates,
-  filterStreamGpsPoints
+  filterStreamGpsPoints,
+  extractTelemetryTrackPoints,
+  interpolateHexColor
 } from "../src/lib/geo-utils.ts";
+import { getBootstrapV2 } from "../server/data-repository.mjs";
 
 // Mock minimal browser environment for Leaflet
 global.window = {
@@ -166,4 +169,92 @@ test("7. SANEAMIENTO DE LISTAS: sanitizeCoordinates y filterStreamGpsPoints limp
   const pts = filterStreamGpsPoints(channels);
   assert.equal(pts.length, 3);
   assert.deepEqual(pts.map(p => p.index), [0, 2, 4]);
+});
+
+test("8. COLOREADO GPS MULTICANAL: extractTelemetryTrackPoints mapea correctamente cada métrica fisiológica", () => {
+  const channels = {
+    lat: [37.15, 37.16, 37.17],
+    lon: [-3.60, -3.61, -3.62],
+    hr_bpm: [142, 165, 182],
+    cadence_spm: [168, 176, 184],
+    power_w: [280, 320, 360],
+    gct_ms: [255, 238, 222],
+    vert_ratio_pct: [8.5, 7.8, 6.9],
+    elevation_m: [680, 685, 692],
+    pace_sec_km: [320, 290, 265]
+  };
+
+  const hrPts = extractTelemetryTrackPoints(channels, "hr");
+  assert.equal(hrPts.length, 3);
+  assert.deepEqual(hrPts.map(p => p.val), [142, 165, 182]);
+
+  const cadPts = extractTelemetryTrackPoints(channels, "cadence");
+  assert.equal(cadPts.length, 3);
+  assert.deepEqual(cadPts.map(p => p.val), [168, 176, 184]);
+
+  const pwrPts = extractTelemetryTrackPoints(channels, "power");
+  assert.equal(pwrPts.length, 3);
+  assert.deepEqual(pwrPts.map(p => p.val), [280, 320, 360]);
+
+  const gctPts = extractTelemetryTrackPoints(channels, "gct");
+  assert.equal(gctPts.length, 3);
+  assert.deepEqual(gctPts.map(p => p.val), [255, 238, 222]);
+
+  const vrPts = extractTelemetryTrackPoints(channels, "vert_ratio");
+  assert.equal(vrPts.length, 3);
+  assert.deepEqual(vrPts.map(p => p.val), [8.5, 7.8, 6.9]);
+
+  const elevPts = extractTelemetryTrackPoints(channels, "elevation");
+  assert.equal(elevPts.length, 3);
+  assert.deepEqual(elevPts.map(p => p.val), [680, 685, 692]);
+
+  // En ritmo, la velocidad se invierte (-pace) para que menor tiempo = mayor intensidad
+  const pacePts = extractTelemetryTrackPoints(channels, "pace");
+  assert.equal(pacePts.length, 3);
+  assert.deepEqual(pacePts.map(p => p.val), [-320, -290, -265]);
+});
+
+test("9. FALLBACK DE RITMO: Si pace_sec_km no está precalculado, lo deriva desde speed_mps", () => {
+  const channels = {
+    lat: [37.15, 37.16],
+    lon: [-3.60, -3.61],
+    speed_mps: [4.0, 5.0] // 4 m/s = 250 s/km, 5 m/s = 200 s/km
+  };
+
+  const pts = extractTelemetryTrackPoints(channels, "pace");
+  assert.equal(pts.length, 2);
+  assert.equal(pts[0].val, -250);
+  assert.equal(pts[1].val, -200);
+});
+
+test("10. GRADIENTE DE COLOR: interpolateHexColor genera gradiente RGB cromático y tolera límites", () => {
+  const cMin = interpolateHexColor(0);
+  const cMid = interpolateHexColor(0.5);
+  const cMax = interpolateHexColor(1);
+
+  assert.equal(cMin, "rgb(16,185,129)"); // emerald
+  assert.ok(cMid.startsWith("rgb("));
+  assert.equal(cMax, "rgb(244,63,94)");  // rose
+
+  // Comprueba que los colores son distintos entre sí
+  assert.notEqual(cMin, cMid);
+  assert.notEqual(cMid, cMax);
+
+  // Comprueba tolerancia a NaN / overflow
+  assert.equal(interpolateHexColor(NaN), "rgb(16,185,129)");
+  assert.equal(interpolateHexColor(-1), "rgb(16,185,129)");
+  assert.equal(interpolateHexColor(2), "rgb(244,63,94)");
+});
+
+test("11. INTEGRACIÓN REPOSITORIO: getBootstrapV2().latest_run incluye canales 1Hz para coloreado inmediato", () => {
+  const boot = getBootstrapV2();
+  assert.ok(boot.latest_run, "El bootstrap debe incluir latest_run");
+  assert.ok(boot.latest_run.stream, "latest_run debe contener stream poblado (skipStreamChannels: false)");
+  assert.ok(boot.latest_run.stream.channels, "latest_run.stream debe tener channels disponibles");
+
+  const ch = boot.latest_run.stream.channels;
+  assert.ok(Array.isArray(ch.lat) && ch.lat.length > 50, "Debe tener coordenadas GPS lat");
+  assert.ok(Array.isArray(ch.lon) && ch.lon.length > 50, "Debe tener coordenadas GPS lon");
+  assert.ok(Array.isArray(ch.hr_bpm) && ch.hr_bpm.length > 50, "Debe tener canal de pulso hr_bpm");
+  assert.ok(Array.isArray(ch.cadence_spm) && ch.cadence_spm.length > 50, "Debe tener canal de cadencia");
 });

@@ -118,3 +118,84 @@ export function filterStreamGpsPoints(
   }
   return pts;
 }
+
+export type MapColorMode = "pace" | "hr" | "power" | "gct" | "cadence" | "vert_ratio" | "elevation";
+
+export interface TelemetryPoint {
+  lat: number;
+  lon: number;
+  val: number | null;
+}
+
+/**
+ * Interpola un gradiente de color suave (emerald -> sky -> amber -> rose)
+ * para representar visualmente la intensidad fisiológica o biomecánica a lo largo de la ruta.
+ */
+export function interpolateHexColor(t: number): string {
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+  const stops = [
+    [16, 185, 129],  // #10b981 emerald
+    [56, 189, 248],  // #38bdf8 sky
+    [245, 158, 11],  // #f59e0b amber
+    [244, 63, 94]    // #f43f5e rose
+  ];
+  const scaled = clamped * (stops.length - 1);
+  const idx = Math.min(stops.length - 2, Math.floor(scaled));
+  const frac = scaled - idx;
+  const c1 = stops[idx];
+  const c2 = stops[idx + 1];
+  const r = Math.round(c1[0] + (c2[0] - c1[0]) * frac);
+  const g = Math.round(c1[1] + (c2[1] - c1[1]) * frac);
+  const b = Math.round(c1[2] + (c2[2] - c1[2]) * frac);
+  return `rgb(${r},${g},${b})`;
+}
+
+/**
+ * Extrae puntos de telemetría válidos con coordenadas geográficas y el valor
+ * métrico correspondiente al modo de color seleccionado (pulso, cadencia, potencia, etc.).
+ * Soporta streams crudos (calculando pace desde speed_mps si falta) y huecos de señal.
+ */
+export function extractTelemetryTrackPoints(
+  channels: Record<string, (number | null | undefined)[]> | null | undefined,
+  colorMode: MapColorMode
+): TelemetryPoint[] {
+  if (!channels || !Array.isArray(channels.lat) || !Array.isArray(channels.lon)) return [];
+  const n = Math.min(channels.lat.length, channels.lon.length);
+  if (n < 2) return [];
+
+  const pts: TelemetryPoint[] = [];
+
+  for (let i = 0; i < n; i++) {
+    const lat = channels.lat[i];
+    const lon = channels.lon[i];
+    if (typeof lat !== "number" || typeof lon !== "number" || !isValidLatLng(lat, lon)) continue;
+
+    let val: number | null = null;
+    if (colorMode === "pace") {
+      const p = channels.pace_sec_km?.[i] ?? (channels.speed_mps?.[i] && (channels.speed_mps[i] as number) > 0.5 ? 1000 / (channels.speed_mps[i] as number) : null);
+      val = typeof p === "number" && Number.isFinite(p) ? -p : null;
+    } else if (colorMode === "hr") {
+      const h = channels.hr_bpm?.[i];
+      val = typeof h === "number" && Number.isFinite(h) && h > 0 ? h : null;
+    } else if (colorMode === "power") {
+      const p = channels.power_w?.[i];
+      val = typeof p === "number" && Number.isFinite(p) && p >= 0 ? p : null;
+    } else if (colorMode === "gct") {
+      const g = channels.gct_ms?.[i];
+      val = typeof g === "number" && Number.isFinite(g) && g > 0 ? g : null;
+    } else if (colorMode === "cadence") {
+      const c = channels.cadence_spm?.[i];
+      val = typeof c === "number" && Number.isFinite(c) && c > 0 ? c : null;
+    } else if (colorMode === "vert_ratio") {
+      const v = channels.vert_ratio_pct?.[i];
+      val = typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
+    } else {
+      const e = channels.elevation_m?.[i];
+      val = typeof e === "number" && Number.isFinite(e) ? e : null;
+    }
+
+    pts.push({ lat, lon, val });
+  }
+
+  return pts;
+}

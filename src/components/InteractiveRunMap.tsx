@@ -3,11 +3,18 @@ import L from "leaflet";
 import { Maximize2 } from "lucide-react";
 import { ActivityFullDetail } from "../types/telemetry";
 import { FullscreenModal } from "./FullscreenModal";
-import { isValidLatLng, resolveSafeHoverCoord, sanitizeCoordinates } from "../lib/geo-utils";
+import {
+  isValidLatLng,
+  resolveSafeHoverCoord,
+  sanitizeCoordinates,
+  extractTelemetryTrackPoints,
+  interpolateHexColor,
+  MapColorMode
+} from "../lib/geo-utils";
+import { resolveTileLayerConfig, BaseMapLayer } from "../lib/map-tile-provider";
 import { C } from "../design/tokens";
 
-export type MapColorMode = "pace" | "hr" | "power" | "gct" | "cadence" | "vert_ratio" | "elevation";
-type BaseMapLayer = "dark" | "satellite" | "topo";
+export type { MapColorMode };
 
 interface InteractiveRunMapProps {
   activity: ActivityFullDetail;
@@ -27,25 +34,6 @@ const COLOR_MODE_LABELS: Array<{ id: MapColorMode; label: string }> = [
   { id: "vert_ratio", label: "Ratio Vert." },
   { id: "elevation", label: "Altitud" }
 ];
-
-function interpolateHexColor(t: number): string {
-  const clamped = Math.max(0, Math.min(1, t));
-  const stops = [
-    [16, 185, 129],  // #10b981 emerald
-    [56, 189, 248],  // #38bdf8 sky
-    [245, 158, 11],  // #f59e0b amber
-    [244, 63, 94]    // #f43f5e rose
-  ];
-  const scaled = clamped * (stops.length - 1);
-  const idx = Math.min(stops.length - 2, Math.floor(scaled));
-  const frac = scaled - idx;
-  const c1 = stops[idx];
-  const c2 = stops[idx + 1];
-  const r = Math.round(c1[0] + (c2[0] - c1[0]) * frac);
-  const g = Math.round(c1[1] + (c2[1] - c1[1]) * frac);
-  const b = Math.round(c1[2] + (c2[2] - c1[2]) * frac);
-  return `rgb(${r},${g},${b})`;
-}
 
 const LeafletMapCanvas: React.FC<{
   activity: ActivityFullDetail;
@@ -69,6 +57,7 @@ const LeafletMapCanvas: React.FC<{
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const layersRef = useRef<L.LayerGroup | null>(null);
   const hoverMarkerRef = useRef<L.CircleMarker | null>(null);
+  const lastActivityIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!mapElRef.current) return;
@@ -103,39 +92,8 @@ const LeafletMapCanvas: React.FC<{
       baseLayerRef.current = null;
     }
 
-    const tile =
-      mapStyle === "satellite"
-        ? L.tileLayer(
-            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-            { attribution: "&copy; Esri World Imagery", maxZoom: 19 }
-          )
-        : mapStyle === "topo"
-        ? L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenTopoMap",
-            maxZoom: 17
-          })
-        : L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-            attribution: "&copy; OpenStreetMap &copy; CARTO",
-            subdomains: "abcd",
-            maxZoom: 20
-          });
-
-    if (mapStyle === "dark") {
-      let switchedToFallback = false;
-      tile.once("tileerror", () => {
-        if (switchedToFallback || !mapRef.current) return;
-        switchedToFallback = true;
-        mapRef.current.removeLayer(tile);
-        const fallback = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap",
-          className: "osm-dark-tiles",
-          maxZoom: 19
-        });
-        fallback.addTo(mapRef.current);
-        fallback.bringToBack();
-        baseLayerRef.current = fallback;
-      });
-    }
+    const config = resolveTileLayerConfig(mapStyle);
+    const tile = L.tileLayer(config.url, config.options);
 
     tile.addTo(map);
     tile.bringToBack();
@@ -151,84 +109,58 @@ const LeafletMapCanvas: React.FC<{
     hoverMarkerRef.current = null;
 
     const ch = activity.stream?.channels;
-    const hasStreamGps = Boolean(ch?.lat && ch?.lon && ch.lat.some((v) => v !== null));
+    const pts = extractTelemetryTrackPoints(ch, colorMode);
 
-    if (hasStreamGps && ch) {
-      const pts: Array<{ lat: number; lon: number; val: number | null }> = [];
-      const n = ch.lat.length;
+    if (pts.length >= 2) {
+      const validVals = pts.map((p) => p.val).filter((v): v is number => v !== null && Number.isFinite(v));
+      validVals.sort((a, b) => a - b);
+      const p05 = validVals.length > 5 ? validVals[Math.floor(validVals.length * 0.05)] : (validVals[0] ?? 0);
+      const p95 = validVals.length > 5 ? validVals[Math.floor(validVals.length * 0.95)] : (validVals[validVals.length - 1] ?? 1);
+      const span = Math.max(1e-5, p95 - p05);
 
-      for (let i = 0; i < n; i++) {
-        const lat = ch.lat[i];
-        const lon = ch.lon[i];
-        if (typeof lat !== "number" || typeof lon !== "number" || !isValidLatLng(lat, lon)) continue;
-        let val: number | null = null;
-        if (colorMode === "pace") {
-          const p = ch.pace_sec_km?.[i];
-          val = p ? -p : null;
-        } else if (colorMode === "hr") {
-          val = ch.hr_bpm?.[i] ?? null;
-        } else if (colorMode === "power") {
-          val = ch.power_w?.[i] ?? null;
-        } else if (colorMode === "gct") {
-          val = ch.gct_ms?.[i] ?? null;
-        } else if (colorMode === "cadence") {
-          val = ch.cadence_spm?.[i] ?? null;
-        } else if (colorMode === "vert_ratio") {
-          val = ch.vert_ratio_pct?.[i] ?? null;
-        } else {
-          val = ch.elevation_m?.[i] ?? null;
-        }
-        pts.push({ lat, lon, val });
+      const chunkSize = Math.max(2, Math.floor(pts.length / 110));
+      for (let i = 0; i < pts.length - 1; i += chunkSize) {
+        const slice = pts.slice(i, Math.min(pts.length, i + chunkSize + 1));
+        const midVal = slice[Math.floor(slice.length / 2)].val;
+        const norm = midVal !== null ? (midVal - p05) / span : 0.35;
+        const color = interpolateHexColor(norm);
+        L.polyline(
+          slice.map((s) => [s.lat, s.lon] as [number, number]),
+          { color, weight: 4.8, opacity: 0.95, lineCap: "round", lineJoin: "round" }
+        ).addTo(group);
       }
 
-      if (pts.length >= 2) {
-        const validVals = pts.map((p) => p.val).filter((v): v is number => v !== null && Number.isFinite(v));
-        validVals.sort((a, b) => a - b);
-        const p05 = validVals.length > 5 ? validVals[Math.floor(validVals.length * 0.05)] : 0;
-        const p95 = validVals.length > 5 ? validVals[Math.floor(validVals.length * 0.95)] : 1;
-        const span = Math.max(1e-5, p95 - p05);
+      if (isValidLatLng(pts[0].lat, pts[0].lon)) {
+        L.circleMarker([pts[0].lat, pts[0].lon], {
+          radius: 6.5,
+          color: C.canvas,
+          weight: 2,
+          fillColor: C.recoveryStrong,
+          fillOpacity: 1
+        })
+          .bindTooltip("Inicio", { direction: "top" })
+          .addTo(group);
+      }
 
-        const chunkSize = Math.max(2, Math.floor(pts.length / 110));
-        for (let i = 0; i < pts.length - 1; i += chunkSize) {
-          const slice = pts.slice(i, Math.min(pts.length, i + chunkSize + 1));
-          const midVal = slice[Math.floor(slice.length / 2)].val;
-          const norm = midVal !== null ? (midVal - p05) / span : 0.35;
-          const color = interpolateHexColor(norm);
-          L.polyline(
-            slice.map((s) => [s.lat, s.lon] as [number, number]),
-            { color, weight: 4.8, opacity: 0.95, lineCap: "round", lineJoin: "round" }
-          ).addTo(group);
-        }
+      const lastPt = pts[pts.length - 1];
+      if (isValidLatLng(lastPt.lat, lastPt.lon)) {
+        L.circleMarker([lastPt.lat, lastPt.lon], {
+          radius: 6.5,
+          color: C.canvas,
+          weight: 2,
+          fillColor: C.strainStrong,
+          fillOpacity: 1
+        })
+          .bindTooltip("Meta", { direction: "top" })
+          .addTo(group);
+      }
 
-        if (isValidLatLng(pts[0].lat, pts[0].lon)) {
-          L.circleMarker([pts[0].lat, pts[0].lon], {
-            radius: 6.5,
-            color: C.canvas,
-            weight: 2,
-            fillColor: C.recoveryStrong,
-            fillOpacity: 1
-          })
-            .bindTooltip("Inicio", { direction: "top" })
-            .addTo(group);
-        }
-
-        const lastPt = pts[pts.length - 1];
-        if (isValidLatLng(lastPt.lat, lastPt.lon)) {
-          L.circleMarker([lastPt.lat, lastPt.lon], {
-            radius: 6.5,
-            color: C.canvas,
-            weight: 2,
-            fillColor: C.strainStrong,
-            fillOpacity: 1
-          })
-            .bindTooltip("Meta", { direction: "top" })
-            .addTo(group);
-        }
-
-        const bounds = L.latLngBounds(pts.map((p) => [p.lat, p.lon] as [number, number]));
+      const bounds = L.latLngBounds(pts.map((p) => [p.lat, p.lon] as [number, number]));
+      if (lastActivityIdRef.current !== activity.activity_id) {
+        lastActivityIdRef.current = activity.activity_id;
         map.fitBounds(bounds, { padding: [26, 26] });
-        return;
       }
+      return;
     }
 
     const rawFallback = activity.gps_polyline?.length ? activity.gps_polyline : activity.route_preview;
@@ -236,7 +168,10 @@ const LeafletMapCanvas: React.FC<{
     if (fallbackCoords.length >= 2) {
       L.polyline(fallbackCoords, { color: C.accent, weight: 4.5, opacity: 0.92 }).addTo(group);
       const bounds = L.latLngBounds(fallbackCoords);
-      map.fitBounds(bounds, { padding: [26, 26] });
+      if (lastActivityIdRef.current !== activity.activity_id) {
+        lastActivityIdRef.current = activity.activity_id;
+        map.fitBounds(bounds, { padding: [26, 26] });
+      }
     }
   }, [activity, colorMode]);
 
@@ -336,16 +271,43 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
 }) => {
   const [mapStyle, setMapStyle] = useState<BaseMapLayer>("dark");
   const [expanded, setExpanded] = useState(false);
-  const [modalColorMode, setModalColorMode] = useState<MapColorMode>(colorMode);
+  const [internalColorMode, setInternalColorMode] = useState<MapColorMode>(colorMode);
+  const [currentActivity, setCurrentActivity] = useState<ActivityFullDetail>(activity);
 
   useEffect(() => {
-    setModalColorMode(colorMode);
+    setInternalColorMode(colorMode);
   }, [colorMode]);
 
+  useEffect(() => {
+    setCurrentActivity(activity);
+
+    // Auto-recuperación de telemetría: si la actividad no trae stream.channels
+    // (ej. llamada optimizada o payload parcial en home), se descarga el stream 1Hz en segundo plano
+    if (!activity.stream?.channels && activity.activity_id) {
+      let cancelled = false;
+      fetch(`/api/v2/activity/${activity.activity_id}`)
+        .then((r) => r.json())
+        .then((doc) => {
+          if (!cancelled && doc?.stream?.channels) {
+            setCurrentActivity(doc);
+          }
+        })
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [activity]);
+
+  const handleColorModeChange = (mode: MapColorMode) => {
+    setInternalColorMode(mode);
+    onColorModeChange?.(mode);
+  };
+
   const hasAnyGps =
-    Boolean(activity.stream?.channels?.lat?.some((v) => v !== null)) ||
-    Boolean(activity.gps_polyline?.length) ||
-    Boolean(activity.route_preview?.length);
+    Boolean(currentActivity.stream?.channels?.lat?.some((v) => v !== null)) ||
+    Boolean(currentActivity.gps_polyline?.length) ||
+    Boolean(currentActivity.route_preview?.length);
 
   if (!hasAnyGps) {
     return (
@@ -363,28 +325,26 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
 
   return (
     <>
-      {onColorModeChange && (
-        <div className="mb-2.5 flex flex-wrap gap-1">
-          {COLOR_MODE_LABELS.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => onColorModeChange(m.id)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
-                colorMode === m.id
-                  ? "bg-white text-slate-950 font-semibold"
-                  : "border border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.07] hover:text-white"
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="mb-2.5 flex flex-wrap gap-1">
+        {COLOR_MODE_LABELS.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => handleColorModeChange(m.id)}
+            className={`rounded-full px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+              internalColorMode === m.id
+                ? "bg-white text-slate-950 font-semibold"
+                : "border border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.07] hover:text-white"
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
 
       <LeafletMapCanvas
-        activity={activity}
-        colorMode={colorMode}
+        activity={currentActivity}
+        colorMode={internalColorMode}
         hoverSampleIndex={hoverSampleIndex}
         mapStyle={mapStyle}
         onMapStyleChange={setMapStyle}
@@ -396,8 +356,8 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
         <FullscreenModal
           open={expanded}
           onClose={() => setExpanded(false)}
-          title={`${activity.name} · Cartografía Biométrica Interactiva`}
-          subtitle={`${Number(activity.distance_km || 0).toFixed(2)} km · Ritmo ${activity.avg_pace || "—"} (GAP ${activity.avg_gap_pace || activity.avg_pace || "—"}) · FC ${activity.avg_heart_rate || "—"} bpm · ${activity.avg_power ? `${activity.avg_power} W` : ""}`}
+          title={`${currentActivity.name} · Cartografía Biométrica Interactiva`}
+          subtitle={`${Number(currentActivity.distance_km || 0).toFixed(2)} km · Ritmo ${currentActivity.avg_pace || "—"} (GAP ${currentActivity.avg_gap_pace || currentActivity.avg_pace || "—"}) · FC ${currentActivity.avg_heart_rate || "—"} bpm · ${currentActivity.avg_power ? `${currentActivity.avg_power} W` : ""}`}
           actionableTip="Colorea el recorrido por Contacto GCT o Ratio Vertical para localizar exactamente en qué calles, giros o repechos pierdes eficiencia mecánica."
           headerActions={
             <div className="apple-segmented">
@@ -405,11 +365,8 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => {
-                    setModalColorMode(m.id);
-                    onColorModeChange?.(m.id);
-                  }}
-                  className={`apple-segmented-btn ${modalColorMode === m.id ? "apple-segmented-btn-active" : ""}`}
+                  onClick={() => handleColorModeChange(m.id)}
+                  className={`apple-segmented-btn ${internalColorMode === m.id ? "apple-segmented-btn-active" : ""}`}
                 >
                   {m.label}
                 </button>
@@ -418,8 +375,8 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
           }
         >
           <LeafletMapCanvas
-            activity={activity}
-            colorMode={modalColorMode}
+            activity={currentActivity}
+            colorMode={internalColorMode}
             hoverSampleIndex={hoverSampleIndex}
             mapStyle={mapStyle}
             onMapStyleChange={setMapStyle}
