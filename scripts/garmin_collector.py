@@ -132,12 +132,67 @@ def mph_to_kmh(mph: float | None) -> float | None:
     return round(mph * 1.60934, 1)
 
 
+def mirror_tokens(client: Any, source_dir: str | None = None) -> None:
+    """Mirrors active tokens across project shared directory and user profile directories."""
+    user_home = Path(os.environ.get("USERPROFILE") or os.environ.get("HOME") or "")
+    targets = [
+        ROOT_DIR / ".garmin_tokens",
+        user_home / ".garmin_mcp_tokens",
+        user_home / ".garminconnect",
+    ]
+    for target in targets:
+        try:
+            if source_dir and target.exists() and Path(source_dir).resolve() == target.resolve():
+                continue
+            target.mkdir(parents=True, exist_ok=True)
+            if hasattr(client, "client") and hasattr(client.client, "dump"):
+                client.client.dump(str(target))
+        except Exception as e:
+            sys.stderr.write(f"[WARN] No se pudo replicar token a {target}: {e}\n")
+
+
 class PoliteGarmin:
-    def __init__(self, token_dir: str, delay_s: float = 0.28) -> None:
-        self.client = Garmin()
-        self.client.login(token_dir)
+    def __init__(self, token_dir: str | list[str] | None = None, delay_s: float = 0.28) -> None:
         self.delay_s = delay_s
         self._last = 0.0
+
+        if isinstance(token_dir, str):
+            candidate_dirs = [token_dir]
+            # Add other candidates as fallback
+            for d in resolve_token_candidates():
+                if d not in candidate_dirs:
+                    candidate_dirs.append(d)
+        elif isinstance(token_dir, list):
+            candidate_dirs = token_dir
+        else:
+            candidate_dirs = resolve_token_candidates()
+
+        self.client = Garmin()
+        authenticated = False
+        last_error = None
+        working_dir = None
+
+        for c_dir in candidate_dirs:
+            if not c_dir or not Path(c_dir).exists():
+                continue
+            try:
+                self.client.login(str(c_dir))
+                name = self.client.get_full_name()
+                authenticated = True
+                working_dir = str(c_dir)
+                sys.stderr.write(f"[OK] Sesión Garmin Connect validada con atleta: {name} (tokens: {working_dir})\n")
+                break
+            except Exception as exc:
+                sys.stderr.write(f"[WARN] Tokens en {c_dir} fallaron ({str(exc)[:90]}). Probando siguiente...\n")
+                last_error = exc
+
+        if not authenticated:
+            raise RuntimeError(
+                f"No se pudo iniciar sesión con ninguna de las rutas de tokens ({candidate_dirs}). Último error: {last_error}"
+            )
+
+        # Mirror working tokens to all standard locations so both PCs and all tools have fresh tokens
+        mirror_tokens(self.client, working_dir)
 
     def call(self, method_name: str, *args: Any, **kwargs: Any) -> Any:
         elapsed = time.monotonic() - self._last
@@ -1242,28 +1297,85 @@ def sync_daily_health(
     }
 
 
-def resolve_token_dir() -> str:
-    if os.environ.get("GARMIN_TOKEN_DIR") and os.path.exists(os.environ["GARMIN_TOKEN_DIR"]):
-        return os.environ["GARMIN_TOKEN_DIR"]
-    if os.environ.get("GARMINTOKENS") and os.path.exists(os.environ["GARMINTOKENS"]):
-        return os.environ["GARMINTOKENS"]
-    user_home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
-    candidates = [
-        os.path.join(user_home, ".garminconnect"),
-        os.path.join(user_home, ".garmin_mcp_tokens"),
-        os.path.join(user_home, ".garmin"),
+def resolve_token_candidates() -> list[str]:
+    """
+    Returns candidate token directories ordered by freshest modification time (newest mtime first).
+    Includes project-level shared directory (synced by Google Drive across PCs), environment vars,
+    and local user profile paths (.garmin_mcp_tokens, .garminconnect, etc.).
+    """
+    user_home = Path(os.environ.get("USERPROFILE") or os.environ.get("HOME") or "")
+    raw_dirs: list[Path | None] = []
+
+    # 1. Environment variables if specified
+    if os.environ.get("GARMIN_TOKEN_DIR"):
+        raw_dirs.append(Path(os.environ["GARMIN_TOKEN_DIR"]))
+    if os.environ.get("GARMINTOKENS"):
+        raw_dirs.append(Path(os.environ["GARMINTOKENS"]))
+
+    # 2. Project-level shared directories (synced across PCs via Google Drive!)
+    raw_dirs.extend([
+        ROOT_DIR / ".garmin_tokens",
+        ROOT_DIR / "tokens",
+        ROOT_DIR / ".tokens",
+        ROOT_DIR / "data" / ".tokens",
+    ])
+
+    # 3. User profile directories on local machine
+    app_data = os.environ.get("APPDATA")
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    raw_dirs.extend([
+        user_home / ".garmin_mcp_tokens",
+        user_home / ".garminconnect",
+        user_home / ".garmin",
+        Path(app_data) / "garmin_tokens" if app_data else None,
+        Path(local_app_data) / "garminconnect" if local_app_data else None,
+    ])
+
+    valid_dirs: list[tuple[float, str]] = []
+    seen: set[str] = set()
+
+    for p in raw_dirs:
+        if not p:
+            continue
+        try:
+            resolved_str = str(p.resolve()) if p.exists() else str(p)
+            if resolved_str in seen:
+                continue
+            seen.add(resolved_str)
+
+            if p.is_dir():
+                token_file = p / "garmin_tokens.json"
+                if token_file.exists():
+                    mtime = token_file.stat().st_mtime
+                    valid_dirs.append((mtime, str(p)))
+                else:
+                    json_tokens = list(p.glob("*token*.json"))
+                    if json_tokens:
+                        mtime = max(t.stat().st_mtime for t in json_tokens)
+                        valid_dirs.append((mtime, str(p)))
+        except Exception:
+            pass
+
+    # Sort candidates by modification time descending (newest first)
+    valid_dirs.sort(key=lambda x: x[0], reverse=True)
+    candidates = [d[1] for d in valid_dirs]
+
+    # Defaults if candidates are empty or to provide fallbacks
+    default_fallbacks = [
+        str(ROOT_DIR / ".garmin_tokens"),
+        str(user_home / ".garmin_mcp_tokens"),
+        str(user_home / ".garminconnect"),
     ]
-    for c in candidates:
-        if os.path.isdir(c):
-            try:
-                if any(os.scandir(c)):
-                    return c
-            except Exception:
-                pass
-    for c in candidates:
-        if os.path.exists(c):
-            return c
-    return os.path.join(user_home, ".garminconnect")
+    for df in default_fallbacks:
+        if df not in candidates:
+            candidates.append(df)
+
+    return candidates
+
+
+def resolve_token_dir() -> str:
+    candidates = resolve_token_candidates()
+    return candidates[0] if candidates else str(ROOT_DIR / ".garmin_tokens")
 
 
 def main() -> None:
@@ -1318,6 +1430,11 @@ def main() -> None:
         "athlete_profile_synced": True,
     }
     SYNC_STATE_PATH.write_text(json.dumps(sync_state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    try:
+        mirror_tokens(api.client)
+    except Exception:
+        pass
 
     emit_progress("done", "Sincronización profunda Garmin v2 completada con éxito.", 100)
     print(f"[RESULT] {json.dumps({'activities': act_res, 'daily': daily_res}, ensure_ascii=False)}", flush=True)

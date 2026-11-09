@@ -1,38 +1,38 @@
 {
-  "updated_at": "2026-11-04T09:46:27.117653",
+  "updated_at": "2026-11-09T18:16:36.010070",
   "user_id": 148206728,
   "gender": "MALE",
   "birth_date": "2004-12-29",
   "height_cm": 172.0,
   "leg_length_m": 0.9116,
   "weight_kg": 70.9,
-  "vo2_max_running": 53.1,
+  "vo2_max_running": 53.0,
   "thresholds": {
-    "lthr_bpm": 178,
-    "ltp_speed_mps": 3.5833,
-    "ltp_pace_min_km": "4:39 /km",
-    "rftp_watts": 352,
-    "rftp_w_per_kg": 4.96,
-    "max_hr_bpm": 199,
+    "lthr_bpm": 181,
+    "ltp_speed_mps": 3.6389,
+    "ltp_pace_min_km": "4:35 /km",
+    "rftp_watts": 357,
+    "rftp_w_per_kg": 5.04,
+    "max_hr_bpm": 200,
     "resting_hr_bpm": 45,
-    "lt_detected_at": "2026-10-15T10:37:32.153"
+    "lt_detected_at": "2026-11-08T11:44:29.58"
   },
   "hr_zones_config": {
     "method": "LACTATE_THRESHOLD",
-    "z1_floor": 117,
-    "z2_floor": 145,
-    "z3_floor": 161,
-    "z4_floor": 169,
-    "z5_floor": 181,
-    "max_hr": 199
+    "z1_floor": 119,
+    "z2_floor": 148,
+    "z3_floor": 165,
+    "z4_floor": 174,
+    "z5_floor": 185,
+    "max_hr": 200
   },
   "schedule_preferences": {
     "available_days": [
-      "SATURDAY",
       "MONDAY",
-      "WEDNESDAY",
+      "SATURDAY",
+      "THURSDAY",
       "SUNDAY",
-      "THURSDAY"
+      "WEDNESDAY"
     ],
     "preferred_long_days": [
       "SATURDAY",
@@ -47,24 +47,24 @@
     "image_url": "https://res.garmin.com/en/products/010-02810-10/v/c1_01_md.png"
   },
   "load_focus_4w": {
-    "calendar_date": "2026-11-03",
-    "aerobic_low": 333.4,
-    "aerobic_low_target_min": 206.0,
-    "aerobic_low_target_max": 469.0,
-    "aerobic_high": 406.7,
+    "calendar_date": "2026-11-09",
+    "aerobic_low": 208.6,
+    "aerobic_low_target_min": 205.0,
+    "aerobic_low_target_max": 468.0,
+    "aerobic_high": 580.5,
     "aerobic_high_target_min": 275.0,
-    "aerobic_high_target_max": 537.0,
-    "anaerobic": 89.1,
+    "aerobic_high_target_max": 538.0,
+    "anaerobic": 117.4,
     "anaerobic_target_min": 0.0,
     "anaerobic_target_max": 262.0,
-    "feedback_phrase": "BALANCED"
+    "feedback_phrase": "AEROBIC_HIGH_FOCUS"
   },
   "race_predictions": {
-    "5k": 1316,
-    "10k": 2810,
-    "half_marathon": 6426,
-    "marathon": 14244,
-    "calendar_date": "2026-11-03"
+    "5k": 1284,
+    "10k": 2775,
+    "half_marathon": 6285,
+    "marathon": 13901,
+    "calendar_date": "2026-11-09"
   },
   "endurance_score": null,
   "hill_score": null,

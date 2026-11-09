@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveTokenDir } from "./token-resolver.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -37,30 +38,6 @@ function resolveGarminPython() {
   if (fs.existsSync(uvToolPyUnix)) return uvToolPyUnix;
 
   return "python";
-}
-
-function resolveTokenDir() {
-  if (process.env.GARMIN_TOKEN_DIR && fs.existsSync(process.env.GARMIN_TOKEN_DIR)) {
-    return process.env.GARMIN_TOKEN_DIR;
-  }
-  if (process.env.GARMINTOKENS && fs.existsSync(process.env.GARMINTOKENS)) {
-    return process.env.GARMINTOKENS;
-  }
-  const userHome = process.env.USERPROFILE || process.env.HOME || "";
-  const candidates = [
-    path.join(userHome, ".garminconnect"),
-    path.join(userHome, ".garmin_mcp_tokens"),
-    path.join(userHome, ".garmin")
-  ];
-  for (const c of candidates) {
-    if (fs.existsSync(c)) {
-      try {
-        const files = fs.readdirSync(c);
-        if (files.length > 0) return c;
-      } catch {}
-    }
-  }
-  return path.join(userHome, ".garminconnect");
 }
 
 export function invokeGarminWorkoutCli(payloadObj) {

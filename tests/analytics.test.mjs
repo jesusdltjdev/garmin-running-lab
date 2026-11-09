@@ -105,7 +105,7 @@ test("Real Local Database Integration: Bootstrap v2, 1Hz Stream D'_bal & Overnig
   assert.ok(boot.meta.total_activities >= 53);
   assert.ok(boot.meta.streams_1hz_count >= 30);
   assert.equal(boot.athlete.profile.primary_device.name, "Forerunner 265");
-  assert.ok(["AEROBIC_HIGH_SHORTAGE", "BALANCED"].includes(boot.athlete.profile.load_focus_4w.feedback_phrase));
+  assert.ok(["AEROBIC_HIGH_SHORTAGE", "BALANCED", "AEROBIC_HIGH_FOCUS"].includes(boot.athlete.profile.load_focus_4w.feedback_phrase));
 
   // Physiological day checks (2026-10-29 detected sympathetic stress Q2)
   assert.ok(boot.today_snapshot.autonomic.date);

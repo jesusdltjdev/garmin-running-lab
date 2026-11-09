@@ -88,18 +88,73 @@ namespace CambiarDePC
             string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             string garminTokenDir = Path.Combine(userHome, ".garminconnect");
             string mcpTokenDir = Path.Combine(userHome, ".garmin_mcp_tokens");
+            string projectTokenDir = Path.Combine(projectDir, ".garmin_tokens");
 
-            if (Directory.Exists(garminTokenDir) || Directory.Exists(mcpTokenDir))
+            string projectTokenFile = Path.Combine(projectTokenDir, "garmin_tokens.json");
+            string userTokenFile = Path.Combine(garminTokenDir, "garmin_tokens.json");
+            string mcpTokenFile = Path.Combine(mcpTokenDir, "garmin_tokens.json");
+
+            bool hasTokens = false;
+
+            // Si los tokens existen en la carpeta compartida en la nube (.garmin_tokens), copiarlos al perfil local
+            if (File.Exists(projectTokenFile))
+            {
+                try
+                {
+                    if (!Directory.Exists(garminTokenDir)) Directory.CreateDirectory(garminTokenDir);
+                    if (!Directory.Exists(mcpTokenDir)) Directory.CreateDirectory(mcpTokenDir);
+
+                    DateTime pTime = File.GetLastWriteTime(projectTokenFile);
+
+                    if (!File.Exists(userTokenFile) || File.GetLastWriteTime(userTokenFile) < pTime)
+                    {
+                        File.Copy(projectTokenFile, userTokenFile, true);
+                    }
+                    if (!File.Exists(mcpTokenFile) || File.GetLastWriteTime(mcpTokenFile) < pTime)
+                    {
+                        File.Copy(projectTokenFile, mcpTokenFile, true);
+                    }
+                    hasTokens = true;
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("      ✓ Tokens OAuth sincronizados automáticamente desde la nube (.garmin_tokens).");
+                    Console.ResetColor();
+                }
+                catch (Exception ex)
+                {
+                    Console.ForegroundColor = ConsoleColor.DarkYellow;
+                    Console.WriteLine("      [Aviso sincronizando tokens]: " + ex.Message);
+                    Console.ResetColor();
+                }
+            }
+            else if (File.Exists(userTokenFile) || File.Exists(mcpTokenFile))
+            {
+                // Si están en el perfil local pero no en el proyecto, sincronizarlos al proyecto para el otro PC
+                try
+                {
+                    string newest = File.Exists(mcpTokenFile) && (!File.Exists(userTokenFile) || File.GetLastWriteTime(mcpTokenFile) > File.GetLastWriteTime(userTokenFile))
+                        ? mcpTokenFile
+                        : userTokenFile;
+                    if (!Directory.Exists(projectTokenDir)) Directory.CreateDirectory(projectTokenDir);
+                    File.Copy(newest, projectTokenFile, true);
+                    hasTokens = true;
+                    Console.ForegroundColor = ConsoleColor.Green;
+                    Console.WriteLine("      ✓ Tokens OAuth locales replicados a la nube (.garmin_tokens) para el otro PC.");
+                    Console.ResetColor();
+                }
+                catch { }
+            }
+
+            if (hasTokens || Directory.Exists(garminTokenDir) || Directory.Exists(mcpTokenDir))
             {
                 Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("      ✓ Tokens OAuth de Garmin detectados en este PC.");
+                Console.WriteLine("      ✓ Tokens OAuth de Garmin activos y listos para sincronizar en este equipo.");
                 Console.ResetColor();
             }
             else
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine("      ⚠ No se detectaron tokens de Garmin en " + garminTokenDir);
-                Console.WriteLine("        Ejecuta 'Probar Conexion Garmin.exe' si necesitas iniciar sesión en este PC.");
+                Console.WriteLine("      ⚠ No se detectaron tokens de Garmin en ninguna de las ubicaciones.");
+                Console.WriteLine("        Ejecuta 'Probar Conexion Garmin.exe' si necesitas iniciar sesión.");
                 Console.ResetColor();
             }
 

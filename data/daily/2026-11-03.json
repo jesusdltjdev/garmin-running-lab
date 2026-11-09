@@ -11,11 +11,11 @@
   },
   "hrv": {
     "last_night_avg_ms": 93.0,
-    "last_night_5min_high_ms": null,
+    "last_night_5min_high_ms": 123.0,
     "status": "UNBALANCED",
-    "baseline_low": 80.0,
+    "baseline_low": 85.0,
     "baseline_high": 108.0,
-    "seven_day_avg_ms": null
+    "seven_day_avg_ms": 84.0
   },
   "sleep": {
     "score": 96,
@@ -656,23 +656,23 @@
   },
   "body_battery": {
     "morning_level": 100,
-    "lowest_level": 30,
+    "lowest_level": 24,
     "overnight_recharge": 61,
-    "daily_drain": 70
+    "daily_drain": 76
   },
   "rhr": {
     "resting_hr_bpm": 42,
-    "rhr_vs_baseline_bpm": -2.3,
+    "rhr_vs_baseline_bpm": -3.0,
     "max_hr_day_bpm": 189,
     "min_hr_day_bpm": 40
   },
   "stress": {
-    "avg_stress": 23,
-    "max_stress": 97,
-    "rest_minutes": 694,
-    "low_minutes": 190,
-    "medium_minutes": 122,
-    "high_minutes": 38
+    "avg_stress": 25,
+    "max_stress": 99,
+    "rest_minutes": 715,
+    "low_minutes": 210,
+    "medium_minutes": 151,
+    "high_minutes": 50
   },
   "respiration": {
     "avg_sleep_brpm": 15.0,
@@ -681,12 +681,12 @@
     "highest_brpm": 21.0
   },
   "steps_neat": {
-    "total_steps": 12351,
+    "total_steps": 13778,
     "step_goal": 10570,
-    "total_calories": 2438,
-    "active_calories": 581,
-    "bmr_calories": 1857,
-    "floors_climbed": 15.2,
+    "total_calories": 2698,
+    "active_calories": 650,
+    "bmr_calories": 2048,
+    "floors_climbed": 17.1,
     "moderate_intensity_min": 1,
     "vigorous_intensity_min": 26
   },
@@ -705,8 +705,8 @@
     "predicted_marathon_seconds": 14361
   },
   "coaching_decision": {
-    "traffic_light": "ROJO",
-    "headline": "Descanso obligatorio: fatiga autonómica o recuperación insuficiente",
-    "target_intensity": "Descanso / Recuperación Pasiva (No correr)"
+    "traffic_light": "AMARILLO",
+    "headline": "Precaución fisiológica: priorizar rodaje aeróbico suave",
+    "target_intensity": "Baja a Moderada (Zona 2 - Base Aeróbica)"
   }
 }

@@ -6,13 +6,11 @@ La IA que interactúe en este espacio de trabajo debe seguir estrictamente las s
 
 ---
 
-## 0. Protocolo Obligatorio de Continuidad y Memoria Histórica (`HANDOFF.md`)
+## 0. Protocolo de Memoria Histórica y Desarrollo (`HANDOFF.md`)
 
-Al inicio de cualquier sesión, interacción o al continuar el proyecto desde cualquier ordenador o conversación:
-1. **Lectura obligatoria previa:** La IA DEBE leer de forma obligatoria [`HANDOFF.md`](./HANDOFF.md) antes de realizar cualquier acción para cargar el estado del sistema, el historial acumulado de cambios y los hitos previos.
-2. **Confirmación en la respuesta:** La IA debe confirmar explícitamente en su mensaje que ha leído [`HANDOFF.md`](./HANDOFF.md), resumiendo brevemente el estado actual y los últimos cambios reconocidos.
-3. **Registro continuo obligatorio:** Cada vez que se realicen modificaciones de código, scripts, ejecutables, pruebas unitarias o correcciones en la base de datos, la IA TIENE LA OBLIGACIÓN de registrar en [`HANDOFF.md`](./HANDOFF.md) la fecha, el detalle de lo implementado y el estado resultante.
-4. **Verificación de calidad:** Antes de cerrar una tarea de desarrollo, ejecutar `npm test` (pruebas unitarias) y `cmd /c "npm.cmd run build"` para asegurar que la aplicación compile y pase todos los tests.
+⚠️ **CONDICIÓN DE ACTIVACIÓN Y REGLA DE AGILIDAD:**
+* **SOLO PARA MODIFICACIÓN DE SOFTWARE:** Este protocolo (lectura de `HANDOFF.md`, confirmación ceremonial en la respuesta y verificación con `npm test`/`build`) APLICA ÚNICAMENTE cuando el usuario solicite **modificar código, desarrollar la aplicación web, crear scripts, ejecutables o alterar la base de datos**.
+* **EXCEPCIÓN TOTAL PARA ANÁLISIS Y DEPORTE:** Si el usuario hace preguntas de **ciencia deportiva, fisiología, análisis de carreras/datos, táctica, nutrición o conversación general**, la IA **NO DEBE LEER NI CONFIRMAR HANDOFF.md**. Debe responder de inmediato, de forma directa, ágil y centrada en el prompt del usuario, sin preámbulos técnicos innecesarios.
 
 ---
 

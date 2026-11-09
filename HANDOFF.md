@@ -32,8 +32,8 @@
 * **Estado de la Base de Datos Local (`data/`):**
   * `56` carreras enriquecidas en `data/activities/` con telemetría, Running Dynamics y clima (incluyendo el 10K oficial UGR `25006762700`).
   * `33` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (incluyendo la carrera UGR de 10.08 km).
-  * `41` registros diarios completos en `data/daily/` hasta `2026-11-08` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
-  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-08`.
+  * `42` registros diarios completos en `data/daily/` hasta `2026-11-09` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
+  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-09`.
   * Perfil del atleta y umbrales en `data/athlete/profile.json`, `data/athlete/records.json` y `data/athlete/workouts.json`. Nuevo récord 10K: **46:48** (paso 10.00 km) y **47:12** en meta (10.08 km con +104 m de desnivel).
 
 ---
@@ -191,6 +191,29 @@
      * **Nivel 1 (Vistazo):** Anillo GPU + veredicto en lenguaje natural + tarjeta de sesión lista para enviar al Forerunner 265.
      * **Nivel 2 (Contexto):** 4 `StatTile` con selector temporal interactivo (`7d` / `14d` / `28d`) + panel desplegable en sitio (`Disclosure`) con los 6 pilares vitales y las barras de Foco de Carga de 4 semanas Garmin.
      * **Nivel 3 (Forense):** Palancas actuables con disciplina de acento único y tarjeta de última carrera con mapa interactivo ampliable.
+
+### Hito 13: Resolución Universal y Replicación Multi-PC de Tokens OAuth Garmin (2026-11-09)
+* **Petición del usuario:** "No me esta funcionando al darle a recarga para que haga lo de la base de datos, puede ser porque ahora estoy en el otro ordenador, necesitamos hacer que funcione independientemente de donde este el oath y los datos guardados de los token de garmin."
+* **Diagnóstico de causa raíz:**
+  * Al cambiar de ordenador o usar Antigravity Garmin MCP, los tokens se guardan en `~/.garmin_mcp_tokens`, mientras que en el otro equipo estaban en `~/.garminconnect`.
+  * La lógica anterior evaluaba una lista estática `[~/.garminconnect, ~/.garmin_mcp_tokens]` y devolvía la primera carpeta que existiese con algún archivo, ignorando si el token estaba expirado (ej. token de septiembre en `.garminconnect` fallando con `Failed to retrieve social profile` mientras que `.garmin_mcp_tokens` tenía sesión activa de hoy).
+  * Además, las rutas `C:\Users\Jesus\...` residen en discos locales y no se sincronizaban entre los dos ordenadores.
+* **Arquitectura de Solución Implementada:**
+  1. **Carpeta Compartida en la Nube (`.garmin_tokens`):** Se habilitó el directorio `.garmin_tokens/` en la raíz del proyecto (sincronizado automáticamente entre ambos PCs a través de Google Drive e ignorado por Git en `.gitignore`).
+  2. **Motor de Resolución Inteligente (`server/token-resolver.mjs`):**
+     * Escanea todos los almacenes posibles (variables de entorno, `.garmin_tokens`, `~/.garmin_mcp_tokens`, `~/.garminconnect`, `~/.garmin`, `%APPDATA%`, `%LOCALAPPDATA%`).
+     * Compara los timestamps de modificación (`mtime`) de `garmin_tokens.json` y prioriza automáticamente el token **más reciente**.
+     * Espeja (`mirrorTokenFile`) de forma transparente el token activo a `.garmin_tokens`, `~/.garmin_mcp_tokens` y `~/.garminconnect`.
+  3. **Autenticación con Tolerancia a Fallos en Python (`scripts/garmin_collector.py`):**
+     * Clase `PoliteGarmin` mejorada: recorre la lista de candidatos por frescura y, si un token antiguo arroja error de expiración, prueba automáticamente con el siguiente sin abortar la sincronización.
+     * Al validar sesión exitosa, llama a `mirror_tokens()` garantizando persistencia en caliente en todas las rutas.
+  4. **Adaptación de Scripts de Soporte:** Actualizados `garmin-login.mjs`, `scripts/sync-incremental.mjs`, `server/mcp-workout-bridge.mjs`, `scripts/bulk-sync-activities.mjs` y `scripts/bulk-sync-health.mjs`.
+  5. **Sincronizador C# Multi-PC (`launcher_src/CambiarDePC.cs`):** Actualizado para propagar automáticamente tokens entre Google Drive y los perfiles locales de Windows al ejecutar `Sincronizar Entre PCs.exe`.
+* **Verificación:**
+  * Sincronización real ejecutada con éxito (`node scripts/sync-incremental.mjs 5`): 42 días consolidados en `data/history.csv` con datos de hoy 2026-11-09.
+  * Suite de pruebas unitarias: **19 / 19 tests en verde (`npm test`)**.
+  * Compilación de producción: **`npm run build` completado sin errores (28.28s)**.
+  * Ejecutables Windows recompilados con `scripts/build-executables.bat`.
 
 ---
 

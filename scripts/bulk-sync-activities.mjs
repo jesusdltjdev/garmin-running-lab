@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import fs from "node:fs";
+import { resolveTokenDir } from "../server/token-resolver.mjs";
 
 const userHome = process.env.USERPROFILE || process.env.HOME || "";
 const serverPath = process.env.GARMIN_MCP_PATH || path.join(userHome, ".local", "bin", "garmin-mcp.exe");
-const tokenDir = process.env.GARMIN_TOKEN_DIR || path.join(userHome, ".garmin_mcp_tokens");
+const tokenDir = resolveTokenDir();
 
 const ZONE_NAMES = {
   1: "Z1 Recuperación",

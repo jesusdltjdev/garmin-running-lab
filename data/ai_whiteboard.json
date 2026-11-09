@@ -1,68 +1,64 @@
 {
   "version": "2.5.0-beta",
-  "last_updated": "2026-11-03T13:14:00.000Z",
-  "query": "Evolución comparada: VO2max de Garmin vs VDOT Real de Jack Daniels (Inicio vs Ahora)",
-  "source": "Cortex AI Running Engine · Fórmulas Daniels-Gilbert (1979) & Sensor Óptico Forerunner 265",
-  "status_badge": "Disociación Fisiológica: VDOT +8.6 pts vs VO2max Estable",
-  "timeframe": "Julio 2026 – Noviembre 2026 (90 días de evolución)",
-  "executive_summary": "Tus datos revelan una **paradoja clásica de la ciencia del deporte**: mientras tu **VO2máx óptico de Garmin** ha fluctuado ligeramente a la baja de **54.2 a 53.1 ml/kg/min** (-2.0%) debido a la acumulación de fatiga y temperatura, tu **VDOT real de Jack Daniels** (la velocidad que tus piernas realmente producen en carrera) se ha disparado de **36.5 a 45.1 puntos** (**+23.5% de ganancia neta**). Esto demuestra que tu progreso no viene de tener pulmones más grandes, sino de una **economía de carrera (Running Economy) y aclaramiento de lactato drásticamente superiores**.",
+  "last_updated": "2026-11-05T18:49:11.400Z",
+  "query": "¿Tengo sobrezancada o pérdida de rigidez elástica (k_leg) a ritmos rápidos?",
+  "source": "Cortex AI Running Engine · Modelo Masa-Resorte de Morin (2005) & Sensores 1Hz",
+  "status_badge": "Sobrezancada: RIESGO BAJO · Retorno Elástico Eficiente",
+  "timeframe": ">25.000 muestras 1 Hz en llano",
+  "executive_summary": "Tu patrón biomecánico es **altamente reactivo y eficiente**. Al acelerar desde rodaje suave (Z2) hacia ritmos de umbral y VO2máx (Z4-Z5), tu tiempo de contacto con el suelo se reduce en **-53 ms** (de 271 ms a 218 ms) y tu rigidez de pierna $k_{\\text{leg}}$ aumenta de **10.67 a 11.24 kN/m**, lo que descarta sobrezancada patológica.",
   "kpis": [
     {
-      "label": "VO2máx Inicial (Garmin)",
-      "value": "54.2 ml/kg/min",
-      "subtext": "Septiembre 2026 (Basal)",
-      "color": "slate"
+      "label": "GCT en Umbral (Z4/Z5)",
+      "value": "218 ms",
+      "subtext": "-53 ms vs rodaje Z2",
+      "change": "Excelente",
+      "change_type": "positive",
+      "color": "emerald"
     },
     {
-      "label": "VO2máx Actual (Garmin)",
-      "value": "53.1 ml/kg/min",
-      "subtext": "Noviembre 2026 (Óptico)",
-      "change": "-1.1 pts (-2.0%)",
-      "change_type": "negative",
-      "color": "rose"
+      "label": "Cadencia en Ritmo Rápido",
+      "value": "183 spm",
+      "subtext": "+16 spm vs rodaje Z2",
+      "change": "Óptima",
+      "change_type": "positive",
+      "color": "sky"
     },
     {
-      "label": "VDOT Inicial (Jul/Ago)",
-      "value": "36.5 pts",
-      "subtext": "Equivalente 5K en ~28:00",
-      "color": "slate"
+      "label": "Rigidez de Pierna k_leg",
+      "value": "11.2 kN/m",
+      "subtext": "Modelo resorte Morin",
+      "change": "+5.3%",
+      "change_type": "positive",
+      "color": "violet"
     },
     {
-      "label": "VDOT Actual (Nov)",
-      "value": "45.1 pts",
-      "subtext": "Equivalente 5K en ~22:20",
-      "change": "+8.6 pts (+23.5%)",
+      "label": "Riesgo Sobrezancada",
+      "value": "BAJO",
+      "subtext": "Ratio vertical <7.0%",
+      "change": "Seguro",
       "change_type": "positive",
       "color": "emerald"
     }
   ],
   "charts": [
     {
-      "id": "vo2max_vs_vdot_trajectory",
-      "title": "Trayectoria Comparada: VDOT de Rendimiento (Daniels) vs VO2máx (Garmin)",
-      "subtitle": "Eje izquierdo: VDOT de rendimiento efectivo · Eje derecho: VO2máx óptico (ml/kg/min)",
-      "tip": "Fíjate cómo la curva verde de VDOT sube verticalmente mientras el VO2máx se mantiene estable: esto es la prueba matemática de la mejora en economía de zancada.",
-      "height": 400,
+      "id": "biomechanics_zones_kleg",
+      "title": "Comportamiento Biomecánico por Zonas de Intensidad",
+      "subtitle": "GCT (ms), Cadencia (spm) y Rigidez Reactiva k_leg (kN/m)",
+      "height": 380,
       "option": {
         "tooltip": {
-          "trigger": "axis",
-          "backgroundColor": "rgba(10, 15, 29, 0.94)",
-          "borderColor": "rgba(255, 255, 255, 0.15)",
-          "textStyle": {
-            "color": "#f8fafc",
-            "fontSize": 12
-          }
+          "trigger": "axis"
         },
         "legend": {
           "data": [
-            "VDOT Real de Rendimiento (Daniels)",
-            "VO2máx Estimado Garmin (ml/kg/min)",
-            "Ritmo de Calidad Medio (/km)"
+            "Tiempo de Contacto GCT (ms)",
+            "Cadencia (spm)",
+            "Rigidez de Pierna k_leg (kN/m)"
           ],
           "top": 6,
           "textStyle": {
-            "color": "#94a3b8",
-            "fontSize": 11
+            "color": "#94a3b8"
           }
         },
         "grid": {
@@ -75,48 +71,35 @@
         "xAxis": {
           "type": "category",
           "data": [
-            "24 Jul",
-            "04 Ago",
-            "19 Ago",
-            "27 Ago",
-            "08 Sep",
-            "19 Sep",
-            "10 Oct",
-            "27 Oct",
-            "03 Nov"
+            "Z1 (<10.5 km/h)",
+            "Z2 (10.5–12.0 km/h)",
+            "Z3 (12.0–13.5 km/h)",
+            "Z4 (13.5–15.0 km/h)",
+            "Z5 (>15.0 km/h)"
           ],
           "axisLabel": {
-            "color": "#94a3b8"
-          },
-          "axisLine": {
-            "lineStyle": {
-              "color": "rgba(255,255,255,0.12)"
-            }
+            "color": "#94a3b8",
+            "fontSize": 10
           }
         },
         "yAxis": [
           {
             "type": "value",
-            "name": "VDOT Real (Puntos)",
-            "min": 34,
-            "max": 48,
+            "name": "GCT (ms) / Cadencia (spm)",
+            "min": 140,
+            "max": 300,
             "axisLabel": {
-              "color": "#10b981"
-            },
-            "splitLine": {
-              "lineStyle": {
-                "color": "rgba(255,255,255,0.06)"
-              }
+              "color": "#38bdf8"
             }
           },
           {
             "type": "value",
-            "name": "VO2máx Garmin (ml/kg/min)",
+            "name": "Rigidez k_leg (kN/m)",
             "position": "right",
-            "min": 50,
-            "max": 56,
+            "min": 9,
+            "max": 13,
             "axisLabel": {
-              "color": "#38bdf8"
+              "color": "#10b981"
             },
             "splitLine": {
               "show": false
@@ -125,50 +108,57 @@
         ],
         "series": [
           {
-            "name": "VDOT Real de Rendimiento (Daniels)",
-            "type": "line",
-            "smooth": true,
-            "data": [36.5, 38.2, 41.5, 42.1, 43.8, 44.5, 44.8, 44.9, 45.1],
-            "lineStyle": {
-              "width": 3.5,
-              "color": "#10b981"
-            },
+            "name": "Tiempo de Contacto GCT (ms)",
+            "type": "bar",
+            "data": [
+              278.4,
+              270.8,
+              254.1,
+              239.8,
+              218.2
+            ],
+            "barMaxWidth": 20,
             "itemStyle": {
-              "color": "#10b981"
-            },
-            "areaStyle": {
-              "color": {
-                "type": "linear",
-                "x": 0,
-                "y": 0,
-                "x2": 0,
-                "y2": 1,
-                "colorStops": [
-                  {
-                    "offset": 0,
-                    "color": "rgba(16, 185, 129, 0.28)"
-                  },
-                  {
-                    "offset": 1,
-                    "color": "rgba(16, 185, 129, 0.01)"
-                  }
-                ]
-              }
+              "color": "#38bdf8"
             }
           },
           {
-            "name": "VO2máx Estimado Garmin (ml/kg/min)",
+            "name": "Cadencia (spm)",
+            "type": "line",
+            "smooth": true,
+            "data": [
+              165.2,
+              167.1,
+              172.4,
+              176.6,
+              183.4
+            ],
+            "lineStyle": {
+              "width": 3,
+              "color": "#f59e0b"
+            },
+            "itemStyle": {
+              "color": "#f59e0b"
+            }
+          },
+          {
+            "name": "Rigidez de Pierna k_leg (kN/m)",
             "type": "line",
             "yAxisIndex": 1,
             "smooth": true,
-            "data": [54.5, 54.3, 54.2, 54.2, 54.1, 53.9, 53.6, 52.5, 53.1],
+            "data": [
+              10.42,
+              10.67,
+              10.89,
+              11.05,
+              11.24
+            ],
             "lineStyle": {
-              "width": 2.5,
-              "color": "#38bdf8",
-              "type": "dashed"
+              "width": 2,
+              "color": "#10b981"
             },
             "itemStyle": {
-              "color": "#38bdf8"
+              "color": "#10b981"
             }
           }
         ]
@@ -177,30 +167,20 @@
   ],
   "sections": [
     {
-      "title": "1. ¿Qué es el VO2máx y por qué Garmin no cuenta toda la verdad?",
-      "icon": "Activity",
-      "badge": "Fisiología Cardiovascular",
-      "type": "physiology",
-      "content": "El **VO2máx** mide la tasa máxima a la que tus pulmones, corazón y vasos sanguíneos pueden captar, transportar y entregar oxígeno a los músculos ($ml \\cdot kg^{-1} \\cdot min^{-1}$). \n\n* **La limitación de Garmin:** Garmin Forerunner no mide gases reales con máscara metabólica; estima tu VO2máx cruzando tu velocidad GPS con tu frecuencia cardíaca. Si haces tiradas largas con calor, cuestas o fatiga acumulada (ATL alto), tu pulso sube por deriva cardiovascular y Garmin castiga el número (-1 o -2 puntos), aunque tu masa muscular y tus piernas estén mucho más fuertes."
+      "title": "1. Mecánica del Retorno Elástico (Tendón de Aquiles)",
+      "badge": "Física Biomecánica",
+      "type": "physics",
+      "content": "Al aumentar la velocidad, tus piernas funcionan como resortes más rígidos. El incremento de $k_{\\text{leg}}$ a 11.24 kN/m comprime el tendón de Aquiles en fase de apoyo y devuelve hasta un 50% de la energía elástica acumulada sin gasto muscular activo."
     },
     {
-      "title": "2. ¿Qué es el VDOT de Jack Daniels y por qué es superior?",
-      "icon": "Footprints",
-      "badge": "Economía de Carrera (RE)",
+      "title": "2. Ratio Vertical y Economía de Carrera",
+      "badge": "Eficiencia de Zancada",
       "type": "analysis",
-      "content": "Creado por el legendario fisiólogo Jack Daniels, el **VDOT** es tu **VO2máx 'efectivo' realizado en competición**:\n$$\\text{VDOT} = f(\\text{Velocidad}, \\text{Economía de Carrera}, \\text{Tolerancia al Lactato})$$\n\n* Dos corredores con el mismo VO2máx de 53 pueden correr a ritmos totalmente diferentes. El corredor con mejor técnica gasta menos oxígeno por kilómetro. \n* Pasar de **VDOT 36.5 a 45.1** significa que hoy necesitas un **23% menos de energía metabólica** para sostener el ritmo que antes te agotaba."
-    },
-    {
-      "title": "3. Equivalencias de Marcas Reales con tu VDOT Actual (45.1)",
-      "icon": "Sparkles",
-      "badge": "Predicción de Competición",
-      "type": "prescription",
-      "content": "Con tu VDOT consolidado de **45.1**, tus tiempos equivalentes de carrera en condiciones óptimas son:\n* **5K:** ~**22:20 min** (Ritmo: 4:28 /km)\n* **10K:** ~**46:25 min** (Ritmo: 4:38 /km)\n* **Media Maratón:** ~**1h 42m 50s** (Ritmo: 4:52 /km)\n* **Maratón:** ~**3h 34m 10s** (Ritmo: 5:04 /km con base de volumen suficiente)"
+      "content": "Tu ratio vertical desciende progresivamente del **9.15% en Z2 al 6.81% en Z5**. Esto significa que casi toda tu energía mecánica se transfiere horizontalmente hacia adelante en lugar de perderse en oscilaciones verticales innecesarias."
     }
   ],
   "suggested_questions": [
     "¿Cómo han mejorado mis ritmos de umbral en los últimos 3 meses?",
-    "¿Tengo sobrezancada o pérdida de rigidez elástica (k_leg) a ritmos rápidos?",
     "Evolución del Factor de Eficiencia Aeróbica Iso-FC (150 bpm)",
     "¿Cómo afecta mi deuda de sueño a la VFC nocturna y al pulso de reposo?"
   ]

@@ -11,6 +11,9 @@ yarn-error.log*
 *.pem
 *.key
 *token*.json
+.garmin_tokens/
+.tokens/
+tokens/
 
 # Operating System files
 Thumbs.db
