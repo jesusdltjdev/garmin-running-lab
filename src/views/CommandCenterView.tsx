@@ -21,6 +21,7 @@ import { EChartBox } from "../components/EChartBox";
 import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
 import { FullscreenModal } from "../components/FullscreenModal";
 import { C } from "../design/tokens";
+import { Card, SectionHeader, StatTile, StatusPill } from "../ui";
 
 interface CommandCenterViewProps {
   data: BootstrapPayload;
@@ -267,187 +268,119 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             </div>
           </div>
 
-          {/* Right: Clean Spotlight Card for Today's Workout */}
-          <div className="rounded-[24px] border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl xl:col-span-5">
+          {/* Right: Clean Spotlight Card for Today's Workout (solid elevated surface, no extra backdrop-blur) */}
+          <Card variant="inset" padding="lg" className="xl:col-span-5 border-line-strong bg-surface-2/85">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-sky-400">Entrenamiento recomendado hoy</span>
-              <span className="font-mono-num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-medium text-slate-200">
+              <StatusPill tone="accent" icon={Sparkles}>
+                Entrenamiento recomendado hoy
+              </StatusPill>
+              <span className="font-mono-num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-medium text-fg-secondary">
                 {coach.recommended_workout.estimated_duration_min} min · ~{coach.recommended_workout.estimated_tss} TSS
               </span>
             </div>
 
-            <h3 className="mt-2 font-display text-xl font-bold text-white sm:text-2xl">
+            <h3 className="mt-3 font-display text-xl font-bold text-fg sm:text-2xl">
               {coach.recommended_workout.garmin_payload.name}
             </h3>
 
-            <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+            <p className="mt-2 text-xs leading-relaxed text-fg-secondary sm:text-sm">
               {coach.recommended_workout.rationale}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => onOpenWorkoutTemplate(coach.recommended_workout)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-bold text-slate-950 shadow-lg transition hover:bg-slate-200 cursor-pointer"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-fg px-5 py-3 text-xs font-bold text-canvas shadow-lg transition hover:opacity-90 cursor-pointer"
               >
-                <Send className="h-3.5 w-3.5" />
+                <Send className="h-3.5 w-3.5" aria-hidden />
                 <span>Enviar al Forerunner 265</span>
               </button>
               <button
                 onClick={() => onNavigate("workouts")}
-                className="inline-flex items-center justify-center rounded-full border border-white/12 bg-white/[0.05] px-4 py-3 text-xs font-semibold text-slate-200 transition hover:bg-white/10 cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full border border-line-strong bg-white/[0.05] px-4 py-3 text-xs font-semibold text-fg-secondary transition hover:bg-white/10 cursor-pointer"
               >
                 Ver 6 sesiones
               </button>
             </div>
-          </div>
+          </Card>
         </div>
       </section>
 
-      {/* 2. LOS 4 PILARES ESENCIALES (Apple Health Bento — Clean, High Visual Impact) */}
+      {/* 2. LOS 4 PILARES ESENCIALES (StatTile + Container Queries) */}
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1: "Mismo Pulso, Más Rápido" (Iso-HR Aerobic Speed) */}
-        <div
+        <StatTile
+          label="Mejora Aeróbica Real"
+          icon={TrendingUp}
+          tone="recovery"
+          delta={`a ${iso.reference_hr_bpm} bpm`}
+          deltaTone="recovery"
+          value={iso.seconds_faster_per_km > 0 ? `-${iso.seconds_faster_per_km}s` : `${Math.abs(iso.seconds_faster_per_km)}s`}
+          unit="/km"
+          subtitle={`De ${iso.initial_pace_formatted} a ${iso.current_pace_formatted} al mismo pulso`}
+          sparkline={<SmoothSparkline values={iso.series.slice(-14).map((x) => x.pace_sec_km)} color={C.recoveryStrong} invert />}
           onClick={() => setIsoModalOpen(true)}
-          className="obs-card obs-card-interactive flex flex-col justify-between p-6 cursor-pointer"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-400">Mejora Aeróbica Real</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-xs text-slate-300">
-              <Maximize2 className="h-2.5 w-2.5 text-emerald-400" />
-              Ampliar
-            </span>
-          </div>
+          actionLabel="Ampliar curva Iso-FC"
+        />
 
-          <div className="my-4 flex items-end justify-between gap-3">
-            <div>
-              <div className="font-display text-4xl font-extrabold tracking-tight text-white">
-                {iso.seconds_faster_per_km > 0 ? `-${iso.seconds_faster_per_km}s` : `${Math.abs(iso.seconds_faster_per_km)}s`}
-                <span className="ml-1 text-base font-medium text-slate-400">/km</span>
-              </div>
-              <div className="mt-1 text-xs text-emerald-300">
-                Más rápido a {iso.reference_hr_bpm} bpm
-              </div>
-            </div>
-            <SmoothSparkline values={iso.series.slice(-14).map((x) => x.pace_sec_km)} color={C.recoveryStrong} invert />
-          </div>
-
-          <div className="text-xs text-slate-400">
-            Pasaste de <span className="font-mono-num text-slate-200">{iso.initial_pace_formatted}</span> a{" "}
-            <span className="font-mono-num font-semibold text-white">{iso.current_pace_formatted}</span> al mismo esfuerzo
-          </div>
-        </div>
-
-        {/* Card 2: Safe Weekly Volume Budget */}
-        <div
+        <StatTile
+          label="Presupuesto Semanal"
+          icon={Activity}
+          tone="accent"
+          delta={`${Math.min(100, env.completion_pct)}%`}
+          deltaTone="accent"
+          value={env.current_7d_km}
+          unit={`/ ${env.optimal_target_km} km`}
+          subtitle={`Zona segura: ${env.min_safe_km}–${env.max_safe_km} km · Tirada máx ${env.safe_long_run_km} km`}
           onClick={() => onNavigate("pmc")}
-          className="obs-card obs-card-interactive flex flex-col justify-between p-6 cursor-pointer"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-sky-400">Presupuesto Semanal</span>
-            <TrendingUp className="h-4 w-4 text-sky-400" />
-          </div>
+          actionLabel="Abrir Carga & PMC"
+        />
 
-          <div className="my-4">
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-4xl font-extrabold tracking-tight text-white">
-                {env.current_7d_km}
-              </span>
-              <span className="text-sm font-medium text-slate-400">/ {env.optimal_target_km} km ideales</span>
-            </div>
-
-            <div className="mt-3.5 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500"
-                style={{ width: `${Math.min(100, env.completion_pct)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="text-xs text-slate-400">
-            Zona segura: <span className="font-mono-num text-slate-200">{env.min_safe_km}–{env.max_safe_km} km</span> · Tirada máx{" "}
-            <span className="font-mono-num text-sky-300">{env.safe_long_run_km} km</span>
-          </div>
-        </div>
-
-        {/* Card 3: Dedicated Biomechanics & Technique Score */}
-        <div
-          onClick={() => onNavigate("biomechanics")}
-          className="obs-card obs-card-interactive flex flex-col justify-between p-6 cursor-pointer"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-violet-400">Biomecánica & Técnica</span>
-            <Footprints className="h-4 w-4 text-violet-400" />
-          </div>
-
-          <div className="my-4 flex items-end justify-between gap-3">
-            <div>
-              <div className="font-display text-4xl font-extrabold tracking-tight text-white">
-                {biomechanics_lab.overall_score}
-                <span className="ml-1 text-base font-medium text-slate-400">/100</span>
-              </div>
-              <div className="mt-1 text-xs text-violet-300">
-                Contacto {biomechanics_lab.easy_baseline.gct_ms} ms · {biomechanics_lab.easy_baseline.cadence_spm} spm
-              </div>
-            </div>
+        <StatTile
+          label="Biomecánica & Técnica"
+          icon={Footprints}
+          tone="neuro"
+          delta={`${biomechanics_lab.easy_baseline.cadence_spm} spm`}
+          deltaTone="neuro"
+          value={biomechanics_lab.overall_score}
+          unit="/ 100"
+          subtitle={`Contacto Z2 ${biomechanics_lab.easy_baseline.gct_ms} ms · RV ${biomechanics_lab.easy_baseline.vert_ratio_pct}%`}
+          sparkline={
             <SmoothSparkline
               values={biomechanics_lab.easy_pace_runs.slice(-12).map((r) => r.gct_ms)}
               color={C.neuroStrong}
               invert
             />
-          </div>
+          }
+          onClick={() => onNavigate("biomechanics")}
+          actionLabel="Abrir laboratorio 1Hz"
+        />
 
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Ratio vertical {biomechanics_lab.easy_baseline.vert_ratio_pct}%</span>
-            <span className="inline-flex items-center gap-1 font-semibold text-violet-300">
-              Abrir estudio <ArrowRight className="h-3 w-3" />
-            </span>
-          </div>
-        </div>
-
-        {/* Card 4: Sustainable Threshold & 10K Potential */}
-        <div
+        <StatTile
+          label="Ritmo Umbral & Nivel"
+          icon={Zap}
+          tone="threshold"
+          delta={`VO2 ${athlete.profile.vo2_max_running}`}
+          deltaTone="threshold"
+          value={data.performance.critical_speed.cs_pace_min_km.replace(" /km", "")}
+          unit="/km"
+          subtitle={`10K est. ${
+            data.performance.race_predictions.find((r) => r.key === "10k")?.consensus_formatted || "—"
+          } · rFTP ${athlete.profile.thresholds.rftp_watts} W`}
           onClick={() => onNavigate("performance")}
-          className="obs-card obs-card-interactive flex flex-col justify-between p-6 cursor-pointer"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-400">Ritmo Umbral & Nivel</span>
-            <Zap className="h-4 w-4 text-amber-400" />
-          </div>
-
-          <div className="my-4">
-            <div className="font-display text-4xl font-extrabold tracking-tight text-white">
-              {data.performance.critical_speed.cs_pace_min_km.replace(" /km", "")}
-              <span className="ml-1.5 text-base font-medium text-slate-400">/km</span>
-            </div>
-            <div className="mt-1 text-xs text-amber-300">
-              VO2máx {athlete.profile.vo2_max_running} · Potencia umbral {athlete.profile.thresholds.rftp_watts} W
-            </div>
-          </div>
-
-          <div className="text-xs text-slate-400">
-            10K estimado:{" "}
-            <span className="font-mono-num font-semibold text-white">
-              {data.performance.race_predictions.find((r) => r.key === "10k")?.consensus_formatted || "—"}
-            </span>{" "}
-            · Forma TSB <span className="font-mono-num text-emerald-300">{(pmc?.tsb || 0) >= 0 ? `+${pmc?.tsb}` : pmc?.tsb}</span>
-          </div>
-        </div>
+          actionLabel="Ver predicciones y PRs"
+        />
       </section>
 
       {/* 3. ACTIONABLE LEVERS + LATEST RUN WITH EXPANDABLE GPS THEATRE */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left: Top 3 Actionable Levers */}
-        <div className="obs-card flex flex-col justify-between p-7 xl:col-span-7">
+        <Card padding="lg" className="flex flex-col justify-between xl:col-span-7">
           <div>
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-xs font-semibold text-sky-400">Dónde ganar más rendimiento ahora</span>
-                <h3 className="mt-1 font-display text-2xl font-bold text-white">
-                  Tus 3 Palancas Actuables Esta Semana
-                </h3>
-              </div>
-              <ShieldCheck className="h-5 w-5 text-slate-500" />
-            </div>
+            <SectionHeader
+              eyebrow="Dónde ganar más rendimiento ahora"
+              icon={ShieldCheck}
+              title="Tus 3 Palancas Actuables Esta Semana"
+            />
 
             <div className="mt-6 space-y-4">
               {actionable_insights.top_action_levers.map((lev) => (
@@ -484,11 +417,11 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               ))}
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* Right: Latest Run Clean Spotlight with Expandable Interactive GPS Map */}
         {latest_run && (
-          <div className="obs-card flex flex-col justify-between p-7 xl:col-span-5">
+          <Card padding="lg" className="flex flex-col justify-between xl:col-span-5">
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -547,11 +480,11 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               />
             </div>
 
-            <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+            <div className="mt-4 flex items-center justify-between text-xs text-fg-muted">
               <span>{latest_run.analytics?.decoupling_status || "Carrera aeróbica consolidada"}</span>
-              <span className="font-mono-num text-slate-300">Carga {latest_run.loads?.unified_tss} TSS</span>
+              <span className="font-mono-num text-fg-secondary">Carga {latest_run.loads?.unified_tss} TSS</span>
             </div>
-          </div>
+          </Card>
         )}
       </section>
 

@@ -266,7 +266,7 @@ const LeafletMapCanvas: React.FC<{
 
       {/* Top-Right Controls: Layer Switcher + Fullscreen Expand */}
       <div className="absolute right-3 top-3 z-[500] flex items-center gap-1.5">
-        <div className="flex gap-0.5 rounded-full border border-white/10 bg-surface-1/88 p-0.5 text-xs backdrop-blur-md">
+        <div className="flex gap-0.5 rounded-full border border-white/10 bg-surface-1/95 p-0.5 text-xs shadow-lg">
           {(
             [
               ["dark", "Oscuro"],
@@ -291,7 +291,7 @@ const LeafletMapCanvas: React.FC<{
           <button
             type="button"
             onClick={onExpandClick}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-surface-1/88 px-3 py-1.5 text-xs font-semibold text-slate-200 backdrop-blur-md transition hover:border-sky-400/50 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-surface-1/95 px-3 py-1.5 text-xs font-semibold text-slate-200 shadow-lg transition hover:border-sky-400/50 hover:text-white cursor-pointer"
             title="Ampliar mapa GPS a pantalla completa"
           >
             <Maximize2 className="h-3.5 w-3.5 text-sky-400" />
@@ -301,7 +301,7 @@ const LeafletMapCanvas: React.FC<{
       </div>
 
       {/* Bottom-Left Gradient Scale */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-full border border-white/10 bg-surface-1/85 px-3 py-1.5 text-xs text-slate-300 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-full border border-white/10 bg-surface-1/95 px-3 py-1.5 text-xs text-slate-300 shadow-lg">
         <span className="inline-block h-2 w-14 rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 via-amber-400 to-rose-500" />
         <span>Menor → Mayor intensidad ({COLOR_MODE_LABELS.find((c) => c.id === colorMode)?.label})</span>
       </div>

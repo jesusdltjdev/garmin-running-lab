@@ -210,6 +210,37 @@
     -webkit-backdrop-filter: saturate(160%) blur(20px);
   }
 
+  /* Cabecera con elevación progresiva al hacer scroll (FR-2.3, CSS Scroll-Driven) */
+  @keyframes header-scroll-elevate {
+    from {
+      border-bottom-color: oklch(1 0 0 / 0.05);
+      box-shadow: 0 0 0 0 transparent;
+    }
+    to {
+      border-bottom-color: oklch(1 0 0 / 0.12);
+      box-shadow: 0 14px 34px -12px oklch(0 0 0 / 0.72);
+    }
+  }
+  .sticky-scroll-header {
+    background: oklch(0.135 0.008 265 / 0.78);
+    backdrop-filter: saturate(160%) blur(20px);
+    -webkit-backdrop-filter: saturate(160%) blur(20px);
+  }
+  @supports (animation-timeline: scroll()) {
+    .sticky-scroll-header {
+      animation: header-scroll-elevate linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 72px;
+    }
+  }
+
+  /* Container Query adaptation for StatTile in narrow containers (FR-2.4) */
+  @container (max-width: 240px) {
+    .stat-tile-sparkline {
+      display: none;
+    }
+  }
+
   /* Control segmentado estilo iOS */
   .apple-segmented {
     display: inline-flex;

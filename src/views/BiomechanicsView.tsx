@@ -16,6 +16,7 @@ import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
 import { C } from "../design/tokens";
+import { Card, SegmentedControl, SectionHeader, StatusPill } from "../ui";
 
 interface BiomechanicsViewProps {
   data: BootstrapPayload;
@@ -472,36 +473,33 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
       </section>
 
       {/* 2. INTERACTIVE BIOMECHANICS THEATRE (Apple Segmented Progressive Disclosure) */}
-      <section className="obs-card p-7 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
-          <div>
-            <span className="text-xs font-semibold text-sky-400">Explorador Dinámico 1Hz · Pulsa "Ampliar" para pantalla completa</span>
-            <h3 className="mt-1 font-display text-2xl font-bold text-white">
-              {activeTab === "speed" && "Cómo cambia tu técnica cuando aceleras"}
-              {activeTab === "evolution" && "Evolución de tu pisada a ritmo suave constante"}
-              {activeTab === "fatigue" && "Resistencia de tu técnica en el último cuarto de carrera"}
-              {activeTab === "terrain" && "Adaptación biomecánica en subidas, llano y bajadas"}
-            </h3>
-          </div>
-
-          <div className="apple-segmented">
-            {(
-              [
-                ["speed", "Por Velocidad"],
-                ["evolution", "Evolución Z2"],
-                ["fatigue", "Fatiga Final"],
-                ["terrain", "Pendientes"]
-              ] as const
-            ).map(([id, lbl]) => (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                className={`apple-segmented-btn ${activeTab === id ? "apple-segmented-btn-active" : ""}`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
+      <Card as="section" padding="lg">
+        <div className="border-b border-line pb-5">
+          <SectionHeader
+            eyebrow="Explorador Dinámico 1Hz · Pulsa «Ampliar» para pantalla completa"
+            title={
+              activeTab === "speed"
+                ? "Cómo cambia tu técnica cuando aceleras"
+                : activeTab === "evolution"
+                ? "Evolución de tu pisada a ritmo suave constante"
+                : activeTab === "fatigue"
+                ? "Resistencia de tu técnica en el último cuarto de carrera"
+                : "Adaptación biomecánica en subidas, llano y bajadas"
+            }
+            actions={
+              <SegmentedControl
+                ariaLabel="Dimensión biomecánica"
+                value={activeTab}
+                onChange={setActiveTab}
+                options={[
+                  { value: "speed", label: "Por Velocidad" },
+                  { value: "evolution", label: "Evolución Z2" },
+                  { value: "fatigue", label: "Fatiga Final" },
+                  { value: "terrain", label: "Pendientes" }
+                ]}
+              />
+            }
+          />
         </div>
 
         {/* Sub-controls & Active Spacious Chart */}
@@ -509,26 +507,20 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           {activeTab === "speed" && (
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-slate-300">
+                <p className="text-sm text-fg-secondary">
                   El tiempo de contacto y la cadencia dependen directamente del ritmo: compáralos siempre dentro de cada zona de velocidad.
                 </p>
-                <div className="apple-segmented">
-                  {(
-                    [
-                      ["gct_cad", "Contacto & Cadencia"],
-                      ["stride_vr", "Zancada & Ratio Vertical"],
-                      ["stiffness_power", "Potencia & Duty Factor"]
-                    ] as const
-                  ).map(([k, lbl]) => (
-                    <button
-                      key={k}
-                      onClick={() => setSpeedMetricPair(k)}
-                      className={`apple-segmented-btn ${speedMetricPair === k ? "apple-segmented-btn-active" : ""}`}
-                    >
-                      {lbl}
-                    </button>
-                  ))}
-                </div>
+                <SegmentedControl
+                  ariaLabel="Métricas por velocidad"
+                  size="sm"
+                  value={speedMetricPair}
+                  onChange={setSpeedMetricPair}
+                  options={[
+                    { value: "gct_cad", label: "Contacto & Cadencia" },
+                    { value: "stride_vr", label: "Zancada & Ratio Vertical" },
+                    { value: "stiffness_power", label: "Potencia & Duty Factor" }
+                  ]}
+                />
               </div>
 
               <EChartBox
@@ -632,50 +624,48 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             </div>
           )}
         </div>
-      </section>
+      </Card>
 
       {/* 3. ACTIONABLE CORRECTIVE DRILLS & RECENT SESSIONS */}
       <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Personalized Drills */}
-        <div className="obs-card p-7 xl:col-span-7">
-          <span className="text-xs font-semibold text-emerald-400">Plan técnico actuable · Basado en tus datos reales</span>
-          <h3 className="mt-1 font-display text-2xl font-bold text-white">
-            Ejercicios Clave para Mejorar tu Economía
-          </h3>
+        <Card padding="lg" className="xl:col-span-7">
+          <SectionHeader
+            eyebrow="Plan técnico actuable · Basado en tus datos reales"
+            tone="recovery"
+            title="Ejercicios Clave para Mejorar tu Economía"
+          />
 
           <div className="mt-6 space-y-4">
             {bio.drills.map((d) => (
               <div
                 key={d.id}
-                className="rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-5 space-y-2.5"
+                className="rounded-[22px] border border-line bg-white/[0.025] p-5 space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-emerald-500/12 px-3 py-0.5 text-xs font-semibold text-emerald-300">
-                    {d.priority}
-                  </span>
+                  <StatusPill tone="recovery">{d.priority}</StatusPill>
                   <span className="font-mono-num text-xs text-sky-300">{d.metric_focus}</span>
                 </div>
-                <h4 className="text-base font-bold text-white">{d.title}</h4>
-                <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{d.why}</p>
-                <div className="rounded-xl border border-white/[0.06] bg-black/30 px-3.5 py-2.5 text-xs text-slate-200">
+                <h4 className="text-base font-bold text-fg">{d.title}</h4>
+                <p className="text-xs leading-relaxed text-fg-secondary sm:text-sm">{d.why}</p>
+                <div className="rounded-xl border border-line bg-black/30 px-3.5 py-2.5 text-xs text-fg-secondary">
                   <strong className="text-sky-300">Cómo aplicarlo: </strong>
                   {d.protocol}
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
 
         {/* Recent Runs Biomechanics Quick-Inspect */}
-        <div className="obs-card p-7 xl:col-span-5 flex flex-col justify-between">
+        <Card padding="lg" className="xl:col-span-5 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-semibold text-violet-400">Inspección sesión a sesión</span>
-            <h3 className="mt-1 font-display text-2xl font-bold text-white">
-              Últimas Carreras Registradas
-            </h3>
-            <p className="mt-1 text-xs text-slate-400">
-              Pulsa cualquier sesión para abrir su mapa coloreado por Contacto GCT o Cadencia.
-            </p>
+            <SectionHeader
+              eyebrow="Inspección sesión a sesión"
+              tone="neuro"
+              title="Últimas Carreras Registradas"
+              subtitle="Pulsa cualquier sesión para abrir su mapa coloreado por Contacto GCT o Cadencia."
+            />
 
             <div className="mt-5 space-y-2.5 max-h-[430px] overflow-y-auto pr-1">
               {[...bio.longitudinal_runs]
@@ -685,18 +675,18 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                   <button
                     key={r.activity_id}
                     onClick={() => onInspectActivity(r.activity_id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3.5 text-left transition hover:border-sky-400/35 hover:bg-white/[0.05] cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line bg-white/[0.02] p-3.5 text-left transition hover:border-sky-400/35 hover:bg-white/[0.05] cursor-pointer"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-white">{r.name}</div>
-                      <div className="mt-0.5 text-xs text-slate-400">
+                      <div className="truncate text-sm font-bold text-fg">{r.name}</div>
+                      <div className="mt-0.5 text-xs text-fg-muted">
                         {formatDateEs(r.date, true)} · {r.distance_km} km · {r.avg_pace}
                       </div>
                     </div>
 
                     <div className="shrink-0 text-right font-mono-num text-xs">
                       <div className="font-bold text-sky-300">{r.gct_ms ?? "—"} ms</div>
-                      <div className="text-xs text-slate-400">
+                      <div className="text-xs text-fg-muted">
                         {r.cadence_spm ?? "—"} spm · RV {r.vert_ratio_pct ?? "—"}%
                       </div>
                     </div>
@@ -704,7 +694,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                 ))}
             </div>
           </div>
-        </div>
+        </Card>
       </section>
 
       {/* Fullscreen Matrix Modal */}

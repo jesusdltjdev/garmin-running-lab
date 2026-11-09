@@ -1,24 +1,27 @@
-import React, { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import React, { Suspense, lazy, startTransition, useCallback, useEffect, useState } from "react";
 import {
   Activity,
+  Brain,
   Command,
   FileText,
   Footprints,
   HeartPulse,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Radio,
   RefreshCw,
   Sparkles,
   TrendingUp,
   Trophy,
   Watch,
-  Brain,
   X
 } from "lucide-react";
 import { BootstrapPayload, ViewId, WorkoutTemplate } from "./types/telemetry";
 import { CommandPalette } from "./components/CommandPalette";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { CommandCenterView } from "./views/CommandCenterView";
+import { AppBootstrapSkeleton, ViewSkeleton } from "./ui";
 
 const BiomechanicsView = lazy(() =>
   import("./views/BiomechanicsView").then((m) => ({ default: m.BiomechanicsView }))
@@ -50,17 +53,36 @@ const NAV_ITEMS: Array<{
   label: string;
   subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
+  mobilePrimary?: boolean;
 }> = [
-  { id: "command", label: "Hoy", subtitle: "Síntesis & Acción Diaria", icon: Sparkles },
+  { id: "command", label: "Hoy", subtitle: "Síntesis & Acción Diaria", icon: Sparkles, mobilePrimary: true },
   { id: "ai_canvas", label: "Pizarra IA", subtitle: "Visualizador Dinámico [BETA]", icon: Brain },
-  { id: "biomechanics", label: "Biomecánica", subtitle: "GCT, Cadencia & Técnica", icon: Footprints },
-  { id: "telemetry", label: "Sesiones & GPS", subtitle: "Mapa 1Hz, GAP & Parciales", icon: Activity },
+  { id: "biomechanics", label: "Biomecánica", subtitle: "GCT, Cadencia & Técnica", icon: Footprints, mobilePrimary: true },
+  { id: "telemetry", label: "Sesiones & GPS", subtitle: "Mapa 1Hz, GAP & Parciales", icon: Activity, mobilePrimary: true },
   { id: "autonomic", label: "Recuperación", subtitle: "VFC, Sueño & Sistema SNA", icon: HeartPulse },
-  { id: "pmc", label: "Carga & Forma", subtitle: "Volumen Seguro & PMC", icon: TrendingUp },
+  { id: "pmc", label: "Carga & Forma", subtitle: "Volumen Seguro & PMC", icon: TrendingUp, mobilePrimary: true },
   { id: "performance", label: "Rendimiento", subtitle: "Velocidad Crítica & PRs", icon: Trophy },
   { id: "workouts", label: "Entrenar Reloj", subtitle: "Enviar al Forerunner", icon: Watch },
   { id: "reports", label: "Ciencia & Notas", subtitle: "Correlación N=1 & Informes", icon: FileText }
 ];
+
+type DocWithTransition = Document & {
+  startViewTransition?: (cb: () => void) => unknown;
+};
+
+function runWithViewTransition(fn: () => void) {
+  const doc = document as DocWithTransition;
+  const reduced =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (doc.startViewTransition && !reduced) {
+    doc.startViewTransition(() => {
+      startTransition(fn);
+    });
+  } else {
+    startTransition(fn);
+  }
+}
 
 export const App: React.FC = () => {
   const [data, setData] = useState<BootstrapPayload | null>(null);
@@ -71,12 +93,36 @@ export const App: React.FC = () => {
 
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("cortex.sidebarCollapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
   const [sseConnected, setSseConnected] = useState(false);
   const [syncProgress, setSyncProgress] = useState<{ active: boolean; pct: number; message: string }>({
     active: false,
     pct: 0,
     message: ""
   });
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("cortex.sidebarCollapsed", next ? "1" : "0");
+      } catch {}
+      return next;
+    });
+  }, []);
+
+  const navigateToView = useCallback((nextView: ViewId) => {
+    runWithViewTransition(() => {
+      setActiveView(nextView);
+      setMobileMenuOpen(false);
+    });
+  }, []);
 
   const fetchBootstrap = useCallback(async () => {
     try {
@@ -118,17 +164,20 @@ export const App: React.FC = () => {
     return () => es.close();
   }, [fetchBootstrap]);
 
-  // Global Ctrl+K / Cmd+K shortcut
+  // Global keyboard shortcuts: Ctrl+K (Command Palette) & Ctrl+B (Toggle Sidebar)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setPaletteOpen((prev) => !prev);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleSidebar();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [toggleSidebar]);
 
   const triggerIncrementalSync = async () => {
     if (syncProgress.active) return;
@@ -145,24 +194,28 @@ export const App: React.FC = () => {
   };
 
   const handleInspectActivity = (aid: string) => {
-    setSelectedActivityId(aid);
-    setActiveView("telemetry");
+    runWithViewTransition(() => {
+      setSelectedActivityId(aid);
+      setActiveView("telemetry");
+    });
   };
 
   const handleOpenWorkoutTemplate = (tpl: WorkoutTemplate) => {
-    setSelectedWorkoutTpl(tpl);
-    setActiveView("workouts");
+    runWithViewTransition(() => {
+      setSelectedWorkoutTpl(tpl);
+      setActiveView("workouts");
+    });
   };
 
   if (error && !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black p-6 text-center">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-6 text-center">
         <div className="obs-card max-w-md p-8">
           <h1 className="text-xl font-bold text-rose-400">Error de Conexión Local</h1>
-          <p className="mt-2 text-xs text-slate-300">{error}</p>
+          <p className="mt-2 text-xs text-fg-secondary">{error}</p>
           <button
             onClick={fetchBootstrap}
-            className="mt-5 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-slate-200 cursor-pointer"
+            className="mt-5 rounded-full bg-fg px-5 py-2.5 text-xs font-semibold text-canvas transition hover:opacity-90 cursor-pointer"
           >
             Reintentar
           </button>
@@ -172,76 +225,97 @@ export const App: React.FC = () => {
   }
 
   if (!data) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-black text-slate-300">
-        <div className="h-10 w-10 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-        <p className="mt-4 text-sm font-medium tracking-tight text-slate-400">
-          Cargando Cortex Run · Laboratorio Fisiológico...
-        </p>
-      </div>
-    );
+    return <AppBootstrapSkeleton />;
   }
 
   const dev = data.athlete?.profile?.primary_device || { name: "Garmin Watch", image_url: "" };
   const th = data.athlete?.profile?.thresholds || { lthr_bpm: "—", ltp_pace_min_km: "—", rftp_watts: "—" };
   const currentNav = NAV_ITEMS.find((n) => n.id === activeView);
+  const mobilePrimaryItems = NAV_ITEMS.filter((n) => n.mobilePrimary);
 
   return (
-    <div className="flex min-h-screen bg-black text-slate-100">
-      {/* Cupertino Obsidian Frosted Sidebar */}
+    <div className="flex min-h-screen bg-canvas text-fg pb-16 lg:pb-0">
+      {/* Mobile Backdrop Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Cupertino Obsidian Frosted Sidebar (Collapsible on Desktop) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] shrink-0 flex-col justify-between border-r border-white/[0.07] bg-canvas/95 p-4 backdrop-blur-2xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        aria-label="Navegación principal"
+        className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col justify-between border-r border-line bg-canvas/95 p-3.5 backdrop-blur-2xl transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          sidebarCollapsed ? "lg:w-[78px]" : "lg:w-[264px]"
+        } w-[264px] ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div>
-          <div className="flex items-center justify-between px-2.5 py-2">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-300 to-emerald-400 text-slate-950 shadow-lg shadow-sky-500/20">
-                <Activity className="h-5 w-5 stroke-[2.5]" />
+          <div className="flex items-center justify-between px-2 py-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-300 to-emerald-400 text-slate-950 shadow-lg shadow-sky-500/20">
+                <Activity className="h-5 w-5 stroke-[2.5]" aria-hidden />
               </div>
-              <div>
-                <div className="font-display text-[15px] font-bold tracking-tight text-white">Cortex Run</div>
-                <div className="text-xs font-medium tracking-wider text-slate-400">Garmin Lab · v2.5</div>
-              </div>
+              {!sidebarCollapsed && (
+                <div className="min-w-0">
+                  <div className="truncate font-display text-[15px] font-bold tracking-tight text-fg">
+                    Cortex Run
+                  </div>
+                  <div className="truncate text-xs font-medium tracking-wider text-fg-muted">
+                    Garmin Lab · v3.0
+                  </div>
+                </div>
+              )}
             </div>
+            <button
+              onClick={toggleSidebar}
+              aria-label={sidebarCollapsed ? "Expandir barra lateral (Ctrl+B)" : "Colapsar barra lateral (Ctrl+B)"}
+              title={sidebarCollapsed ? "Expandir barra lateral (Ctrl+B)" : "Colapsar barra lateral (Ctrl+B)"}
+              className="hidden lg:inline-flex rounded-xl p-1.5 text-fg-muted transition hover:bg-white/[0.06] hover:text-fg"
+            >
+              {sidebarCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            </button>
             <button
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Cerrar menú lateral"
-              className="lg:hidden text-slate-400"
+              className="lg:hidden rounded-xl p-1.5 text-fg-muted hover:text-fg"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          <nav className="mt-6 space-y-1">
+          <nav className="mt-5 space-y-1" aria-label="Módulos científicos">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = activeView === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => {
-                    setActiveView(item.id);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-left transition-all cursor-pointer ${
+                  onClick={() => navigateToView(item.id)}
+                  aria-current={active ? "page" : undefined}
+                  title={sidebarCollapsed ? `${item.label} — ${item.subtitle}` : undefined}
+                  className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-all cursor-pointer ${
+                    sidebarCollapsed ? "lg:justify-center lg:px-0" : ""
+                  } ${
                     active
-                      ? "bg-white/[0.09] border border-white/[0.12] text-white shadow-sm"
-                      : "border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
+                      ? "bg-white/[0.09] border border-line-strong text-fg shadow-sm"
+                      : "border border-transparent text-fg-muted hover:bg-white/[0.04] hover:text-fg-secondary"
                   }`}
                 >
                   <div
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition ${
-                      active ? "bg-sky-400/20 text-sky-300" : "bg-white/[0.03] text-slate-500"
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${
+                      active ? "bg-accent/20 text-accent" : "bg-white/[0.03] text-fg-subtle"
                     }`}
                   >
-                    <Icon className="h-4 w-4" />
+                    <Icon className="h-4 w-4" aria-hidden />
                   </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[13px] font-semibold tracking-tight">{item.label}</div>
-                    <div className="truncate text-xs text-slate-500">{item.subtitle}</div>
-                  </div>
+                  {!sidebarCollapsed && (
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-semibold tracking-tight">{item.label}</div>
+                      <div className="truncate text-xs text-fg-subtle">{item.subtitle}</div>
+                    </div>
+                  )}
                 </button>
               );
             })}
@@ -249,73 +323,86 @@ export const App: React.FC = () => {
         </div>
 
         {/* Athlete Hardware & Biometric Footer Card */}
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5 space-y-3">
-          <div className="flex items-center gap-3">
-            {dev.image_url ? (
-              <img
-                src={dev.image_url}
-                alt={dev.name}
-                className="h-10 w-10 rounded-xl object-contain bg-white/[0.04] p-1"
-              />
-            ) : (
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-sky-300">
-                <Watch className="h-5 w-5" />
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-white">{dev.name}</div>
-              <div className="font-mono-num text-xs text-emerald-400">
-                {data.meta.total_activities} sesiones · {data.meta.streams_1hz_count} 1Hz
+        {!sidebarCollapsed ? (
+          <div className="rounded-2xl border border-line bg-white/[0.025] p-3.5 space-y-3">
+            <div className="flex items-center gap-3">
+              {dev.image_url ? (
+                <img
+                  src={dev.image_url}
+                  alt={dev.name}
+                  className="h-10 w-10 rounded-xl object-contain bg-white/[0.04] p-1"
+                />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-accent">
+                  <Watch className="h-5 w-5" aria-hidden />
+                </div>
+              )}
+              <div className="min-w-0">
+                <div className="truncate text-xs font-semibold text-fg">{dev.name}</div>
+                <div className="font-mono-num text-xs text-emerald-400">
+                  {data.meta.total_activities} sesiones · {data.meta.streams_1hz_count} 1Hz
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-3 gap-1.5 border-t border-white/[0.06] pt-2.5 text-center font-mono-num text-xs">
-            <div>
-              <div className="text-slate-500">LTHR</div>
-              <div className="font-semibold text-rose-300">{th.lthr_bpm}</div>
-            </div>
-            <div>
-              <div className="text-slate-500">LTP</div>
-              <div className="font-semibold text-sky-300">{String(th.ltp_pace_min_km || "—").replace(" /km", "")}</div>
-            </div>
-            <div>
-              <div className="text-slate-500">rFTP</div>
-              <div className="font-semibold text-violet-300">{th.rftp_watts}W</div>
+            <div className="grid grid-cols-3 gap-1.5 border-t border-line pt-2.5 text-center font-mono-num text-xs">
+              <div>
+                <div className="text-fg-subtle">LTHR</div>
+                <div className="font-semibold text-rose-300">{th.lthr_bpm}</div>
+              </div>
+              <div>
+                <div className="text-fg-subtle">LTP</div>
+                <div className="font-semibold text-sky-300">
+                  {String(th.ltp_pace_min_km || "—").replace(" /km", "")}
+                </div>
+              </div>
+              <div>
+                <div className="text-fg-subtle">rFTP</div>
+                <div className="font-semibold text-purple-300">{th.rftp_watts}W</div>
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="hidden lg:flex flex-col items-center gap-2 border-t border-line pt-3">
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] text-accent"
+              title={`${dev.name} · LTHR ${th.lthr_bpm} · LTP ${th.ltp_pace_min_km} · rFTP ${th.rftp_watts}W`}
+            >
+              <Watch className="h-4 w-4" aria-hidden />
+            </div>
+          </div>
+        )}
       </aside>
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Frosted Glass Header */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-black/75 px-5 py-3.5 backdrop-blur-2xl sm:px-8">
+        {/* Top Frosted Glass Header with CSS Scroll-Driven Elevation (FR-2.3) */}
+        <header className="sticky-scroll-header sticky top-0 z-20 border-b border-line px-5 py-3.5 sm:px-8">
           <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Abrir menú de navegación"
-                className="rounded-xl border border-white/10 p-2 text-slate-300 lg:hidden cursor-pointer"
+                className="rounded-xl border border-line-strong p-2 text-fg-secondary lg:hidden cursor-pointer"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <div>
                 <div className="flex items-center gap-2.5">
-                  <h1 className="text-[17px] font-bold tracking-tight text-white sm:text-lg">
+                  <h1 className="font-display text-[17px] font-bold tracking-tight text-fg sm:text-lg">
                     {currentNav?.label}
                   </h1>
-                  <span className="hidden sm:inline text-xs text-slate-500">· {currentNav?.subtitle}</span>
+                  <span className="hidden sm:inline text-xs text-fg-subtle">· {currentNav?.subtitle}</span>
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
+                <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-fg-subtle">
                   <span className="inline-flex items-center gap-1.5">
-                    <Radio className={`h-3 w-3 ${sseConnected ? "text-emerald-400" : "text-slate-600"}`} />
+                    <Radio className={`h-3 w-3 ${sseConnected ? "text-emerald-400" : "text-fg-subtle"}`} aria-hidden />
                     Base Local Reactiva
                   </span>
                   <span>· Última sinc.: {data.meta.latest_synced_date}</span>
                   {data.meta.sync_gaps?.daily?.days_behind ? (
                     <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300 border border-amber-400/30">
-                      {data.meta.sync_gaps.daily.days_behind}d pendientes
+                      ▲ {data.meta.sync_gaps.daily.days_behind}d pendientes
                     </span>
                   ) : null}
                 </div>
@@ -325,11 +412,12 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setPaletteOpen(true)}
-                className="hidden sm:inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-2 text-xs text-slate-300 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white cursor-pointer"
+                aria-label="Abrir paleta de comandos (Ctrl+K)"
+                className="inline-flex items-center gap-2.5 rounded-full border border-line-strong bg-white/[0.04] px-3.5 py-2 text-xs text-fg-secondary transition hover:border-white/20 hover:bg-white/[0.07] hover:text-fg cursor-pointer"
               >
-                <Command className="h-3.5 w-3.5 text-sky-400" />
-                <span>Buscar carrera o vista...</span>
-                <kbd className="rounded-md bg-white/[0.08] px-1.5 py-0.5 font-mono-num text-xs text-slate-300">
+                <Command className="h-3.5 w-3.5 text-accent" aria-hidden />
+                <span className="hidden sm:inline">Buscar carrera o vista...</span>
+                <kbd className="rounded-md bg-white/[0.08] px-1.5 py-0.5 font-mono-num text-xs text-fg-secondary">
                   Ctrl K
                 </kbd>
               </button>
@@ -337,9 +425,9 @@ export const App: React.FC = () => {
               <button
                 disabled={syncProgress.active}
                 onClick={triggerIncrementalSync}
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-slate-200 disabled:opacity-60 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-fg px-4 py-2 text-xs font-semibold text-canvas shadow-sm transition hover:opacity-90 disabled:opacity-60 cursor-pointer"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${syncProgress.active ? "animate-spin" : ""}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${syncProgress.active ? "animate-spin" : ""}`} aria-hidden />
                 <span>
                   {syncProgress.active
                     ? `${syncProgress.pct}%`
@@ -352,8 +440,8 @@ export const App: React.FC = () => {
           </div>
 
           {syncProgress.active && (
-            <div className="mx-auto mt-2.5 max-w-[1520px]">
-              <div className="mb-1 flex justify-between text-xs text-sky-300">
+            <div className="mx-auto mt-2.5 max-w-[1520px]" role="status" aria-live="polite">
+              <div className="mb-1 flex justify-between text-xs text-accent">
                 <span>{syncProgress.message}</span>
                 <span className="font-mono-num">{syncProgress.pct}%</span>
               </div>
@@ -367,21 +455,14 @@ export const App: React.FC = () => {
           )}
         </header>
 
-        {/* Active Scientific View with Generous Apple Breathing Room */}
+        {/* Active Scientific View with ViewSkeleton Suspense (zero CLS) */}
         <main className="mx-auto w-full max-w-[1520px] flex-1 px-5 py-6 sm:px-8 sm:py-8">
           <ErrorBoundary resetKey={`${activeView}-${selectedActivityId || ""}`}>
-            <Suspense
-              fallback={
-                <div className="flex min-h-[360px] flex-col items-center justify-center text-slate-400">
-                  <div className="h-8 w-8 animate-spin rounded-full border-2 border-sky-400 border-t-transparent" />
-                  <p className="mt-3 text-xs font-medium tracking-tight">Cargando módulo científico...</p>
-                </div>
-              }
-            >
+            <Suspense fallback={<ViewSkeleton title={currentNav?.label} />}>
               {activeView === "command" && (
                 <CommandCenterView
                   data={data}
-                  onNavigate={setActiveView}
+                  onNavigate={navigateToView}
                   onInspectActivity={handleInspectActivity}
                   onOpenWorkoutTemplate={handleOpenWorkoutTemplate}
                 />
@@ -411,11 +492,44 @@ export const App: React.FC = () => {
         </main>
       </div>
 
+      {/* Ergonomic Mobile Bottom Bar (FR-2.3) */}
+      <nav
+        aria-label="Navegación rápida móvil"
+        className="glass fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-line px-2 py-1.5 lg:hidden"
+      >
+        {mobilePrimaryItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => navigateToView(item.id)}
+              aria-current={active ? "page" : undefined}
+              className={`flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-xs font-medium transition ${
+                active ? "text-accent" : "text-fg-muted hover:text-fg"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden />
+              <span>{item.label.split(" ")[0]}</span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(true)}
+          className="flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-xs font-medium text-fg-muted hover:text-fg"
+        >
+          <Menu className="h-4 w-4" aria-hidden />
+          <span>Más</span>
+        </button>
+      </nav>
+
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
         activities={data.activities}
-        onNavigate={setActiveView}
+        onNavigate={navigateToView}
         onSelectActivity={handleInspectActivity}
         onTriggerSync={triggerIncrementalSync}
       />

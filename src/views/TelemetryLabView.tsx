@@ -16,6 +16,7 @@ import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
 import { C } from "../design/tokens";
+import { Card, SegmentedControl, Skeleton, StatTile, StatusPill } from "../ui";
 
 interface TelemetryLabViewProps {
   data: BootstrapPayload;
@@ -369,39 +370,32 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
   return (
     <div className="grid grid-cols-1 gap-7 xl:grid-cols-12">
       {/* Left Sidebar: Clean Activity Catalog */}
-      <div className="obs-card p-5 xl:col-span-3 flex flex-col max-h-[920px]">
+      <Card padding="md" className="xl:col-span-3 flex flex-col max-h-[920px]">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-fg-secondary">
             Sesiones ({filteredActivities.length})
           </h2>
-          <div className="apple-segmented">
-            {(
-              [
-                ["running", "Correr"],
-                ["all", "Todo"],
-                ["other", "Cross"]
-              ] as const
-            ).map(([k, lbl]) => (
-              <button
-                key={k}
-                onClick={() => setSportFilter(k)}
-                className={`apple-segmented-btn !px-2.5 !py-1 !text-xs ${
-                  sportFilter === k ? "apple-segmented-btn-active" : ""
-                }`}
-              >
-                {lbl}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            ariaLabel="Filtro de deporte"
+            size="sm"
+            value={sportFilter}
+            onChange={setSportFilter}
+            options={[
+              { value: "running", label: "Correr" },
+              { value: "all", label: "Todo" },
+              { value: "other", label: "Cross" }
+            ]}
+          />
         </div>
 
         <div className="relative mt-3.5">
-          <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+          <Search className="absolute left-3.5 top-2.5 h-3.5 w-3.5 text-fg-subtle" aria-hidden />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filtrar carrera o fecha..."
-            className="w-full rounded-2xl border border-white/[0.08] bg-white/[0.03] py-2 pl-9 pr-3 text-xs text-white placeholder-slate-500 focus:border-sky-400/50 focus:outline-none"
+            aria-label="Filtrar sesiones por nombre o fecha"
+            className="w-full rounded-2xl border border-line bg-white/[0.03] py-2 pl-9 pr-3 text-xs text-fg placeholder:text-fg-subtle focus:border-sky-400/50 focus:outline-none"
           />
         </div>
 
@@ -415,25 +409,21 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                 className={`w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${
                   active
                     ? "border-sky-400/50 bg-sky-400/10 shadow-sm"
-                    : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.14] hover:bg-white/[0.04]"
+                    : "border-line bg-white/[0.02] hover:border-line-strong hover:bg-white/[0.04]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="truncate text-xs font-semibold text-white">{act.name}</div>
-                  {act.has_stream && (
-                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono-num text-xs font-semibold text-emerald-300">
-                      1Hz
-                    </span>
-                  )}
+                  <div className="truncate text-xs font-semibold text-fg">{act.name}</div>
+                  {act.has_stream && <StatusPill tone="recovery">1Hz</StatusPill>}
                 </div>
-                <div className="mt-1 flex items-center justify-between text-xs text-slate-400">
+                <div className="mt-1 flex items-center justify-between text-xs text-fg-muted">
                   <span>{formatDateEs(act.date, true)}</span>
                   <span className="font-mono-num font-semibold text-sky-300">
                     {act.distance_km > 0 ? `${act.distance_km.toFixed(2)} km` : `${act.duration_min} min`}
                   </span>
                 </div>
                 {act.avg_pace && (
-                  <div className="mt-1 flex items-center justify-between font-mono-num text-xs text-slate-500">
+                  <div className="mt-1 flex items-center justify-between font-mono-num text-xs text-fg-subtle">
                     <span>{act.avg_pace}</span>
                     <span>{act.avg_heart_rate ? `${act.avg_heart_rate} bpm` : ""}</span>
                     <span>{act.loads?.unified_tss ? `${act.loads.unified_tss} TSS` : ""}</span>
@@ -443,32 +433,46 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
             );
           })}
         </div>
-      </div>
+      </Card>
 
       {/* Main Telemetry Workspace */}
       <div className="space-y-7 xl:col-span-9">
         {loading || !detail ? (
-          <div className="obs-card flex h-96 items-center justify-center text-sm text-slate-400">
-            Cargando telemetría 1Hz y cartografía desde la base local...
+          <div className="space-y-6" role="status" aria-live="polite">
+            <Card variant="hero" padding="lg" className="space-y-5">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-8 w-80" />
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+                ))}
+              </div>
+            </Card>
+            <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+              <Skeleton className="h-[430px] rounded-3xl lg:col-span-5" />
+              <Skeleton className="h-[430px] rounded-3xl lg:col-span-7" />
+            </div>
           </div>
         ) : (
           <>
-            {/* Apple-Clean Session Hero Banner (4 Spacious Pillars instead of 8 cramped boxes) */}
-            <div className="obs-card-hero p-7">
+            {/* Apple-Clean Session Hero Banner (4 Spacious Pillars using StatTile) */}
+            <Card variant="hero" padding="lg">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
-                    <Compass className="h-3.5 w-3.5" />
+                    <Compass className="h-3.5 w-3.5" aria-hidden />
                     {formatSportLabel(detail.activity_type)} · {detail.start_time}
                   </div>
-                  <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{detail.name}</h2>
+                  <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-fg sm:text-3xl">
+                    {detail.name}
+                  </h2>
                 </div>
 
                 {th && (
                   <div className="flex items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-2.5 text-xs">
-                    <CloudSun className="h-4 w-4 text-amber-300" />
+                    <CloudSun className="h-4 w-4 text-amber-300" aria-hidden />
                     <div>
-                      <div className="font-mono-num font-semibold text-white">
+                      <div className="font-mono-num font-semibold text-fg">
                         {th.temp_c}°C · Rocío {th.dew_point_c}°C · HR {th.humidity_pct ?? "—"}%
                       </div>
                       <div className="text-xs text-amber-200/90">
@@ -480,48 +484,40 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                 )}
               </div>
 
-              <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-xs font-medium text-slate-400">Distancia & Duración</div>
-                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-white">
-                    {Number(detail.distance_km ?? (detail.distance_meters || 0) / 1000).toFixed(2)} km
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xs text-slate-400">
-                    Tiempo: {formatDurationSec(detail.duration_seconds)}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-xs font-medium text-slate-400">Ritmo Real & GAP</div>
-                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-sky-300">
-                    {detail.avg_pace || "—"}
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xs text-emerald-300">
-                    GAP llano: {detail.avg_gap_pace || detail.avg_pace || "—"}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-xs font-medium text-slate-400">Pulso & Potencia</div>
-                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-rose-300">
-                    {detail.avg_heart_rate ? `${detail.avg_heart_rate} bpm` : "—"}
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xs text-violet-300">
-                    Máx {detail.max_heart_rate || "—"} · {detail.avg_power ? `${detail.avg_power}W (NP ${detail.normalised_power || detail.avg_power}W)` : "Sin potencia"}
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-xs font-medium text-slate-400">Carga & Desnivel</div>
-                  <div className="mt-1.5 font-mono-num text-2xl font-bold text-amber-300">
-                    {detail.loads?.unified_tss} TSS
-                  </div>
-                  <div className="mt-0.5 font-mono-num text-xs text-slate-400">
-                    +{Math.round(detail.elevation_gain_meters || 0)} m · TRIMP {detail.loads?.banister_trimp}
-                  </div>
-                </div>
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatTile
+                  label="Distancia & Duración"
+                  value={Number(detail.distance_km ?? (detail.distance_meters || 0) / 1000).toFixed(2)}
+                  unit="km"
+                  subtitle={`Tiempo: ${formatDurationSec(detail.duration_seconds)}`}
+                  tone="accent"
+                />
+                <StatTile
+                  label="Ritmo Real & GAP"
+                  value={detail.avg_pace || "—"}
+                  subtitle={`GAP llano: ${detail.avg_gap_pace || detail.avg_pace || "—"}`}
+                  tone="recovery"
+                />
+                <StatTile
+                  label="Pulso & Potencia"
+                  value={detail.avg_heart_rate ? `${detail.avg_heart_rate}` : "—"}
+                  unit={detail.avg_heart_rate ? "bpm" : undefined}
+                  subtitle={`Máx ${detail.max_heart_rate || "—"} · ${
+                    detail.avg_power
+                      ? `${detail.avg_power}W (NP ${detail.normalised_power || detail.avg_power}W)`
+                      : "Sin potencia"
+                  }`}
+                  tone="strain"
+                />
+                <StatTile
+                  label="Carga & Desnivel"
+                  value={`${detail.loads?.unified_tss ?? "—"}`}
+                  unit="TSS"
+                  subtitle={`+${Math.round(detail.elevation_gain_meters || 0)} m · TRIMP ${detail.loads?.banister_trimp}`}
+                  tone="threshold"
+                />
               </div>
-            </div>
+            </Card>
 
             {/* GPS Interactive Map + Synchronized 1Hz Multi-Channel Oscilloscope */}
             <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
