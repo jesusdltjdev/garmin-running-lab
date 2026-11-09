@@ -52,7 +52,8 @@ namespace GarminRunningLab
                 }
 
                 // 1. Comprobar si el servidor ya está activo y respondiendo
-                bool isRunning = CheckServerOnline("http://127.0.0.1:3333/api/summary", 500);
+                bool isRunning = CheckServerOnline("http://127.0.0.1:3333/api/ping", 1000)
+                    || CheckServerOnline("http://127.0.0.1:3333/api/summary", 1000);
 
                 if (!isRunning)
                 {
@@ -67,12 +68,13 @@ namespace GarminRunningLab
 
                     Process p = Process.Start(psi);
 
-                    // 3. Esperar hasta que el servidor HTTP responda (máximo 6 segundos)
+                    // 3. Esperar hasta que el servidor HTTP responda (máximo 10 segundos)
                     int retries = 0;
-                    while (!isRunning && retries < 25)
+                    while (!isRunning && retries < 40)
                     {
-                        Thread.Sleep(200);
-                        isRunning = CheckServerOnline("http://127.0.0.1:3333/api/summary", 300);
+                        Thread.Sleep(250);
+                        isRunning = CheckServerOnline("http://127.0.0.1:3333/api/ping", 1000)
+                            || CheckServerOnline("http://127.0.0.1:3333/api/summary", 1000);
                         retries++;
                     }
                 }

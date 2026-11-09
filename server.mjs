@@ -114,6 +114,11 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if ((pathname === "/api/ping" || pathname === "/healthz") && req.method === "GET") {
+      sendJson(res, 200, { status: "ok", uptime: process.uptime(), timestamp: new Date().toISOString() });
+      return;
+    }
+
     // =========================================================================
     // V2 SCIENTIFIC API ENDPOINTS
     // =========================================================================
