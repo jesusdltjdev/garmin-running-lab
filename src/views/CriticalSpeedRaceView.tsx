@@ -4,6 +4,7 @@ import { BootstrapPayload } from "../types/telemetry";
 import { formatDateEs, formatSecToPace } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
+import { C } from "../design/tokens";
 
 interface CriticalSpeedRaceViewProps {
   data: BootstrapPayload;
@@ -73,7 +74,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
         trigger: "item",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 },
+        textStyle: { color: C.fg, fontSize: 12 },
         formatter: (p: { seriesName: string; data: { label?: string; pace?: string; source?: string; value?: [number, number] } }) => {
           if (p.data?.pace) {
             return `<strong>Mejor ${p.data.label} (${p.data.source})</strong><br/>Ritmo: <b>${p.data.pace}</b> (${p.data.value?.[1]} m/s)`;
@@ -85,19 +86,19 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
           return "";
         }
       },
-      legend: { top: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: C.fgMuted, fontSize: 11 } },
       grid: { top: 36, right: 24, bottom: 36, left: 48 },
       xAxis: {
         type: "value",
         name: "Duración (segundos)",
         nameLocation: "middle",
         nameGap: 22,
-        nameTextStyle: { color: "#94a3b8", fontSize: 10 },
+        nameTextStyle: { color: C.fgMuted, fontSize: 10 },
         min: 50,
         max: 3700,
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
         axisLabel: {
-          color: "#94a3b8",
+          color: C.fgMuted,
           fontSize: 10,
           formatter: (v: number) => (v < 120 ? `${v}s` : `${Math.round(v / 60)}m`)
         }
@@ -108,7 +109,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
         min: 2.6,
         max: 6.4,
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       series: [
         {
@@ -117,20 +118,20 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
           smooth: true,
           showSymbol: false,
           data: curve.map((c) => [c.duration_s, c.model_speed_mps]),
-          lineStyle: { color: "#38bdf8", width: 2.5 },
+          lineStyle: { color: C.accent, width: 2.5 },
           areaStyle: { color: "rgba(56,189,248,0.08)" },
-          itemStyle: { color: "#38bdf8" },
+          itemStyle: { color: C.accent },
           markLine: {
             silent: true,
             symbol: "none",
-            lineStyle: { color: "#34d399", type: "dashed", width: 1.8 },
+            lineStyle: { color: C.recovery, type: "dashed", width: 1.8 },
             data: [
               {
                 yAxis: cs.cs_mps,
                 label: {
                   position: "insideEndTop",
                   formatter: `Asíntota CS (${cs.cs_pace_min_km})`,
-                  color: "#34d399",
+                  color: C.recovery,
                   fontSize: 10
                 }
               }
@@ -142,7 +143,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
           type: "scatter",
           symbolSize: 11,
           data: realPts,
-          itemStyle: { color: "#fbbf24", borderColor: "#ffffff", borderWidth: 1.5 }
+          itemStyle: { color: C.threshold, borderColor: C.white, borderWidth: 1.5 }
         }
       ]
     };
@@ -156,20 +157,20 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
       grid: { top: 28, right: 20, bottom: 28, left: 46 },
       xAxis: {
         type: "category",
         data: pts.map((p) => p.label),
-        axisLabel: { color: "#94a3b8", fontSize: 11 }
+        axisLabel: { color: C.fgMuted, fontSize: 11 }
       },
       yAxis: {
         type: "value",
         name: "Watts",
         min: (v: { min: number }) => Math.max(150, Math.floor(v.min - 30)),
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#c084fc", fontSize: 10 }
+        axisLabel: { color: C.neuro, fontSize: 10 }
       },
       series: [
         {
@@ -186,7 +187,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: "#c084fc" },
+                { offset: 0, color: C.neuro },
                 { offset: 1, color: "rgba(192,132,252,0.22)" }
               ]
             }
@@ -194,8 +195,8 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
           markLine: {
             silent: true,
             symbol: "none",
-            lineStyle: { color: "#38bdf8", type: "dashed" },
-            data: [{ yAxis: cp.cp_watts, label: { formatter: `CP ${cp.cp_watts}W`, color: "#38bdf8", fontSize: 10 } }]
+            lineStyle: { color: C.accent, type: "dashed" },
+            data: [{ yAxis: cp.cp_watts, label: { formatter: `CP ${cp.cp_watts}W`, color: C.accent, fontSize: 10 } }]
           }
         }
       ]
@@ -219,7 +220,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
         >
           <div>
             <div className="text-xs font-semibold text-white">{pr.label}</div>
-            <div className="mt-0.5 text-[11px] text-slate-400">
+            <div className="mt-0.5 text-xs text-slate-400">
               {pr.record_date ? formatDateEs(pr.record_date, true) : "Histórico Garmin"}
               {pr.activity_name ? ` · ${pr.activity_name}` : ""}
             </div>
@@ -320,7 +321,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-sky-400">{rp.label}</span>
-                  <span className="font-mono-num rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  <span className="font-mono-num rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
                     {rp.pct_of_cs}% CS
                   </span>
                 </div>
@@ -359,7 +360,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-white/[0.06] text-[11px] text-amber-300/90">
+              <div className="mt-4 pt-3 border-t border-white/[0.06] text-xs text-amber-300/90">
                 {rp.readiness_limiting_factor}
               </div>
             </div>
@@ -393,10 +394,10 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
                 }}
                 className="w-full rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-2 text-white"
               >
-                <option value={5000} className="bg-[#0d1017]">5K (5.000 m)</option>
-                <option value={10000} className="bg-[#0d1017]">10K (10.000 m)</option>
-                <option value={21097.5} className="bg-[#0d1017]">Media Maratón</option>
-                <option value={42195} className="bg-[#0d1017]">Maratón</option>
+                <option value={5000} className="bg-surface-1">5K (5.000 m)</option>
+                <option value={10000} className="bg-surface-1">10K (10.000 m)</option>
+                <option value={21097.5} className="bg-surface-1">Media Maratón</option>
+                <option value={42195} className="bg-surface-1">Maratón</option>
               </select>
             </label>
 
@@ -464,19 +465,19 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
 
               <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 pt-2 border-t border-white/[0.06]">
                 <div>
-                  <div className="text-[10px] text-slate-500">Ritmo Objetivo / Met.</div>
+                  <div className="text-xs text-slate-500">Ritmo Objetivo / Met.</div>
                   <div className="font-mono-num font-bold text-sky-300">{evalRes.target_pace_min_km}</div>
-                  <div className="font-mono-num text-[10px] text-slate-400">Coste: {evalRes.effective_metabolic_pace}</div>
+                  <div className="font-mono-num text-xs text-slate-400">Coste: {evalRes.effective_metabolic_pace}</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-slate-500">Demanda %CS (Tope {evalRes.ceiling_pct_cs}%)</div>
+                  <div className="text-xs text-slate-500">Demanda %CS (Tope {evalRes.ceiling_pct_cs}%)</div>
                   <div className="font-mono-num font-bold text-white">{evalRes.pct_of_cs}% CS</div>
-                  <div className="font-mono-num text-[10px] text-amber-300">Calor +{evalRes.thermal_penalty_pct}%</div>
+                  <div className="font-mono-num text-xs text-amber-300">Calor +{evalRes.thermal_penalty_pct}%</div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-slate-500">Negative Split Ideal</div>
+                  <div className="text-xs text-slate-500">Negative Split Ideal</div>
                   <div className="font-mono-num font-bold text-emerald-300">{evalRes.recommended_first_half_pace}</div>
-                  <div className="font-mono-num text-[10px] text-slate-300">2ª mitad: {evalRes.recommended_second_half_pace}</div>
+                  <div className="font-mono-num text-xs text-slate-300">2ª mitad: {evalRes.recommended_second_half_pace}</div>
                 </div>
               </div>
             </div>
@@ -497,7 +498,7 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
             </div>
             <button
               onClick={() => setPrModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
             >
               <Maximize2 className="h-3 w-3 text-sky-400" />
               Ampliar

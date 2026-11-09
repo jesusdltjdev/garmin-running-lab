@@ -15,6 +15,7 @@ import { BootstrapPayload } from "../types/telemetry";
 import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
+import { C } from "../design/tokens";
 
 interface BiomechanicsViewProps {
   data: BootstrapPayload;
@@ -40,14 +41,14 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           trigger: "axis",
           backgroundColor: "rgba(11,15,23,0.96)",
           borderColor: "rgba(255,255,255,0.12)",
-          textStyle: { color: "#f8fafc", fontSize: 12 }
+          textStyle: { color: C.fg, fontSize: 12 }
         },
-        legend: { top: 0, textStyle: { color: "#cbd5e1", fontSize: 12 } },
+        legend: { top: 0, textStyle: { color: C.fgSecondary, fontSize: 12 } },
         grid: { top: 44, right: 54, bottom: 42, left: 54 },
         xAxis: {
           type: "category",
           data: xLabels,
-          axisLabel: { color: "#94a3b8", fontSize: 11, lineHeight: 15 }
+          axisLabel: { color: C.fgMuted, fontSize: 11, lineHeight: 15 }
         },
         yAxis: [
           {
@@ -55,7 +56,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             name: "Longitud Zancada (m)",
             min: 0.65,
             max: 1.5,
-            axisLabel: { color: "#38bdf8", fontSize: 11 }
+            axisLabel: { color: C.accent, fontSize: 11 }
           },
           {
             type: "value",
@@ -64,7 +65,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             min: 5.5,
             max: 11,
             splitLine: { show: false },
-            axisLabel: { color: "#a855f7", fontSize: 11, formatter: "{value}%" }
+            axisLabel: { color: C.neuroStrong, fontSize: 11, formatter: "{value}%" }
           }
         ],
         series: [
@@ -82,7 +83,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                 x2: 0,
                 y2: 1,
                 colorStops: [
-                  { offset: 0, color: "#38bdf8" },
+                  { offset: 0, color: C.accent },
                   { offset: 1, color: "rgba(56,189,248,0.22)" }
                 ]
               }
@@ -95,8 +96,8 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             smooth: 0.3,
             symbolSize: 9,
             data: bands.map((b) => b.vert_ratio_pct),
-            lineStyle: { color: "#a855f7", width: 3 },
-            itemStyle: { color: "#a855f7" }
+            lineStyle: { color: C.neuroStrong, width: 3 },
+            itemStyle: { color: C.neuroStrong }
           }
         ]
       };
@@ -108,21 +109,21 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           trigger: "axis",
           backgroundColor: "rgba(11,15,23,0.96)",
           borderColor: "rgba(255,255,255,0.12)",
-          textStyle: { color: "#f8fafc", fontSize: 12 }
+          textStyle: { color: C.fg, fontSize: 12 }
         },
-        legend: { top: 0, textStyle: { color: "#cbd5e1", fontSize: 12 } },
+        legend: { top: 0, textStyle: { color: C.fgSecondary, fontSize: 12 } },
         grid: { top: 44, right: 54, bottom: 42, left: 54 },
         xAxis: {
           type: "category",
           data: xLabels,
-          axisLabel: { color: "#94a3b8", fontSize: 11, lineHeight: 15 }
+          axisLabel: { color: C.fgMuted, fontSize: 11, lineHeight: 15 }
         },
         yAxis: [
           {
             type: "value",
             name: "Potencia Media (W)",
             min: 180,
-            axisLabel: { color: "#f59e0b", fontSize: 11 }
+            axisLabel: { color: C.thresholdStrong, fontSize: 11 }
           },
           {
             type: "value",
@@ -131,7 +132,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             min: 28,
             max: 44,
             splitLine: { show: false },
-            axisLabel: { color: "#10b981", fontSize: 11, formatter: "{value}%" }
+            axisLabel: { color: C.recoveryStrong, fontSize: 11, formatter: "{value}%" }
           }
         ],
         series: [
@@ -149,7 +150,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                 x2: 0,
                 y2: 1,
                 colorStops: [
-                  { offset: 0, color: "#f59e0b" },
+                  { offset: 0, color: C.thresholdStrong },
                   { offset: 1, color: "rgba(245,158,11,0.22)" }
                 ]
               }
@@ -162,8 +163,8 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             smooth: 0.3,
             symbolSize: 9,
             data: bands.map((b) => b.duty_factor_pct),
-            lineStyle: { color: "#10b981", width: 3 },
-            itemStyle: { color: "#10b981" }
+            lineStyle: { color: C.recoveryStrong, width: 3 },
+            itemStyle: { color: C.recoveryStrong }
           }
         ]
       };
@@ -175,14 +176,14 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
         trigger: "axis",
         backgroundColor: "rgba(11,15,23,0.96)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f8fafc", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#cbd5e1", fontSize: 12 } },
+      legend: { top: 0, textStyle: { color: C.fgSecondary, fontSize: 12 } },
       grid: { top: 44, right: 54, bottom: 42, left: 54 },
       xAxis: {
         type: "category",
         data: xLabels,
-        axisLabel: { color: "#94a3b8", fontSize: 11, lineHeight: 15 }
+        axisLabel: { color: C.fgMuted, fontSize: 11, lineHeight: 15 }
       },
       yAxis: [
         {
@@ -190,7 +191,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           name: "Contacto GCT (ms)",
           min: 190,
           max: 300,
-          axisLabel: { color: "#38bdf8", fontSize: 11 }
+          axisLabel: { color: C.accent, fontSize: 11 }
         },
         {
           type: "value",
@@ -199,7 +200,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           min: 160,
           max: 192,
           splitLine: { show: false },
-          axisLabel: { color: "#10b981", fontSize: 11 }
+          axisLabel: { color: C.recoveryStrong, fontSize: 11 }
         }
       ],
       series: [
@@ -217,7 +218,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: "#38bdf8" },
+                { offset: 0, color: C.accent },
                 { offset: 1, color: "rgba(56,189,248,0.2)" }
               ]
             }
@@ -230,8 +231,8 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           smooth: 0.3,
           symbolSize: 9,
           data: bands.map((b) => b.cadence_spm),
-          lineStyle: { color: "#10b981", width: 3 },
-          itemStyle: { color: "#10b981" }
+          lineStyle: { color: C.recoveryStrong, width: 3 },
+          itemStyle: { color: C.recoveryStrong }
         }
       ]
     };
@@ -245,21 +246,21 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
         trigger: "axis",
         backgroundColor: "rgba(11,15,23,0.96)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f8fafc", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#cbd5e1", fontSize: 12 } },
+      legend: { top: 0, textStyle: { color: C.fgSecondary, fontSize: 12 } },
       grid: { top: 44, right: 54, bottom: 34, left: 54 },
       xAxis: {
         type: "category",
         data: runs.map((r) => formatDateEs(r.date)),
-        axisLabel: { color: "#94a3b8", fontSize: 11 }
+        axisLabel: { color: C.fgMuted, fontSize: 11 }
       },
       yAxis: [
         {
           type: "value",
           name: "Contacto GCT (ms)",
           min: (v: { min: number }) => Math.max(200, Math.floor(v.min - 12)),
-          axisLabel: { color: "#38bdf8", fontSize: 11 }
+          axisLabel: { color: C.accent, fontSize: 11 }
         },
         {
           type: "value",
@@ -267,7 +268,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           position: "right",
           min: (v: { min: number }) => Math.max(145, Math.floor(v.min - 6)),
           splitLine: { show: false },
-          axisLabel: { color: "#10b981", fontSize: 11 }
+          axisLabel: { color: C.recoveryStrong, fontSize: 11 }
         }
       ],
       series: [
@@ -277,8 +278,8 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           smooth: 0.3,
           symbolSize: 7,
           data: runs.map((r) => r.gct_ms),
-          lineStyle: { color: "#38bdf8", width: 2.8 },
-          itemStyle: { color: "#38bdf8" },
+          lineStyle: { color: C.accent, width: 2.8 },
+          itemStyle: { color: C.accent },
           areaStyle: { color: "rgba(56,189,248,0.08)" }
         },
         {
@@ -288,8 +289,8 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           smooth: 0.3,
           symbolSize: 7,
           data: runs.map((r) => r.cadence_spm),
-          lineStyle: { color: "#10b981", width: 2.6 },
-          itemStyle: { color: "#10b981" }
+          lineStyle: { color: C.recoveryStrong, width: 2.6 },
+          itemStyle: { color: C.recoveryStrong }
         }
       ]
     };
@@ -303,19 +304,19 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
         trigger: "axis",
         backgroundColor: "rgba(11,15,23,0.96)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f8fafc", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#cbd5e1", fontSize: 12 } },
+      legend: { top: 0, textStyle: { color: C.fgSecondary, fontSize: 12 } },
       grid: { top: 44, right: 32, bottom: 34, left: 54 },
       xAxis: {
         type: "category",
         data: runs.map((r) => formatDateEs(r.date)),
-        axisLabel: { color: "#94a3b8", fontSize: 11 }
+        axisLabel: { color: C.fgMuted, fontSize: 11 }
       },
       yAxis: {
         type: "value",
         name: "Cambio GCT Final vs Inicio (ms)",
-        axisLabel: { color: "#94a3b8", fontSize: 11, formatter: "{value} ms" }
+        axisLabel: { color: C.fgMuted, fontSize: 11, formatter: "{value} ms" }
       },
       series: [
         {
@@ -326,7 +327,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
             value: r.delta_gct_ms,
             itemStyle: {
               borderRadius: r.delta_gct_ms >= 0 ? [8, 8, 0, 0] : [0, 0, 8, 8],
-              color: r.delta_gct_ms > 8 ? "#f43f5e" : r.delta_gct_ms > 3 ? "#f59e0b" : "#10b981"
+              color: r.delta_gct_ms > 8 ? C.strainStrong : r.delta_gct_ms > 3 ? C.thresholdStrong : C.recoveryStrong
             }
           })),
           markLine: {
@@ -348,21 +349,21 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
         trigger: "axis",
         backgroundColor: "rgba(11,15,23,0.96)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f8fafc", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#cbd5e1", fontSize: 12 } },
+      legend: { top: 0, textStyle: { color: C.fgSecondary, fontSize: 12 } },
       grid: { top: 44, right: 54, bottom: 34, left: 54 },
       xAxis: {
         type: "category",
         data: t.map((x) => `${x.label} · ${x.avg_pace}`),
-        axisLabel: { color: "#94a3b8", fontSize: 11 }
+        axisLabel: { color: C.fgMuted, fontSize: 11 }
       },
       yAxis: [
         {
           type: "value",
           name: "Contacto GCT (ms)",
           min: 220,
-          axisLabel: { color: "#38bdf8", fontSize: 11 }
+          axisLabel: { color: C.accent, fontSize: 11 }
         },
         {
           type: "value",
@@ -370,7 +371,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           position: "right",
           min: 200,
           splitLine: { show: false },
-          axisLabel: { color: "#f59e0b", fontSize: 11 }
+          axisLabel: { color: C.thresholdStrong, fontSize: 11 }
         }
       ],
       series: [
@@ -379,7 +380,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           type: "bar",
           barWidth: "34%",
           data: t.map((x) => x.gct_ms),
-          itemStyle: { color: "#38bdf8", borderRadius: [10, 10, 0, 0] }
+          itemStyle: { color: C.accent, borderRadius: [10, 10, 0, 0] }
         },
         {
           name: "Potencia Mecánica (W)",
@@ -387,8 +388,8 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
           yAxisIndex: 1,
           symbolSize: 10,
           data: t.map((x) => x.power_w),
-          lineStyle: { color: "#f59e0b", width: 3 },
-          itemStyle: { color: "#f59e0b" }
+          lineStyle: { color: C.thresholdStrong, width: 3 },
+          itemStyle: { color: C.thresholdStrong }
         }
       ]
     };
@@ -410,16 +411,16 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                   cy="65"
                   r="54"
                   fill="none"
-                  stroke="#38bdf8"
+                  stroke={C.accent}
                   strokeWidth="10"
                   strokeLinecap="round"
                   strokeDasharray={`${(bio.overall_score / 100) * 339.3} 339.3`}
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Técnica</span>
+                <span className="text-eyebrow font-semibold uppercase tracking-wider text-slate-400">Técnica</span>
                 <span className="font-display text-4xl font-extrabold text-white">{bio.overall_score}</span>
-                <span className="text-[11px] text-sky-400">/ 100</span>
+                <span className="text-xs text-sky-400">/ 100</span>
               </div>
             </div>
 
@@ -445,7 +446,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-medium text-slate-300">{p.label}</span>
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                    className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
                     style={{ backgroundColor: `${p.color}1f`, color: p.color }}
                   >
                     {p.status}
@@ -552,7 +553,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
 
               <div className="overflow-x-auto rounded-2xl border border-white/[0.06] bg-white/[0.02]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/[0.06] text-[11px] text-slate-400">
+                  <thead className="border-b border-white/[0.06] text-xs text-slate-400">
                     <tr>
                       <th className="px-4 py-3">Zona</th>
                       <th className="px-4 py-3">Ritmo Medio</th>
@@ -649,7 +650,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
                 className="rounded-[22px] border border-white/[0.08] bg-white/[0.025] p-5 space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-full bg-emerald-500/12 px-3 py-0.5 text-[11px] font-semibold text-emerald-300">
+                  <span className="rounded-full bg-emerald-500/12 px-3 py-0.5 text-xs font-semibold text-emerald-300">
                     {d.priority}
                   </span>
                   <span className="font-mono-num text-xs text-sky-300">{d.metric_focus}</span>
@@ -695,7 +696,7 @@ export const BiomechanicsView: React.FC<BiomechanicsViewProps> = ({ data, onInsp
 
                     <div className="shrink-0 text-right font-mono-num text-xs">
                       <div className="font-bold text-sky-300">{r.gct_ms ?? "—"} ms</div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-xs text-slate-400">
                         {r.cadence_spm ?? "—"} spm · RV {r.vert_ratio_pct ?? "—"}%
                       </div>
                     </div>

@@ -3,6 +3,7 @@ import { Compass, ShieldCheck, Sliders, TrendingUp } from "lucide-react";
 import { BootstrapPayload } from "../types/telemetry";
 import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
+import { C } from "../design/tokens";
 
 interface LoadPmcViewProps {
   data: BootstrapPayload;
@@ -46,27 +47,27 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: C.fgMuted, fontSize: 11 } },
       grid: { top: 36, right: 44, bottom: 28, left: 44 },
       xAxis: {
         type: "category",
         data: allDates,
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: [
         {
           type: "value",
           name: "CTL / ATL / TSS",
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#94a3b8", fontSize: 10 }
+          axisLabel: { color: C.fgMuted, fontSize: 10 }
         },
         {
           type: "value",
           name: "TSB (Frescura)",
           splitLine: { show: false },
-          axisLabel: { color: "#34d399", fontSize: 10 }
+          axisLabel: { color: C.recovery, fontSize: 10 }
         }
       ],
       series: [
@@ -82,16 +83,16 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           smooth: true,
           showSymbol: false,
           data: ctlFull,
-          lineStyle: { color: "#38bdf8", width: 2.6 },
+          lineStyle: { color: C.accent, width: 2.6 },
           areaStyle: { color: "rgba(56,189,248,0.10)" },
-          itemStyle: { color: "#38bdf8" },
+          itemStyle: { color: C.accent },
           markLine:
             proj.length > 0
               ? {
                   silent: true,
                   symbol: "none",
-                  lineStyle: { color: "#fbbf24", type: "dashed" },
-                  data: [{ xAxis: hist.length - 1, label: { formatter: "HOY → Simulación", color: "#fbbf24", fontSize: 10 } }]
+                  lineStyle: { color: C.threshold, type: "dashed" },
+                  data: [{ xAxis: hist.length - 1, label: { formatter: "HOY → Simulación", color: C.threshold, fontSize: 10 } }]
                 }
               : undefined
         },
@@ -101,8 +102,8 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           smooth: true,
           showSymbol: false,
           data: atlFull,
-          lineStyle: { color: "#fb7185", width: 2 },
-          itemStyle: { color: "#fb7185" }
+          lineStyle: { color: C.strain, width: 2 },
+          itemStyle: { color: C.strain }
         },
         {
           name: "Equilibrio Forma TSB",
@@ -111,8 +112,8 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           smooth: true,
           showSymbol: false,
           data: tsbFull,
-          lineStyle: { color: "#34d399", width: 2, type: "dotted" },
-          itemStyle: { color: "#34d399" }
+          lineStyle: { color: C.recovery, width: 2, type: "dotted" },
+          itemStyle: { color: C.recovery }
         }
       ]
     };
@@ -126,14 +127,14 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: C.fgMuted, fontSize: 11 } },
       grid: { top: 34, right: 44, bottom: 26, left: 42 },
       xAxis: {
         type: "category",
         data: hist.map((d) => formatDateEs(d.date)),
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: [
         {
@@ -142,13 +143,13 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           min: 0,
           max: 2.0,
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#34d399", fontSize: 10 }
+          axisLabel: { color: C.recovery, fontSize: 10 }
         },
         {
           type: "value",
           name: "Foster Strain",
           splitLine: { show: false },
-          axisLabel: { color: "#c084fc", fontSize: 10 }
+          axisLabel: { color: C.neuro, fontSize: 10 }
         }
       ],
       series: [
@@ -158,8 +159,8 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           smooth: true,
           showSymbol: false,
           data: hist.map((d) => d.acwr_uncoupled),
-          lineStyle: { color: "#34d399", width: 2.4 },
-          itemStyle: { color: "#34d399" },
+          lineStyle: { color: C.recovery, width: 2.4 },
+          itemStyle: { color: C.recovery },
           markArea: {
             silent: true,
             itemStyle: { color: "rgba(52,211,153,0.09)" },
@@ -186,14 +187,14 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: C.fgMuted, fontSize: 11 } },
       grid: { top: 34, right: 44, bottom: 26, left: 42 },
       xAxis: {
         type: "category",
         data: runs.map((r) => formatDateEs(r.date)),
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: [
         {
@@ -201,14 +202,14 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           name: "EF GAP (m/lat)",
           min: (v: { min: number }) => Math.max(0.7, Number((v.min * 0.92).toFixed(2))),
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#38bdf8", fontSize: 10 }
+          axisLabel: { color: C.accent, fontSize: 10 }
         },
         {
           type: "value",
           name: "k_leg (kN/m)",
           min: (v: { min: number }) => Math.max(5, Number((v.min * 0.9).toFixed(1))),
           splitLine: { show: false },
-          axisLabel: { color: "#fbbf24", fontSize: 10 }
+          axisLabel: { color: C.threshold, fontSize: 10 }
         }
       ],
       series: [
@@ -218,8 +219,8 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           smooth: 0.25,
           symbolSize: 6,
           data: runs.map((r) => r.ef_gap),
-          lineStyle: { color: "#38bdf8", width: 2.3 },
-          itemStyle: { color: "#38bdf8" }
+          lineStyle: { color: C.accent, width: 2.3 },
+          itemStyle: { color: C.accent }
         },
         {
           name: "Rigidez Pierna k_leg (kN/m)",
@@ -228,8 +229,8 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
           smooth: 0.25,
           symbolSize: 5,
           data: runs.map((r) => r.k_leg_kn_m),
-          lineStyle: { color: "#fbbf24", width: 2 },
-          itemStyle: { color: "#fbbf24" }
+          lineStyle: { color: C.threshold, width: 2 },
+          itemStyle: { color: C.threshold }
         }
       ]
     };
@@ -250,7 +251,7 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
                   <ShieldCheck className="h-4 w-4" />
                   Presupuesto Semanal Antilesión (ACWR Seguro)
                 </div>
-                <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-0.5 text-[11px] font-semibold text-emerald-300">
+                <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-0.5 text-xs font-semibold text-emerald-300">
                   {env.status}
                 </span>
               </div>
@@ -268,7 +269,7 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
               </div>
 
               <div className="mt-4">
-                <div className="mb-1.5 flex justify-between text-[11px] text-slate-400 font-mono-num">
+                <div className="mb-1.5 flex justify-between text-xs text-slate-400 font-mono-num">
                   <span>0 km</span>
                   <span className="text-emerald-300">Óptimo: {env.optimal_target_km} km</span>
                   <span>Tope seguro: {env.max_safe_km} km</span>
@@ -284,15 +285,15 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
 
             <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/[0.07] pt-4 text-xs">
               <div>
-                <div className="text-[11px] text-slate-400">Base Crónica 4 sem</div>
+                <div className="text-xs text-slate-400">Base Crónica 4 sem</div>
                 <div className="mt-0.5 font-mono-num font-bold text-white">{env.chronic_weekly_km} km/sem</div>
               </div>
               <div>
-                <div className="text-[11px] text-slate-400">Tirada Larga Segura</div>
+                <div className="text-xs text-slate-400">Tirada Larga Segura</div>
                 <div className="mt-0.5 font-mono-num font-bold text-sky-300">≤ {env.safe_long_run_km} km</div>
               </div>
               <div>
-                <div className="text-[11px] text-slate-400">Margen Restante</div>
+                <div className="text-xs text-slate-400">Margen Restante</div>
                 <div className="mt-0.5 font-mono-num font-bold text-emerald-300">+{remainingSweetKm} km</div>
               </div>
             </div>
@@ -324,15 +325,15 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
 
               <div className="mt-4 grid grid-cols-3 gap-2.5 border-t border-white/[0.07] pt-4 text-center font-mono-num text-xs">
                 <div className="rounded-xl bg-white/[0.03] p-2.5">
-                  <div className="text-[10px] text-slate-500">Fitness CTL</div>
+                  <div className="text-xs text-slate-500">Fitness CTL</div>
                   <div className="font-bold text-sky-300">{latestPmc?.ctl ?? "—"}</div>
                 </div>
                 <div className="rounded-xl bg-white/[0.03] p-2.5">
-                  <div className="text-[10px] text-slate-500">Fatiga ATL</div>
+                  <div className="text-xs text-slate-500">Fatiga ATL</div>
                   <div className="font-bold text-rose-300">{latestPmc?.atl ?? "—"}</div>
                 </div>
                 <div className="rounded-xl bg-white/[0.03] p-2.5">
-                  <div className="text-[10px] text-slate-500">Frescura TSB</div>
+                  <div className="text-xs text-slate-500">Frescura TSB</div>
                   <div className="font-bold text-emerald-300">
                     {(latestPmc?.tsb || 0) > 0 ? `+${latestPmc?.tsb}` : latestPmc?.tsb}
                   </div>
@@ -406,7 +407,7 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
                   <button
                     key={w}
                     onClick={() => setTidWin(w)}
-                    className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                    className={`apple-segmented-btn !px-2.5 !py-1 !text-xs ${
                       tidWin === w ? "apple-segmented-btn-active" : ""
                     }`}
                   >
@@ -433,7 +434,7 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
                 <div className="mb-1 flex justify-between text-xs">
                   <span className="text-slate-300">{z.lbl}</span>
                   <span className="font-mono-num font-bold text-white">
-                    {z.pct}% <span className="text-[10px] font-normal text-slate-500">(Meta {z.target})</span>
+                    {z.pct}% <span className="text-xs font-normal text-slate-500">(Meta {z.target})</span>
                   </span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
@@ -443,10 +444,10 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
             ))}
           </div>
 
-          <div className="grid grid-cols-5 gap-1.5 pt-3 border-t border-white/[0.07] text-center font-mono-num text-[11px]">
+          <div className="grid grid-cols-5 gap-1.5 pt-3 border-t border-white/[0.07] text-center font-mono-num text-xs">
             {activeTid.five_zones_pct.map((p, idx) => (
               <div key={idx} className="rounded-xl bg-white/[0.03] py-1.5 border border-white/[0.06]">
-                <div className="text-[10px] text-slate-500">Z{idx + 1}</div>
+                <div className="text-xs text-slate-500">Z{idx + 1}</div>
                 <div className="font-bold text-slate-200">{p}%</div>
               </div>
             ))}

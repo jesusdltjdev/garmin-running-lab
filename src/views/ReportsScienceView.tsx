@@ -5,6 +5,7 @@ import { BootstrapPayload } from "../types/telemetry";
 import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
+import { C } from "../design/tokens";
 
 interface ReportsScienceViewProps {
   data: BootstrapPayload;
@@ -161,7 +162,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
       tooltip: {
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 },
+        textStyle: { color: C.fg, fontSize: 12 },
         formatter: (p: { data: { value?: [number, number]; date?: string } }) => {
           if (!p.data?.date) return "";
           return `<strong>${formatDateEs(p.data.date, true)}</strong><br/>${xLabel}: <b>${p.data.value?.[0]}</b><br/>${yLabel}: <b>${p.data.value?.[1]}</b>`;
@@ -173,17 +174,17 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
         name: xLabel,
         nameLocation: "middle",
         nameGap: 26,
-        nameTextStyle: { color: "#94a3b8", fontSize: 11 },
+        nameTextStyle: { color: C.fgMuted, fontSize: 11 },
         scale: true,
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: {
         type: "value",
         name: yLabel,
         scale: true,
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       series: [
         {
@@ -191,7 +192,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
           type: "scatter",
           symbolSize: 10,
           data: corrAnalysis.pairs.map((p) => ({ value: [p.x, p.y], date: p.date })),
-          itemStyle: { color: "#38bdf8", borderColor: "#0f172a", borderWidth: 1 }
+          itemStyle: { color: C.accent, borderColor: C.ink, borderWidth: 1 }
         },
         ...(linePts.length
           ? [
@@ -200,7 +201,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
                 type: "line",
                 symbol: "none",
                 data: linePts,
-                lineStyle: { color: "#34d399", width: 2.2, type: "dashed" }
+                lineStyle: { color: C.recovery, width: 2.2, type: "dashed" }
               }
             ]
           : [])
@@ -232,7 +233,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
                 className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-white"
               >
                 {CORR_AXES.map((a) => (
-                  <option key={a.key} value={a.key} className="bg-[#0d1017]">
+                  <option key={a.key} value={a.key} className="bg-surface-1">
                     {a.label}
                   </option>
                 ))}
@@ -247,7 +248,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
                 className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-white"
               >
                 {CORR_AXES.map((a) => (
-                  <option key={a.key} value={a.key} className="bg-[#0d1017]">
+                  <option key={a.key} value={a.key} className="bg-surface-1">
                     {a.label}
                   </option>
                 ))}
@@ -273,11 +274,11 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5">
-                <div className="text-[10px] text-slate-400">Pearson (r)</div>
+                <div className="text-xs text-slate-400">Pearson (r)</div>
                 <div className="mt-0.5 font-mono-num text-2xl font-extrabold text-sky-300">{corrAnalysis.r}</div>
               </div>
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-3.5">
-                <div className="text-[10px] text-slate-400">Varianza (R²)</div>
+                <div className="text-xs text-slate-400">Varianza (R²)</div>
                 <div className="mt-0.5 font-mono-num text-2xl font-extrabold text-emerald-300">
                   {Math.round(corrAnalysis.r2 * 100)}%
                 </div>
@@ -311,7 +312,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
                   className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono-num text-xs text-white"
                 >
                   {data.reports.map((r) => (
-                    <option key={r.id} value={r.id} className="bg-[#0d1017]">
+                    <option key={r.id} value={r.id} className="bg-surface-1">
                       {r.date} — {r.title.slice(0, 38)}
                     </option>
                   ))}
@@ -321,14 +322,14 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
                 <>
                   <button
                     onClick={handlePrintPdfReport}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-[11px] font-semibold text-sky-300 transition hover:bg-sky-400/20 hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20 hover:text-white cursor-pointer"
                   >
                     <FileDown className="h-3.5 w-3.5" />
                     Exportar PDF
                   </button>
                   <button
                     onClick={() => setReportModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
                   >
                     <Maximize2 className="h-3 w-3 text-sky-400" />
                     Modo lectura
@@ -383,7 +384,7 @@ export const ReportsScienceView: React.FC<ReportsScienceViewProps> = ({ data }) 
             ].map((item) => (
               <div key={item.title} className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
                 <div className="font-bold text-sky-300">{item.title}</div>
-                <div className="mt-1 text-[11px] leading-relaxed text-slate-400">{item.desc}</div>
+                <div className="mt-1 text-xs leading-relaxed text-slate-400">{item.desc}</div>
               </div>
             ))}
           </div>

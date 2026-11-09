@@ -190,7 +190,7 @@ export const App: React.FC = () => {
     <div className="flex min-h-screen bg-black text-slate-100">
       {/* Cupertino Obsidian Frosted Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] shrink-0 flex-col justify-between border-r border-white/[0.07] bg-[#090a0f]/95 p-4 backdrop-blur-2xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] shrink-0 flex-col justify-between border-r border-white/[0.07] bg-canvas/95 p-4 backdrop-blur-2xl transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -202,10 +202,14 @@ export const App: React.FC = () => {
               </div>
               <div>
                 <div className="font-display text-[15px] font-bold tracking-tight text-white">Cortex Run</div>
-                <div className="text-[10px] font-medium tracking-wider text-slate-400">Garmin Lab · v2.5</div>
+                <div className="text-xs font-medium tracking-wider text-slate-400">Garmin Lab · v2.5</div>
               </div>
             </div>
-            <button onClick={() => setMobileMenuOpen(false)} className="lg:hidden text-slate-400">
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              aria-label="Cerrar menú lateral"
+              className="lg:hidden text-slate-400"
+            >
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -236,7 +240,7 @@ export const App: React.FC = () => {
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-[13px] font-semibold tracking-tight">{item.label}</div>
-                    <div className="truncate text-[10px] text-slate-500">{item.subtitle}</div>
+                    <div className="truncate text-xs text-slate-500">{item.subtitle}</div>
                   </div>
                 </button>
               );
@@ -260,13 +264,13 @@ export const App: React.FC = () => {
             )}
             <div className="min-w-0">
               <div className="truncate text-xs font-semibold text-white">{dev.name}</div>
-              <div className="font-mono-num text-[10px] text-emerald-400">
+              <div className="font-mono-num text-xs text-emerald-400">
                 {data.meta.total_activities} sesiones · {data.meta.streams_1hz_count} 1Hz
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 border-t border-white/[0.06] pt-2.5 text-center font-mono-num text-[10px]">
+          <div className="grid grid-cols-3 gap-1.5 border-t border-white/[0.06] pt-2.5 text-center font-mono-num text-xs">
             <div>
               <div className="text-slate-500">LTHR</div>
               <div className="font-semibold text-rose-300">{th.lthr_bpm}</div>
@@ -291,6 +295,7 @@ export const App: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileMenuOpen(true)}
+                aria-label="Abrir menú de navegación"
                 className="rounded-xl border border-white/10 p-2 text-slate-300 lg:hidden cursor-pointer"
               >
                 <Menu className="h-4 w-4" />
@@ -302,14 +307,14 @@ export const App: React.FC = () => {
                   </h1>
                   <span className="hidden sm:inline text-xs text-slate-500">· {currentNav?.subtitle}</span>
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-[11px] text-slate-500">
+                <div className="mt-0.5 flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
                   <span className="inline-flex items-center gap-1.5">
                     <Radio className={`h-3 w-3 ${sseConnected ? "text-emerald-400" : "text-slate-600"}`} />
                     Base Local Reactiva
                   </span>
                   <span>· Última sinc.: {data.meta.latest_synced_date}</span>
                   {data.meta.sync_gaps?.daily?.days_behind ? (
-                    <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[10px] font-medium text-amber-300 border border-amber-400/30">
+                    <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-medium text-amber-300 border border-amber-400/30">
                       {data.meta.sync_gaps.daily.days_behind}d pendientes
                     </span>
                   ) : null}
@@ -324,7 +329,7 @@ export const App: React.FC = () => {
               >
                 <Command className="h-3.5 w-3.5 text-sky-400" />
                 <span>Buscar carrera o vista...</span>
-                <kbd className="rounded-md bg-white/[0.08] px-1.5 py-0.5 font-mono-num text-[10px] text-slate-300">
+                <kbd className="rounded-md bg-white/[0.08] px-1.5 py-0.5 font-mono-num text-xs text-slate-300">
                   Ctrl K
                 </kbd>
               </button>
@@ -348,7 +353,7 @@ export const App: React.FC = () => {
 
           {syncProgress.active && (
             <div className="mx-auto mt-2.5 max-w-[1520px]">
-              <div className="mb-1 flex justify-between text-[11px] text-sky-300">
+              <div className="mb-1 flex justify-between text-xs text-sky-300">
                 <span>{syncProgress.message}</span>
                 <span className="font-mono-num">{syncProgress.pct}%</span>
               </div>

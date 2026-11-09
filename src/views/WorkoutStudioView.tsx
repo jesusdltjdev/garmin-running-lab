@@ -221,7 +221,7 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
                     <span className="text-slate-300">{z.name}</span>
                   </div>
                 </div>
-                <div className="font-mono-num text-[11px] text-sky-300">
+                <div className="font-mono-num text-xs text-sky-300">
                   {z.pace_range} · <span className="text-rose-300">{z.hr_range}</span> ·{" "}
                   <span className="text-violet-300">{z.power_range}</span>
                 </div>
@@ -254,13 +254,13 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">{tpl.category}</span>
-                    <span className="font-mono-num text-[10px] text-slate-400">
+                    <span className="text-eyebrow font-bold uppercase tracking-wider text-sky-400">{tpl.category}</span>
+                    <span className="font-mono-num text-xs text-slate-400">
                       {tpl.estimated_duration_min}m · ~{tpl.estimated_tss} TSS
                     </span>
                   </div>
                   <div className="mt-1 text-xs font-bold text-white">{tpl.garmin_payload.name}</div>
-                  <div className="mt-1 text-[11px] text-emerald-300/90 line-clamp-1">{tpl.badge}</div>
+                  <div className="mt-1 text-xs text-emerald-300/90 line-clamp-1">{tpl.badge}</div>
                 </button>
               );
             })}
@@ -290,7 +290,7 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
               />
               <button
                 onClick={() => setEditorModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
               >
                 <Maximize2 className="h-3 w-3 text-sky-400" />
                 Ampliar
@@ -360,7 +360,7 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
                   <ShieldCheck className="h-4 w-4" />
                   Validación Oficial Garmin Superada
                 </span>
-                <span className="font-mono-num text-[11px] text-slate-400">
+                <span className="font-mono-num text-xs text-slate-400">
                   HMAC: {previewData.confirmation_token}
                 </span>
               </div>
@@ -405,7 +405,7 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
                   >
                     <div>
                       <div className="text-xs font-bold text-white">{w.name}</div>
-                      <div className="font-mono-num text-[10px] text-slate-500">
+                      <div className="font-mono-num text-xs text-slate-500">
                         ID {w.workout_id} · {w.sport}
                       </div>
                     </div>
@@ -413,19 +413,20 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
                       <button
                         disabled={busy}
                         onClick={() => handleScheduleExisting(w.workout_id)}
-                        className="rounded-full bg-sky-500/15 px-3 py-1 text-[11px] font-semibold text-sky-300 hover:bg-sky-500/25 cursor-pointer"
+                        className="rounded-full bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 cursor-pointer"
                       >
                         Agendar {scheduleDate.slice(5)}
                       </button>
                       <button
                         disabled={busy}
                         onClick={() => handleDeleteStep(w.workout_id)}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold cursor-pointer ${
                           deleteConfirmMap[w.workout_id]
                             ? "bg-rose-500 text-white"
                             : "bg-rose-500/12 text-rose-400 hover:bg-rose-500/25"
                         }`}
                         title="Eliminar de Garmin Connect"
+                        aria-label={`Eliminar entrenamiento ${w.name} de Garmin Connect`}
                       >
                         {deleteConfirmMap[w.workout_id] ? "Confirmar" : <Trash2 className="h-3.5 w-3.5" />}
                       </button>
@@ -436,7 +437,7 @@ export const WorkoutStudioView: React.FC<WorkoutStudioViewProps> = ({ data, init
             )}
           </div>
 
-          <div className="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5 text-[11px] text-slate-400">
+          <div className="mt-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5 text-xs text-slate-400">
             <strong className="text-white">Sincronización directa:</strong> Al programar una sesión en una fecha, Garmin Connect la transfiere automáticamente a tu Forerunner 265 y aparece al pulsar el botón Run esa mañana.
           </div>
         </div>

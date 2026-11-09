@@ -4,6 +4,7 @@ import { Maximize2 } from "lucide-react";
 import { ActivityFullDetail } from "../types/telemetry";
 import { FullscreenModal } from "./FullscreenModal";
 import { isValidLatLng, resolveSafeHoverCoord, sanitizeCoordinates } from "../lib/geo-utils";
+import { C } from "../design/tokens";
 
 export type MapColorMode = "pace" | "hr" | "power" | "gct" | "cadence" | "vert_ratio" | "elevation";
 type BaseMapLayer = "dark" | "satellite" | "topo";
@@ -185,9 +186,9 @@ const LeafletMapCanvas: React.FC<{
         if (isValidLatLng(pts[0].lat, pts[0].lon)) {
           L.circleMarker([pts[0].lat, pts[0].lon], {
             radius: 6.5,
-            color: "#05070c",
+            color: C.canvas,
             weight: 2,
-            fillColor: "#10b981",
+            fillColor: C.recoveryStrong,
             fillOpacity: 1
           })
             .bindTooltip("Inicio", { direction: "top" })
@@ -198,9 +199,9 @@ const LeafletMapCanvas: React.FC<{
         if (isValidLatLng(lastPt.lat, lastPt.lon)) {
           L.circleMarker([lastPt.lat, lastPt.lon], {
             radius: 6.5,
-            color: "#05070c",
+            color: C.canvas,
             weight: 2,
-            fillColor: "#f43f5e",
+            fillColor: C.strainStrong,
             fillOpacity: 1
           })
             .bindTooltip("Meta", { direction: "top" })
@@ -216,7 +217,7 @@ const LeafletMapCanvas: React.FC<{
     const rawFallback = activity.gps_polyline?.length ? activity.gps_polyline : activity.route_preview;
     const fallbackCoords = sanitizeCoordinates(rawFallback);
     if (fallbackCoords.length >= 2) {
-      L.polyline(fallbackCoords, { color: "#38bdf8", weight: 4.5, opacity: 0.92 }).addTo(group);
+      L.polyline(fallbackCoords, { color: C.accent, weight: 4.5, opacity: 0.92 }).addTo(group);
       const bounds = L.latLngBounds(fallbackCoords);
       map.fitBounds(bounds, { padding: [26, 26] });
     }
@@ -243,9 +244,9 @@ const LeafletMapCanvas: React.FC<{
       if (!hoverMarkerRef.current) {
         hoverMarkerRef.current = L.circleMarker(safeCoord, {
           radius: 8,
-          color: "#ffffff",
+          color: C.white,
           weight: 2.5,
-          fillColor: "#38bdf8",
+          fillColor: C.accent,
           fillOpacity: 1
         }).addTo(group);
       } else {
@@ -265,7 +266,7 @@ const LeafletMapCanvas: React.FC<{
 
       {/* Top-Right Controls: Layer Switcher + Fullscreen Expand */}
       <div className="absolute right-3 top-3 z-[500] flex items-center gap-1.5">
-        <div className="flex gap-0.5 rounded-full border border-white/10 bg-[#0b0f17]/88 p-0.5 text-[11px] backdrop-blur-md">
+        <div className="flex gap-0.5 rounded-full border border-white/10 bg-surface-1/88 p-0.5 text-xs backdrop-blur-md">
           {(
             [
               ["dark", "Oscuro"],
@@ -290,7 +291,7 @@ const LeafletMapCanvas: React.FC<{
           <button
             type="button"
             onClick={onExpandClick}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-[#0b0f17]/88 px-3 py-1.5 text-[11px] font-semibold text-slate-200 backdrop-blur-md transition hover:border-sky-400/50 hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-surface-1/88 px-3 py-1.5 text-xs font-semibold text-slate-200 backdrop-blur-md transition hover:border-sky-400/50 hover:text-white cursor-pointer"
             title="Ampliar mapa GPS a pantalla completa"
           >
             <Maximize2 className="h-3.5 w-3.5 text-sky-400" />
@@ -300,7 +301,7 @@ const LeafletMapCanvas: React.FC<{
       </div>
 
       {/* Bottom-Left Gradient Scale */}
-      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-full border border-white/10 bg-[#0b0f17]/85 px-3 py-1.5 text-[11px] text-slate-300 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-full border border-white/10 bg-surface-1/85 px-3 py-1.5 text-xs text-slate-300 backdrop-blur-md">
         <span className="inline-block h-2 w-14 rounded-full bg-gradient-to-r from-emerald-400 via-sky-400 via-amber-400 to-rose-500" />
         <span>Menor → Mayor intensidad ({COLOR_MODE_LABELS.find((c) => c.id === colorMode)?.label})</span>
       </div>
@@ -332,7 +333,7 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
   if (!hasAnyGps) {
     return (
       <div
-        className="flex w-full flex-col items-center justify-center rounded-[22px] border border-white/[0.08] bg-[#070a10] p-6 text-center"
+        className="flex w-full flex-col items-center justify-center rounded-[22px] border border-white/[0.08] bg-canvas p-6 text-center"
         style={{ height: typeof height === "number" ? `${height}px` : height }}
       >
         <p className="text-sm font-semibold text-slate-200">Sesión Indoor / Sin Traza GPS</p>
@@ -352,7 +353,7 @@ export const InteractiveRunMap: React.FC<InteractiveRunMapProps> = ({
               key={m.id}
               type="button"
               onClick={() => onColorModeChange(m.id)}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
+              className={`rounded-full px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                 colorMode === m.id
                   ? "bg-white text-slate-950 font-semibold"
                   : "border border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.07] hover:text-white"

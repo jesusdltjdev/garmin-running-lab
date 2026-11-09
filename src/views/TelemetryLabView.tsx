@@ -15,6 +15,7 @@ import { formatDateEs, formatDurationSec, formatSecToPace, formatSportLabel } fr
 import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
+import { C } from "../design/tokens";
 
 interface TelemetryLabViewProps {
   data: BootstrapPayload;
@@ -85,10 +86,10 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
     return {
       tooltip: {
         trigger: "axis",
-        axisPointer: { type: "cross", lineStyle: { color: "#38bdf8", width: 1 } },
+        axisPointer: { type: "cross", lineStyle: { color: C.accent, width: 1 } },
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 11 },
+        textStyle: { color: C.fg, fontSize: 11 },
         formatter: (params: Array<{ seriesName: string; value: number | null; color: string; dataIndex: number }>) => {
           if (!params.length) return "";
           const idx = params[0].dataIndex;
@@ -120,7 +121,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           bottom: 4,
           borderColor: "rgba(255,255,255,0.08)",
           fillerColor: "rgba(56,189,248,0.15)",
-          textStyle: { color: "#94a3b8", fontSize: 10 }
+          textStyle: { color: C.fgMuted, fontSize: 10 }
         }
       ],
       grid: [
@@ -135,7 +136,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           type: "category",
           gridIndex: 2,
           data: xLabels,
-          axisLabel: { color: "#94a3b8", fontSize: 10 }
+          axisLabel: { color: C.fgMuted, fontSize: 10 }
         }
       ],
       yAxis: [
@@ -146,7 +147,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           inverse: false,
           min: "dataMin",
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#fb7185", fontSize: 10 }
+          axisLabel: { color: C.strain, fontSize: 10 }
         },
         {
           type: "value",
@@ -157,7 +158,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           max: 520,
           splitLine: { show: false },
           axisLabel: {
-            color: "#38bdf8",
+            color: C.accent,
             fontSize: 10,
             formatter: (v: number) => formatSecToPace(v)
           }
@@ -167,14 +168,14 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           gridIndex: 1,
           name: "Potencia (W) / GCT (ms)",
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#c084fc", fontSize: 10 }
+          axisLabel: { color: C.neuro, fontSize: 10 }
         },
         {
           type: "value",
           gridIndex: 2,
           name: "Reserva D' (m)",
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#34d399", fontSize: 10 }
+          axisLabel: { color: C.recovery, fontSize: 10 }
         }
       ],
       series: [
@@ -185,8 +186,8 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           yAxisIndex: 0,
           showSymbol: false,
           data: ch.hr_bpm,
-          lineStyle: { color: "#fb7185", width: 1.8 },
-          itemStyle: { color: "#fb7185" }
+          lineStyle: { color: C.strain, width: 1.8 },
+          itemStyle: { color: C.strain }
         },
         {
           name: "Ritmo GAP (min/km)",
@@ -196,8 +197,8 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           showSymbol: false,
           smooth: 0.2,
           data: ch.gap_pace_sec_km?.map((v) => (v && v < 540 ? v : null)),
-          lineStyle: { color: "#38bdf8", width: 1.8 },
-          itemStyle: { color: "#38bdf8" }
+          lineStyle: { color: C.accent, width: 1.8 },
+          itemStyle: { color: C.accent }
         },
         {
           name: "Potencia (W)",
@@ -207,9 +208,9 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           showSymbol: false,
           smooth: 0.15,
           data: ch.power_w,
-          lineStyle: { color: "#c084fc", width: 1.6 },
+          lineStyle: { color: C.neuro, width: 1.6 },
           areaStyle: { color: "rgba(192,132,252,0.10)" },
-          itemStyle: { color: "#c084fc" }
+          itemStyle: { color: C.neuro }
         },
         {
           name: "Tiempo Contacto GCT (ms)",
@@ -218,8 +219,8 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           yAxisIndex: 2,
           showSymbol: false,
           data: ch.gct_ms,
-          lineStyle: { color: "#fbbf24", width: 1.3, type: "dashed" },
-          itemStyle: { color: "#fbbf24" }
+          lineStyle: { color: C.threshold, width: 1.3, type: "dashed" },
+          itemStyle: { color: C.threshold }
         },
         {
           name: "Tanque Anaeróbico Skiba D'bal",
@@ -228,9 +229,9 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           yAxisIndex: 3,
           showSymbol: false,
           data: ch.d_prime_bal_m,
-          lineStyle: { color: "#34d399", width: 2 },
+          lineStyle: { color: C.recovery, width: 2 },
           areaStyle: { color: "rgba(52,211,153,0.12)" },
-          itemStyle: { color: "#34d399" }
+          itemStyle: { color: C.recovery }
         }
       ]
     };
@@ -245,17 +246,17 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
       legend: {
         top: 0,
-        textStyle: { color: "#94a3b8", fontSize: 11 }
+        textStyle: { color: C.fgMuted, fontSize: 11 }
       },
       grid: { top: 34, right: 44, bottom: 26, left: 44 },
       xAxis: {
         type: "category",
         data: qs.map((q) => `${q.quartile} (${q.work_range_kj})`),
-        axisLabel: { color: "#94a3b8", fontSize: 11 }
+        axisLabel: { color: C.fgMuted, fontSize: 11 }
       },
       yAxis: [
         {
@@ -263,14 +264,14 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           name: "EF GAP",
           min: (val: { min: number }) => Math.max(0, Number((val.min * 0.92).toFixed(2))),
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#38bdf8", fontSize: 10 }
+          axisLabel: { color: C.accent, fontSize: 10 }
         },
         {
           type: "value",
           name: "k_leg (kN/m)",
           min: (val: { min: number }) => Math.max(0, Number((val.min * 0.9).toFixed(1))),
           splitLine: { show: false },
-          axisLabel: { color: "#34d399", fontSize: 10 }
+          axisLabel: { color: C.recovery, fontSize: 10 }
         }
       ],
       series: [
@@ -279,7 +280,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           type: "bar",
           barWidth: "36%",
           data: qs.map((q) => q.ef_gap),
-          itemStyle: { color: "#38bdf8", borderRadius: [8, 8, 0, 0] }
+          itemStyle: { color: C.accent, borderRadius: [8, 8, 0, 0] }
         },
         {
           name: "Rigidez Reactiva k_leg (kN/m)",
@@ -287,8 +288,8 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           yAxisIndex: 1,
           symbolSize: 8,
           data: qs.map((q) => q.avg_k_leg_kn_m),
-          lineStyle: { color: "#34d399", width: 2.5 },
-          itemStyle: { color: "#34d399" }
+          lineStyle: { color: C.recovery, width: 2.5 },
+          itemStyle: { color: C.recovery }
         }
       ]
     };
@@ -304,7 +305,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
       <div className={fullHeight ? "overflow-x-auto" : "max-h-72 overflow-y-auto"}>
         {splitTab === "km" ? (
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-[#12131a] text-[10px] uppercase tracking-wider text-slate-400">
+            <thead className="sticky top-0 bg-surface-2 text-eyebrow uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="py-2.5 px-2.5">#</th>
                 <th className="py-2.5 px-2.5">Dist</th>
@@ -337,7 +338,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           </table>
         ) : (
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-[#12131a] text-[10px] uppercase tracking-wider text-slate-400">
+            <thead className="sticky top-0 bg-surface-2 text-eyebrow uppercase tracking-wider text-slate-400">
               <tr>
                 <th className="py-2.5 px-2.5">#</th>
                 <th className="py-2.5 px-2.5">Fase</th>
@@ -384,7 +385,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
               <button
                 key={k}
                 onClick={() => setSportFilter(k)}
-                className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                className={`apple-segmented-btn !px-2.5 !py-1 !text-xs ${
                   sportFilter === k ? "apple-segmented-btn-active" : ""
                 }`}
               >
@@ -420,19 +421,19 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="truncate text-xs font-semibold text-white">{act.name}</div>
                   {act.has_stream && (
-                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono-num text-[9px] font-semibold text-emerald-300">
+                    <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono-num text-xs font-semibold text-emerald-300">
                       1Hz
                     </span>
                   )}
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                <div className="mt-1 flex items-center justify-between text-xs text-slate-400">
                   <span>{formatDateEs(act.date, true)}</span>
                   <span className="font-mono-num font-semibold text-sky-300">
                     {act.distance_km > 0 ? `${act.distance_km.toFixed(2)} km` : `${act.duration_min} min`}
                   </span>
                 </div>
                 {act.avg_pace && (
-                  <div className="mt-1 flex items-center justify-between font-mono-num text-[10px] text-slate-500">
+                  <div className="mt-1 flex items-center justify-between font-mono-num text-xs text-slate-500">
                     <span>{act.avg_pace}</span>
                     <span>{act.avg_heart_rate ? `${act.avg_heart_rate} bpm` : ""}</span>
                     <span>{act.loads?.unified_tss ? `${act.loads.unified_tss} TSS` : ""}</span>
@@ -470,7 +471,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                       <div className="font-mono-num font-semibold text-white">
                         {th.temp_c}°C · Rocío {th.dew_point_c}°C · HR {th.humidity_pct ?? "—"}%
                       </div>
-                      <div className="text-[11px] text-amber-200/90">
+                      <div className="text-xs text-amber-200/90">
                         {th.stress_band}{" "}
                         {th.ideal_12c_pace_min_km ? `(Equiv. 12°C: ${th.ideal_12c_pace_min_km})` : ""}
                       </div>
@@ -481,7 +482,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
 
               <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-[11px] font-medium text-slate-400">Distancia & Duración</div>
+                  <div className="text-xs font-medium text-slate-400">Distancia & Duración</div>
                   <div className="mt-1.5 font-mono-num text-2xl font-bold text-white">
                     {Number(detail.distance_km ?? (detail.distance_meters || 0) / 1000).toFixed(2)} km
                   </div>
@@ -491,7 +492,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                 </div>
 
                 <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-[11px] font-medium text-slate-400">Ritmo Real & GAP</div>
+                  <div className="text-xs font-medium text-slate-400">Ritmo Real & GAP</div>
                   <div className="mt-1.5 font-mono-num text-2xl font-bold text-sky-300">
                     {detail.avg_pace || "—"}
                   </div>
@@ -501,7 +502,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                 </div>
 
                 <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-[11px] font-medium text-slate-400">Pulso & Potencia</div>
+                  <div className="text-xs font-medium text-slate-400">Pulso & Potencia</div>
                   <div className="mt-1.5 font-mono-num text-2xl font-bold text-rose-300">
                     {detail.avg_heart_rate ? `${detail.avg_heart_rate} bpm` : "—"}
                   </div>
@@ -511,7 +512,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                 </div>
 
                 <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4">
-                  <div className="text-[11px] font-medium text-slate-400">Carga & Desnivel</div>
+                  <div className="text-xs font-medium text-slate-400">Carga & Desnivel</div>
                   <div className="mt-1.5 font-mono-num text-2xl font-bold text-amber-300">
                     {detail.loads?.unified_tss} TSS
                   </div>
@@ -570,36 +571,36 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
 
                   <div className="mt-4 grid grid-cols-2 gap-3">
                     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                      <div className="text-[11px] text-slate-400">Rigidez Pierna (k_leg)</div>
+                      <div className="text-xs text-slate-400">Rigidez Pierna (k_leg)</div>
                       <div className="mt-1 font-mono-num text-lg font-bold text-emerald-300">{sm.k_leg_kn_m} kN/m</div>
-                      <div className="text-[10px] text-slate-500">Adimensional: {sm.k_leg_dimensionless}</div>
+                      <div className="text-xs text-slate-500">Adimensional: {sm.k_leg_dimensionless}</div>
                     </div>
                     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                      <div className="text-[11px] text-slate-400">Rigidez Vertical (k_vert)</div>
+                      <div className="text-xs text-slate-400">Rigidez Vertical (k_vert)</div>
                       <div className="mt-1 font-mono-num text-lg font-bold text-sky-300">{sm.k_vert_kn_m} kN/m</div>
-                      <div className="text-[10px] text-slate-500">Compresión ΔL: {sm.leg_compression_cm} cm</div>
+                      <div className="text-xs text-slate-500">Compresión ΔL: {sm.leg_compression_cm} cm</div>
                     </div>
                     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                      <div className="text-[11px] text-slate-400">Pico Fuerza vGRF</div>
+                      <div className="text-xs text-slate-400">Pico Fuerza vGRF</div>
                       <div className="mt-1 font-mono-num text-lg font-bold text-amber-300">{sm.peak_vgrf_kn} kN</div>
-                      <div className="text-[10px] text-slate-500">{sm.peak_vgrf_bw}x Peso Corporal</div>
+                      <div className="text-xs text-slate-500">{sm.peak_vgrf_bw}x Peso Corporal</div>
                     </div>
                     <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                      <div className="text-[11px] text-slate-400">Duty Factor / Vuelo</div>
+                      <div className="text-xs text-slate-400">Duty Factor / Vuelo</div>
                       <div className="mt-1 font-mono-num text-lg font-bold text-violet-300">{sm.duty_factor_pct}%</div>
-                      <div className="text-[10px] text-slate-500">Fase Aérea: {sm.flight_time_ms} ms</div>
+                      <div className="text-xs text-slate-500">Fase Aérea: {sm.flight_time_ms} ms</div>
                     </div>
                     {pm && (
                       <>
                         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                          <div className="text-[11px] text-slate-400">Running Effectiveness</div>
+                          <div className="text-xs text-slate-400">Running Effectiveness</div>
                           <div className="mt-1 font-mono-num text-lg font-bold text-sky-200">{pm.running_effectiveness}</div>
-                          <div className="text-[10px] text-slate-500">GAP RE: {pm.gap_effectiveness}</div>
+                          <div className="text-xs text-slate-500">GAP RE: {pm.gap_effectiveness}</div>
                         </div>
                         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3.5">
-                          <div className="text-[11px] text-slate-400">Coste Energético ECOR</div>
+                          <div className="text-xs text-slate-400">Coste Energético ECOR</div>
                           <div className="mt-1 font-mono-num text-lg font-bold text-white">{pm.ecor_kj_kg_km}</div>
-                          <div className="text-[10px] text-slate-500">kJ/kg/km · VI {pm.variability_index}</div>
+                          <div className="text-xs text-slate-500">kJ/kg/km · VI {pm.variability_index}</div>
                         </div>
                       </>
                     )}
@@ -638,7 +639,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                     <div className="apple-segmented">
                       <button
                         onClick={() => setSplitTab("km")}
-                        className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                        className={`apple-segmented-btn !px-2.5 !py-1 !text-xs ${
                           splitTab === "km" ? "apple-segmented-btn-active" : ""
                         }`}
                       >
@@ -647,7 +648,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                       {detail.typed_splits && detail.typed_splits.length > 0 && (
                         <button
                           onClick={() => setSplitTab("typed")}
-                          className={`apple-segmented-btn !px-2.5 !py-1 !text-[11px] ${
+                          className={`apple-segmented-btn !px-2.5 !py-1 !text-xs ${
                             splitTab === "typed" ? "apple-segmented-btn-active" : ""
                           }`}
                         >
@@ -657,7 +658,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                     </div>
                     <button
                       onClick={() => setSplitsModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.09] hover:text-white cursor-pointer"
                     >
                       <Maximize2 className="h-3 w-3 text-sky-400" />
                       Ampliar
@@ -683,7 +684,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                         const pct = Math.round((z.seconds_in_zone / tot) * 100);
                         return (
                           <div key={z.zone_number}>
-                            <div className="mb-1 flex justify-between text-[11px]">
+                            <div className="mb-1 flex justify-between text-xs">
                               <span className="text-slate-300">
                                 Z{z.zone_number} · {z.zone_name}{" "}
                                 {z.zone_low_boundary ? `(>${z.zone_low_boundary} bpm)` : ""}
@@ -714,7 +715,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                         return detail.power_zones.map((pz) => {
                           const pct = Math.round((pz.seconds_in_zone / tot) * 100);
                           return (
-                            <div key={pz.zone_number} className="flex items-center gap-3 text-[11px]">
+                            <div key={pz.zone_number} className="flex items-center gap-3 text-xs">
                               <span className="w-24 shrink-0 text-slate-400 font-mono-num">
                                 Z{pz.zone_number} {pz.zone_low_watts ? `>${pz.zone_low_watts}W` : ""}
                               </span>

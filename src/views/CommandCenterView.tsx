@@ -20,6 +20,7 @@ import { formatDateEs, formatSecToPace, trafficLightColors } from "../lib/format
 import { EChartBox } from "../components/EChartBox";
 import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
 import { FullscreenModal } from "../components/FullscreenModal";
+import { C } from "../design/tokens";
 
 interface CommandCenterViewProps {
   data: BootstrapPayload;
@@ -120,7 +121,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         trigger: "axis",
         backgroundColor: "rgba(11,15,23,0.96)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f8fafc", fontSize: 12 },
+        textStyle: { color: C.fg, fontSize: 12 },
         formatter: (params: Array<{ dataIndex: number; value: number }>) => {
           if (!params.length) return "";
           const row = s[params[0].dataIndex];
@@ -132,7 +133,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
       xAxis: {
         type: "category",
         data: s.map((r) => formatDateEs(r.date)),
-        axisLabel: { color: "#94a3b8", fontSize: 11 }
+        axisLabel: { color: C.fgMuted, fontSize: 11 }
       },
       yAxis: {
         type: "value",
@@ -141,7 +142,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         min: (v: { min: number }) => Math.max(240, Math.floor(v.min - 18)),
         max: (v: { max: number }) => Math.ceil(v.max + 15),
         axisLabel: {
-          color: "#10b981",
+          color: C.recoveryStrong,
           fontSize: 11,
           formatter: (val: number) => formatSecToPace(val)
         }
@@ -153,8 +154,8 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
           smooth: 0.35,
           symbolSize: 7,
           data: s.map((r) => r.pace_sec_km),
-          lineStyle: { color: "#10b981", width: 3 },
-          itemStyle: { color: "#10b981" },
+          lineStyle: { color: C.recoveryStrong, width: 3 },
+          itemStyle: { color: C.recoveryStrong },
           areaStyle: {
             color: {
               type: "linear",
@@ -202,11 +203,11 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-[11px] font-semibold text-slate-400">Disposición</span>
+                <span className="text-xs font-semibold text-slate-400">Disposición</span>
                 <span className="font-display text-5xl font-extrabold tracking-tight text-white">
                   {coach.scientific_readiness_score}
                 </span>
-                <span className={`mt-0.5 text-[11px] font-bold ${tl.text}`}>
+                <span className={`mt-0.5 text-xs font-bold ${tl.text}`}>
                   Garmin {coach.garmin_readiness_score}
                 </span>
               </div>
@@ -270,7 +271,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
           <div className="rounded-[24px] border border-white/10 bg-white/[0.035] p-6 backdrop-blur-xl xl:col-span-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-sky-400">Entrenamiento recomendado hoy</span>
-              <span className="font-mono-num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
+              <span className="font-mono-num rounded-full bg-white/[0.07] px-2.5 py-0.5 text-xs font-medium text-slate-200">
                 {coach.recommended_workout.estimated_duration_min} min · ~{coach.recommended_workout.estimated_tss} TSS
               </span>
             </div>
@@ -311,7 +312,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-emerald-400">Mejora Aeróbica Real</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-[10px] text-slate-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] px-2 py-0.5 text-xs text-slate-300">
               <Maximize2 className="h-2.5 w-2.5 text-emerald-400" />
               Ampliar
             </span>
@@ -327,7 +328,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 Más rápido a {iso.reference_hr_bpm} bpm
               </div>
             </div>
-            <SmoothSparkline values={iso.series.slice(-14).map((x) => x.pace_sec_km)} color="#10b981" invert />
+            <SmoothSparkline values={iso.series.slice(-14).map((x) => x.pace_sec_km)} color={C.recoveryStrong} invert />
           </div>
 
           <div className="text-xs text-slate-400">
@@ -390,7 +391,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             </div>
             <SmoothSparkline
               values={biomechanics_lab.easy_pace_runs.slice(-12).map((r) => r.gct_ms)}
-              color="#a855f7"
+              color={C.neuroStrong}
               invert
             />
           </div>
@@ -456,7 +457,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                   className="group rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-5 transition hover:border-white/15 hover:bg-white/[0.04] cursor-pointer"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${accentStyles[lev.accent]}`}>
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${accentStyles[lev.accent]}`}>
                       {lev.tag}
                     </span>
                     <span className="font-mono-num text-xs text-slate-400">{lev.metric_badge}</span>
@@ -508,25 +509,25 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               {/* Clean 4-Metric Summary Strip */}
               <div className="my-5 grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] p-3.5 text-center">
                 <div>
-                  <div className="text-[11px] text-slate-400">Distancia</div>
+                  <div className="text-xs text-slate-400">Distancia</div>
                   <div className="mt-0.5 font-mono-num text-base font-bold text-white">
                     {Number(latest_run.distance_km ?? (latest_run.distance_meters || 0) / 1000).toFixed(2)} km
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">Ritmo GAP</div>
+                  <div className="text-xs text-slate-400">Ritmo GAP</div>
                   <div className="mt-0.5 font-mono-num text-base font-bold text-sky-300">
                     {latest_run.avg_gap_pace || latest_run.avg_pace}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">Pulso</div>
+                  <div className="text-xs text-slate-400">Pulso</div>
                   <div className="mt-0.5 font-mono-num text-base font-bold text-rose-300">
                     {latest_run.avg_heart_rate || "—"} bpm
                   </div>
                 </div>
                 <div>
-                  <div className="text-[11px] text-slate-400">Contacto</div>
+                  <div className="text-xs text-slate-400">Contacto</div>
                   <div className="mt-0.5 font-mono-num text-base font-bold text-violet-300">
                     {latest_run.running_dynamics?.avg_ground_contact_time_ms
                       ? `${Math.round(latest_run.running_dynamics.avg_ground_contact_time_ms)} ms`

@@ -3,6 +3,7 @@ import { Activity, Brain, Calendar, HeartPulse, Moon, ShieldAlert, Sparkles } fr
 import { BootstrapPayload, DailyFullDetail } from "../types/telemetry";
 import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
+import { C } from "../design/tokens";
 
 interface AutonomicSleepViewProps {
   data: BootstrapPayload;
@@ -39,17 +40,17 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
       legend: {
         top: 0,
-        textStyle: { color: "#94a3b8", fontSize: 11 }
+        textStyle: { color: C.fgMuted, fontSize: 11 }
       },
       grid: { top: 36, right: 46, bottom: 28, left: 44 },
       xAxis: {
         type: "category",
         data: dates,
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: [
         {
@@ -57,7 +58,7 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           name: "VFC (ms)",
           min: (v: { min: number }) => Math.max(40, Math.floor(v.min - 10)),
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#34d399", fontSize: 10 }
+          axisLabel: { color: C.recovery, fontSize: 10 }
         },
         {
           type: "value",
@@ -65,7 +66,7 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           min: 0,
           max: 8,
           splitLine: { show: false },
-          axisLabel: { color: "#fbbf24", fontSize: 10 }
+          axisLabel: { color: C.threshold, fontSize: 10 }
         }
       ],
       series: [
@@ -98,9 +99,9 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
               borderRadius: [5, 5, 0, 0],
               color:
                 r.hrv_avg_ms !== null && r.hrv_avg_ms < r.swc_low_ms
-                  ? "#fb7185"
+                  ? C.strain
                   : r.hrv_avg_ms !== null && r.hrv_avg_ms > r.swc_high_ms
-                  ? "#38bdf8"
+                  ? C.accent
                   : "rgba(52,211,153,0.7)"
             }
           }))
@@ -111,8 +112,8 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           smooth: true,
           symbolSize: 5,
           data: series.map((r) => r.hrv_7d_mean_ms),
-          lineStyle: { color: "#38bdf8", width: 2.5 },
-          itemStyle: { color: "#38bdf8" }
+          lineStyle: { color: C.accent, width: 2.5 },
+          itemStyle: { color: C.accent }
         },
         {
           name: "CV lnRMSSD 7d (%)",
@@ -121,8 +122,8 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           smooth: true,
           symbol: "none",
           data: series.map((r) => r.ln_rmssd_cv_7d_pct),
-          lineStyle: { color: "#fbbf24", width: 1.8, type: "dashed" },
-          itemStyle: { color: "#fbbf24" }
+          lineStyle: { color: C.threshold, width: 1.8, type: "dashed" },
+          itemStyle: { color: C.threshold }
         }
       ]
     };
@@ -143,7 +144,7 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
       tooltip: {
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 11 },
+        textStyle: { color: C.fg, fontSize: 11 },
         formatter: (p: { data: { date: string; quadrant: string; hrv: number; rhr: number; value: [number, number] } }) => {
           const d = p.data;
           if (!d?.date) return "";
@@ -156,11 +157,11 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
         name: "Z-Score FC Reposo (← Bradicardia | Estrés →)",
         nameLocation: "middle",
         nameGap: 24,
-        nameTextStyle: { color: "#94a3b8", fontSize: 10 },
+        nameTextStyle: { color: C.fgMuted, fontSize: 10 },
         min: -2.8,
         max: 3.2,
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: {
         type: "value",
@@ -168,7 +169,7 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
         min: -2.8,
         max: 2.8,
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       series: [
         {
@@ -186,13 +187,13 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
             symbolSize: p.isLatest ? 16 : 9,
             itemStyle: {
               color: p.isLatest
-                ? "#fb7185"
+                ? C.strain
                 : p.value[1] >= -0.5 && p.value[0] <= 0.6
-                ? "#34d399"
+                ? C.recovery
                 : p.value[1] < -0.55 && p.value[0] > 0.55
-                ? "#f43f5e"
-                : "#fbbf24",
-              borderColor: p.isLatest ? "#ffffff" : "transparent",
+                ? C.strainStrong
+                : C.threshold,
+              borderColor: p.isLatest ? C.white : "transparent",
               borderWidth: p.isLatest ? 2.5 : 0
             }
           })),
@@ -229,19 +230,19 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
       grid: { top: 24, right: 20, bottom: 28, left: 42 },
       xAxis: {
         type: "category",
         data: xs,
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: {
         type: "value",
         name: "RMSSD 5m (ms)",
         splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       series: [
         {
@@ -250,9 +251,9 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           smooth: 0.25,
           showSymbol: false,
           data: ys,
-          lineStyle: { color: "#38bdf8", width: 2 },
+          lineStyle: { color: C.accent, width: 2 },
           areaStyle: { color: "rgba(56,189,248,0.12)" },
-          itemStyle: { color: "#38bdf8" }
+          itemStyle: { color: C.accent }
         },
         ...(regLine.length
           ? [
@@ -261,8 +262,8 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
                 type: "line",
                 symbol: "none",
                 data: regLine,
-                lineStyle: { color: "#34d399", width: 2, type: "dashed" },
-                itemStyle: { color: "#34d399" }
+                lineStyle: { color: C.recovery, width: 2, type: "dashed" },
+                itemStyle: { color: C.recovery }
               }
             ]
           : [])
@@ -278,27 +279,27 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
         trigger: "axis",
         backgroundColor: "rgba(12,13,18,0.95)",
         borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: "#f1f5f9", fontSize: 12 }
+        textStyle: { color: C.fg, fontSize: 12 }
       },
-      legend: { top: 0, textStyle: { color: "#94a3b8", fontSize: 11 } },
+      legend: { top: 0, textStyle: { color: C.fgMuted, fontSize: 11 } },
       grid: { top: 34, right: 44, bottom: 26, left: 42 },
       xAxis: {
         type: "category",
         data: recent.map((r) => formatDateEs(r.date)),
-        axisLabel: { color: "#94a3b8", fontSize: 10 }
+        axisLabel: { color: C.fgMuted, fontSize: 10 }
       },
       yAxis: [
         {
           type: "value",
           name: "Horas",
           splitLine: { lineStyle: { color: "rgba(255,255,255,0.06)" } },
-          axisLabel: { color: "#94a3b8", fontSize: 10 }
+          axisLabel: { color: C.fgMuted, fontSize: 10 }
         },
         {
           type: "value",
           name: "Deuda (h)",
           splitLine: { show: false },
-          axisLabel: { color: "#fb7185", fontSize: 10 }
+          axisLabel: { color: C.strain, fontSize: 10 }
         }
       ],
       series: [
@@ -307,14 +308,14 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           type: "bar",
           stack: "sleep",
           data: recent.map((r) => Number((r.deep_sleep_min / 60).toFixed(2))),
-          itemStyle: { color: "#818cf8" }
+          itemStyle: { color: C.indigo }
         },
         {
           name: "REM (h)",
           type: "bar",
           stack: "sleep",
           data: recent.map((r) => Number((r.rem_sleep_min / 60).toFixed(2))),
-          itemStyle: { color: "#c084fc" }
+          itemStyle: { color: C.neuro }
         },
         {
           name: "Ligero (h)",
@@ -330,8 +331,8 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           smooth: true,
           symbolSize: 5,
           data: recent.map((r) => r.sleep_debt_14d_h),
-          lineStyle: { color: "#fb7185", width: 2.2 },
-          itemStyle: { color: "#fb7185" }
+          lineStyle: { color: C.strain, width: 2.2 },
+          itemStyle: { color: C.strain }
         }
       ]
     };
@@ -439,7 +440,7 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
                 className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 font-mono-num text-xs text-white focus:outline-none"
               >
                 {[...series].reverse().map((s) => (
-                  <option key={s.date} value={s.date} className="bg-[#0d1017]">
+                  <option key={s.date} value={s.date} className="bg-surface-1">
                     {s.date} ({s.hrv_avg_ms} ms)
                   </option>
                 ))}
@@ -450,21 +451,21 @@ export const AutonomicSleepView: React.FC<AutonomicSleepViewProps> = ({ data }) 
           {nightDetail?.overnight_kinetics_summary && (
             <div className="mb-4 grid grid-cols-3 gap-2.5 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-3 text-center text-xs">
               <div>
-                <div className="text-[10px] text-slate-500">Pendiente Nocturna</div>
+                <div className="text-xs text-slate-500">Pendiente Nocturna</div>
                 <div className="mt-0.5 font-mono-num font-bold text-emerald-300">
                   {nightDetail.overnight_kinetics_summary.slope_ms_per_hour > 0 ? "+" : ""}
                   {nightDetail.overnight_kinetics_summary.slope_ms_per_hour} ms/h
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-slate-500">1ª Mitad → 2ª Mitad</div>
+                <div className="text-xs text-slate-500">1ª Mitad → 2ª Mitad</div>
                 <div className="mt-0.5 font-mono-num font-bold text-sky-300">
                   {nightDetail.overnight_kinetics_summary.first_half_avg_ms} →{" "}
                   {nightDetail.overnight_kinetics_summary.second_half_avg_ms} ms
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-slate-500">Rango 5 min</div>
+                <div className="text-xs text-slate-500">Rango 5 min</div>
                 <div className="mt-0.5 font-mono-num font-bold text-white">
                   {nightDetail.overnight_kinetics_summary.min_5m_ms}–{nightDetail.overnight_kinetics_summary.max_5m_ms} ms
                 </div>

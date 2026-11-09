@@ -93,7 +93,7 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
                 <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
                   Visualizador IA Local
                 </h2>
-                <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-sky-300 uppercase border border-sky-400/30">
+                <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-eyebrow font-bold tracking-wider text-sky-300 uppercase border border-sky-400/30">
                   Pizarra Dinámica · BETA
                 </span>
               </div>
@@ -153,7 +153,7 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
           </form>
 
           {/* Quick Preset Exploration Chips */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
             <span className="font-medium text-slate-500 mr-1 flex items-center gap-1">
               <HelpCircle className="h-3 w-3" /> Preguntas Sugeridas:
             </span>
@@ -186,7 +186,7 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
                 <Sparkles className="h-4 w-4" />
                 <span>Consulta de la Pizarra Activa:</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-medium text-emerald-300 border border-emerald-500/30">
                   {canvas.status_badge}
                 </span>
@@ -205,7 +205,7 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
               }}
             />
 
-            <div className="mt-4 flex items-center gap-2 text-[10px] text-slate-500 font-mono-num">
+            <div className="mt-4 flex items-center gap-2 text-xs text-slate-500 font-mono-num">
               <Clock className="h-3 w-3" />
               <span>Fuente: {canvas.source} · Sincronizado: {new Date(canvas.last_updated).toLocaleString("es-ES")}</span>
             </div>
@@ -221,14 +221,14 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
                     key={idx}
                     className={`rounded-2xl border ${style.border} ${style.bg} p-4 backdrop-blur-xl transition hover:border-white/20`}
                   >
-                    <div className="text-[11px] font-medium text-slate-400">{kpi.label}</div>
+                    <div className="text-xs font-medium text-slate-400">{kpi.label}</div>
                     <div className="mt-1 flex items-baseline gap-2">
                       <div className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
                         {kpi.value}
                       </div>
                       {kpi.change && (
                         <span
-                          className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${
                             kpi.change_type === "positive"
                               ? "bg-emerald-500/20 text-emerald-300"
                               : kpi.change_type === "negative"
@@ -240,7 +240,7 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
                         </span>
                       )}
                     </div>
-                    {kpi.subtext && <div className="mt-1 text-[11px] text-slate-500">{kpi.subtext}</div>}
+                    {kpi.subtext && <div className="mt-1 text-xs text-slate-500">{kpi.subtext}</div>}
                   </div>
                 );
               })}
@@ -282,7 +282,7 @@ export const AiCanvasView: React.FC<AiCanvasViewProps> = ({ data }) => {
                         <span>{sec.title}</span>
                       </h4>
                       {sec.badge && (
-                        <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-[9px] font-semibold text-slate-400 border border-white/10">
+                        <span className="rounded-full bg-white/[0.05] px-2 py-0.5 text-xs font-semibold text-slate-400 border border-white/10">
                           {sec.badge}
                         </span>
                       )}

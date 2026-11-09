@@ -1,5 +1,6 @@
 import React from "react";
 import { buildSvgPathFromCoords } from "../lib/formatters";
+import { C } from "../design/tokens";
 
 interface RouteMiniMapProps {
   coords: Array<[number, number]>;
@@ -12,14 +13,14 @@ export const RouteMiniMap: React.FC<RouteMiniMapProps> = ({
   coords,
   width = 160,
   height = 84,
-  stroke = "#38bdf8"
+  stroke = C.accent
 }) => {
   const d = buildSvgPathFromCoords(coords, width, height, 8);
   if (!d) {
     return (
       <div
         style={{ width, height }}
-        className="flex items-center justify-center rounded-xl border border-slate-800/70 bg-slate-950/60 text-[11px] text-slate-600"
+        className="flex items-center justify-center rounded-xl border border-slate-800/70 bg-slate-950/60 text-xs text-slate-600"
       >
         Sin traza GPS
       </div>
@@ -31,7 +32,7 @@ export const RouteMiniMap: React.FC<RouteMiniMapProps> = ({
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className="rounded-xl border border-slate-800/80 bg-[#080c14]"
+      className="rounded-xl border border-slate-800/80 bg-canvas"
     >
       <defs>
         <filter id="routeGlow" x="-20%" y="-20%" width="140%" height="140%">

@@ -10,10 +10,25 @@ export default defineConfig({
     chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
-        manualChunks: {
-          "vendor-react": ["react", "react-dom"],
-          "vendor-echarts": ["echarts"],
-          "vendor-map-ui": ["leaflet", "lucide-react", "marked"]
+        manualChunks(id) {
+          if (id.includes("node_modules/echarts") || id.includes("node_modules/zrender")) {
+            return "vendor-echarts";
+          }
+          if (
+            id.includes("node_modules/leaflet") ||
+            id.includes("node_modules/lucide-react") ||
+            id.includes("node_modules/marked") ||
+            id.includes("node_modules/@radix-ui") ||
+            id.includes("node_modules/react-remove-scroll") ||
+            id.includes("node_modules/aria-hidden") ||
+            id.includes("node_modules/clsx") ||
+            id.includes("node_modules/tailwind-merge")
+          ) {
+            return "vendor-map-ui";
+          }
+          if (id.includes("node_modules/react-dom") || id.includes("node_modules/react/") || id.includes("node_modules/scheduler")) {
+            return "vendor-react";
+          }
         }
       }
     }

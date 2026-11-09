@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as echarts from "echarts";
 import { Download, Maximize2 } from "lucide-react";
 import { FullscreenModal } from "./FullscreenModal";
+import { C } from "../design/tokens";
 
 interface EChartBoxProps {
   option: echarts.EChartsCoreOption;
@@ -27,7 +28,7 @@ function normalizeChartOption(option: echarts.EChartsCoreOption, isExpanded = fa
         ? {
             nameTextStyle: {
               fontSize: isExpanded ? 11 : 10,
-              color: "#94a3b8",
+              color: C.fgMuted,
               align: isRight ? "right" : "left",
               padding: isRight ? [0, 0, 0, 0] : [0, 0, 0, -24],
               ...((ax.nameTextStyle as Record<string, unknown>) || {})
@@ -56,7 +57,7 @@ function normalizeChartOption(option: echarts.EChartsCoreOption, isExpanded = fa
     backgroundColor: "transparent",
     textStyle: {
       fontFamily: "-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif",
-      color: "#94a3b8"
+      color: C.fgMuted
     },
     ...option,
     ...(normalizedYAxis ? { yAxis: normalizedYAxis } : {}),
@@ -70,7 +71,7 @@ function normalizeChartOption(option: echarts.EChartsCoreOption, isExpanded = fa
               bottom: 2,
               borderColor: "rgba(255,255,255,0.08)",
               fillerColor: "rgba(56,189,248,0.16)",
-              textStyle: { color: "#94a3b8", fontSize: 10 }
+              textStyle: { color: C.fgMuted, fontSize: 10 }
             }
           ]
         }
@@ -173,7 +174,7 @@ export const EChartBox: React.FC<EChartBoxProps> = ({
     const url = inst.getDataURL({
       type: "png",
       pixelRatio: 2,
-      backgroundColor: "#0b0f17"
+      backgroundColor: C.surface1
     });
     const a = document.createElement("a");
     a.href = url;
@@ -198,7 +199,7 @@ export const EChartBox: React.FC<EChartBoxProps> = ({
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:border-sky-400/40 hover:bg-white/[0.09] hover:text-white cursor-pointer"
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-sky-400/40 hover:bg-white/[0.09] hover:text-white cursor-pointer"
               title="Ampliar gráfico a pantalla completa"
             >
               <Maximize2 className="h-3 w-3 text-sky-400" />
