@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-09T18:16:36.010070",
+  "updated_at": "2026-11-09T18:20:17.775142",
   "user_id": 148206728,
   "gender": "MALE",
   "birth_date": "2004-12-29",
@@ -29,14 +29,14 @@
   "schedule_preferences": {
     "available_days": [
       "MONDAY",
-      "SATURDAY",
+      "WEDNESDAY",
       "THURSDAY",
       "SUNDAY",
-      "WEDNESDAY"
+      "SATURDAY"
     ],
     "preferred_long_days": [
-      "SATURDAY",
-      "THURSDAY"
+      "THURSDAY",
+      "SATURDAY"
     ],
     "sleep_start_sec": 84600,
     "wake_time_sec": 28800
