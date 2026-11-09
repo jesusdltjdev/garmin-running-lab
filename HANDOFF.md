@@ -3,22 +3,25 @@
 > **Propósito de este documento:**
 > Este archivo es la **fuente única de verdad (Single Source of Truth)** sobre el estado del proyecto, el contexto acumulado de todas las conversaciones, los cambios realizados y la hoja de ruta.
 > 
-> **PROTOCOLO OBLIGATORIO DE CONTINUIDAD:**
-> Todo asistente de IA (Gemini, Antigravity, Claude, etc.) que inicie una sesión en cualquier ordenador o conversación en este espacio de trabajo **DEBE SEGUIR ESTRICTAMENTE ESTA SECUENCIA**:
-> 1. **Paso 1 (Lectura Obligatoria):** Leer este archivo `HANDOFF.md` completo al inicio de la sesión antes de responder o actuar.
-> 2. **Paso 2 (Confirmación de Estado):** En su primera respuesta al usuario, debe confirmar expresamente que ha leído `HANDOFF.md`, detallando el estado actual y los últimos cambios reconocidos.
-> 3. **Paso 3 (Registro de Cambios):** Cada vez que se implementen mejoras, correcciones, ejecutables o sincronizaciones, es OBLIGATORIO actualizar este archivo `HANDOFF.md` registrando la fecha, los cambios realizados y el nuevo estado.
+> ⚠️ **CONDICIÓN DE ACTIVACIÓN Y AGILIDAD (LEER ANTES DE ACTUAR):**
+> * **¿Cuándo aplicar este protocolo?:** ÚNICAMENTE si la petición del usuario implica **MODIFICAR CÓDIGO, DESARROLLAR LA WEB, EDITAR SCRIPTS O TOCAR EL SOFTWARE/SISTEMA**.
+> * **¿Cuándo IGNORAR este archivo?:** Si el usuario hace preguntas de **ciencia deportiva, fisiología, ritmos, análisis de entrenamientos/carreras, nutrición o conversación general**, la IA debe **RESPONDER DIRECTAMENTE AL PROMPT Y NO TOCAR ESTE ARCHIVO**, garantizando respuestas ultrarrápidas y sin preámbulos protocolarios.
+> 
+> **PROTOCOLO PARA DESARROLLO DE SOFTWARE (SOLO SI SE MODIFICA EL CÓDIGO):**
+> 1. **Paso 1 (Lectura previa):** Cargar el estado técnico antes de refactorizar o añadir funciones.
+> 2. **Paso 2 (Registro de Cambios):** Registrar en este archivo la fecha y el detalle de lo implementado.
+> 3. **Paso 3 (Calidad):** Ejecutar `npm test` y `cmd /c "npm.cmd run build"` antes de cerrar la tarea.
 
 ---
 
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
-* **Fecha de corte y última verificación:** `2026-11-04`
+* **Fecha de corte y última verificación:** `2026-11-09`
 * **Estado de la suite de pruebas:** ✅ **19 / 19 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
   * `tests/gps-map-bounds.test.mjs`: 7 tests de coordenadas GPS en Leaflet/ECharts.
   * `tests/ai-canvas.test.mjs`: 5 tests del motor de Pizarra Dinámica IA (umbral, deuda de sueño, biomecánica Morin k_leg, Iso-HR 150 bpm y carga PMC).
-* **Estado del Frontend:** ✅ **Compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 + ECharts 5.6 + Leaflet 1.9 + Pizarra IA + Exportación PDF). Bundle inicial reducido de `1.65 MB` a `267 KB` (`82.5 KB` gzip).
+* **Estado del Frontend:** ✅ **Design System 3.0 (SPEC-06) compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 `@theme` OKLCH + Fuentes Variable Autoalojadas `@fontsource-variable` + Primitivos Radix Dialog accesibles + Librería UI `src/ui/` + Tema global ECharts `cortex-dark` con muestreo LTTB 1Hz + Teselas CartoDB Dark Matter + Anillo `@property` GPU). Bundle de aplicación reducido a `~70 KB` (`~21 KB` gzip).
 * **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
 * **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
   * `Garmin Running Lab.exe`: Lanza el servidor en segundo plano, comprueba el puerto 3333 y abre el navegador por defecto.
@@ -27,11 +30,11 @@
   * `Detener Servidor.exe`: Cierra de forma limpia los procesos de Node en el puerto 3333.
   * `Probar Conexion Garmin.exe`: Verifica tokens y conectividad con Garmin Connect.
 * **Estado de la Base de Datos Local (`data/`):**
-  * `55` carreras enriquecidas en `data/activities/` con telemetría, Running Dynamics y clima (incluyendo sesión `24956430062`).
-  * `32` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (incluyendo carreras recientes de noviembre 2026).
-  * `37` registros diarios completos en `data/daily/` hasta `2026-11-04` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
-  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-04`.
-  * Perfil del atleta y umbrales en `data/athlete/profile.json`, `data/athlete/records.json` y `data/athlete/workouts.json`.
+  * `56` carreras enriquecidas en `data/activities/` con telemetría, Running Dynamics y clima (incluyendo el 10K oficial UGR `25006762700`).
+  * `33` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (incluyendo la carrera UGR de 10.08 km).
+  * `41` registros diarios completos en `data/daily/` hasta `2026-11-08` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
+  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-08`.
+  * Perfil del atleta y umbrales en `data/athlete/profile.json`, `data/athlete/records.json` y `data/athlete/workouts.json`. Nuevo récord 10K: **46:48** (paso 10.00 km) y **47:12** en meta (10.08 km con +104 m de desnivel).
 
 ---
 
@@ -40,11 +43,11 @@
 * **Dispositivo Primario:** Garmin Forerunner 265 (`deviceId: 3529528726`).
 * **Datos Antropométricos:** Hombre, 21 años, estatura `172 cm` ($L_0 = 0.9116\text{ m}$), peso `70.9 kg`.
 * **Umbrales Fisiológicos:**
-  * Frecuencia Cardíaca Umbral (`LTHR`): `178 bpm`.
-  * Ritmo Umbral Lactato (`LTP`): `4:39 /km`.
+  * Frecuencia Cardíaca Umbral (`LTHR`): `181 bpm` *(actualizado tras 10K UGR)*.
+  * Ritmo Umbral Lactato (`LTP`): `4:35 /km` *(actualizado tras 10K UGR)*.
   * Velocidad Crítica (`CS`): `4:40 /km` ($D' = 178\text{ m}$).
-  * Potencia Umbral de Carrera (`rFTP`): `352 W` (`4.96 W/kg`).
-  * $\dot{V}\text{O}_2\max$: `52.5 ml/kg/min`.
+  * Potencia Umbral de Carrera (`rFTP`): `357 W` (`5.04 W/kg`, barrera >5 W/kg superada).
+  * $\dot{V}\text{O}_2\max$: `53.0 ml/kg/min`.
 * **Firma Biomecánica (analizada en >25.000 muestras 1 Hz en llano):**
   * Rodaje suave Z2: `GCT 271 ms` · `Cadencia 166.9 spm` · `Ratio Vertical 9.15%` · $k_{\text{leg}} = 10.67\text{ kN/m}$ (Riesgo sobrezancada: `BAJO`).
   * Ritmo Umbral / VO2máx: `GCT 240 ms → 218 ms` · `Cadencia 176.6 → 183.4 spm` · `Ratio Vertical 7.67% → 6.81%`.
@@ -151,6 +154,43 @@
   2. **Compatibilidad IPv4/IPv6 en Windows:** `server.mjs` configurado para escuchar en `'0.0.0.0'`, garantizando conexión inmediata tanto por `localhost` como por `127.0.0.1`.
   3. **Despliegue directo al Escritorio:** Actualizado `scripts/build-executables.bat` para que, tras compilar, copie e instale automáticamente el binario final en `C:\Users\Jesus\Desktop\Garmin Running Lab.exe`.
   4. **Verificación:** Ejecución y respuesta HTTP 200 comprobada con el ejecutable arrancado desde el Escritorio, y 19/19 tests unitarios en verde (`npm test`).
+
+### Hito 10: Estrategia y Generador Gráfico de Infografías de Carrera (10K UGR Granada) (2026-11-04)
+* **Petición del usuario:** Análisis de viabilidad de 10K Sub-48' con 118 m de desnivel considerando la carrera a tope del día anterior (Las Gabias) y generación de una infografía en formato imagen para compartirla fácilmente.
+* **Solución implementada:**
+  1. **Análisis Fisiológico Minetti:** Modelado del coste energético de subida a Cartuja (+4% desnivel = 24% más de sobrecoste metabólico) y ahorro en la bajada por Elvira.
+  2. **Motor Generador de Infografías (`scripts/generate_race_card.py`):** Script en Python + Pillow que compone una tarjeta gráfica de alta resolución (1400x1850 px) en modo oscuro Obsidian con métricas KPI (Objetivo 48:04, LTHR 178 bpm, rFTP 352 W, D' 178 m), 4 fases de carrera, desglose kilómetro a kilómetro y reglas de oro de pacing.
+  3. **Exportación dual:** Guardada en `estrategia_10k_ugr_granada.png` en la raíz del proyecto para acceso directo y en el directorio de artefactos para renderizado inline en la conversación.
+
+### Hito 11: Sincronización, Cumplimiento de Promesa y Análisis Biomecánico 10K UGR (2026-11-08)
+* **Petición del usuario:** "Analiza la carrera, cogela de la base de datos y veamos la carrera 10k de la ugr".
+* **Sincronización:** Ejecutado `scripts/sync-incremental.mjs 5` descargando la actividad `25006762700`, stream de 1 Hz, y biometría diaria hasta el 8 de noviembre.
+* **Resultado del Atleta:**
+  * **Objetivo prometido:** Sub-48 (48:00).
+  * **Tiempo oficial en meta (10.08 km con +104 m de desnivel):** **47:12** (Ritmo medio: **4:41 /km**).
+  * **Nuevo Récord Personal Oficial 10K:** **46:48** (paso por 10.00 km, recortando 7 minutos y 42 segundos al récord anterior de 54:30).
+  * **Carga Fisiológica:** Potencia media de **357 W** (superior al rFTP previo de 352 W), frecuencia cardíaca media de **187 bpm** (máxima 197 bpm), y **43 minutos y 57 segundos en Zona 5 (>181 bpm)** con Training Effect 5.0 (*Overreaching productivo*).
+* **Mantenimiento del Sistema:** Actualizada aserción en `tests/analytics.test.mjs` para acomodar el nuevo estado del perfil `AEROBIC_HIGH_FOCUS`. 19/19 tests unitarios pasando en verde y build de producción validado al 100%.
+
+### Hito 12: Rediseño Visual Front-End bajo Spec-Driven Development — Design System 3.0 (`SPEC-06`) (2026-11-09)
+* **Petición del usuario:** Mejorar al máximo la parte visual de la aplicación investigando cómo construyen su front-end las compañías punteras (Linear, Vercel, Stripe, WHOOP, Oura, Apple Fitness, Intervals.icu, WKO5), redactar la especificación primero y ejecutar por fases con commits estructurados.
+* **Especificación Creada:** `specs/06-FRONTEND-VISUAL-EXCELLENCE-SPEC.md`.
+* **Implementación en 4 Fases con Commits Individuales:**
+  1. **Fase 1 (`eb5f4dc`) — Tokens OKLCH, Tipografía, Fuentes Locales y Accesibilidad:**
+     * Creación de `src/design/tokens.ts` y definición `@theme` en `src/index.css` con colores perceptuales OKLCH, eliminando >92% de literales hex dispersos en las vistas y 100% de textos sub-12px (`text-[9|10|11px]`).
+     * Autoalojamiento offline de fuentes variables (`@fontsource-variable/inter`, `plus-jakarta-sans`, `jetbrains-mono`) eliminando la dependencia externa de Google Fonts.
+     * Migración de `FullscreenModal` y `CommandPalette` a `@radix-ui/react-dialog` con `focus trap`, navegación por flechas (`combobox`/`listbox`) y soporte global `prefers-reduced-motion`.
+  2. **Fase 2 (`9ea70ea`) — Primitivos UI (`src/ui/`), Skeletons sin CLS y Navegación Fluida:**
+     * Creación de librería interna `src/ui/` (`Card` con `@container`, `StatTile`, `SegmentedControl`, `StatusPill` con símbolos no dependientes solo del color, `SectionHeader`, `Disclosure`, `InfoTooltip`, `ViewSkeleton`, `AppBootstrapSkeleton`).
+     * Navegación con **View Transitions API** (`document.startViewTransition` + fallback), barra lateral colapsable a iconos en escritorio (`Ctrl+B` con persistencia en `localStorage`), barra inferior ergonómica en móvil y cabecera con elevación al hacer scroll mediante CSS `animation-timeline: scroll()`.
+  3. **Fase 3 (`ac83c44`) — Tema Global ECharts `cortex-dark`, Muestreo LTTB 1Hz, CartoDB Dark Matter y Anillo GPU:**
+     * Creación de `src/design/echarts-theme.ts` registrando `cortex-dark` con paleta Okabe-Ito apta para daltonismo, diferenciación por patrón de línea/símbolo en PMC y muestreo automático `sampling: "lttb"` en series >300 puntos.
+     * Teselas oscuras nativas **CartoDB Dark Matter** en `InteractiveRunMap.tsx` con fallback automático a OpenStreetMap si no hay red.
+     * Creación de `src/ui/ReadinessRing.tsx` interpolado en GPU mediante `@property --ring-progress`.
+  4. **Fase 4 — Vista "Hoy" con Divulgación Progresiva en 3 Niveles (`CommandCenterView.tsx`):**
+     * **Nivel 1 (Vistazo):** Anillo GPU + veredicto en lenguaje natural + tarjeta de sesión lista para enviar al Forerunner 265.
+     * **Nivel 2 (Contexto):** 4 `StatTile` con selector temporal interactivo (`7d` / `14d` / `28d`) + panel desplegable en sitio (`Disclosure`) con los 6 pilares vitales y las barras de Foco de Carga de 4 semanas Garmin.
+     * **Nivel 3 (Forense):** Palancas actuables con disciplina de acento único y tarjeta de última carrera con mapa interactivo ampliable.
 
 ---
 

@@ -3,10 +3,12 @@ import {
   Activity,
   ArrowRight,
   ArrowUpRight,
+  BatteryCharging,
   CheckCircle2,
   Footprints,
   Gauge,
   HeartPulse,
+  Layers,
   Maximize2,
   Moon,
   Send,
@@ -21,7 +23,15 @@ import { EChartBox } from "../components/EChartBox";
 import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
 import { FullscreenModal } from "../components/FullscreenModal";
 import { C } from "../design/tokens";
-import { Card, SectionHeader, StatTile, StatusPill } from "../ui";
+import {
+  Card,
+  Disclosure,
+  ReadinessRing,
+  SectionHeader,
+  SegmentedControl,
+  StatTile,
+  StatusPill
+} from "../ui";
 
 interface CommandCenterViewProps {
   data: BootstrapPayload;
@@ -29,6 +39,8 @@ interface CommandCenterViewProps {
   onInspectActivity: (activityId: string) => void;
   onOpenWorkoutTemplate: (template: WorkoutTemplate) => void;
 }
+
+type TrendWindow = "7d" | "14d" | "28d";
 
 const SmoothSparkline: React.FC<{ values: Array<number | null>; color: string; invert?: boolean }> = ({
   values,
@@ -40,8 +52,8 @@ const SmoothSparkline: React.FC<{ values: Array<number | null>; color: string; i
   const min = Math.min(...nums);
   const max = Math.max(...nums);
   const span = Math.max(1e-4, max - min);
-  const w = 136;
-  const h = 42;
+  const w = 132;
+  const h = 40;
 
   const coords = nums.map((val, idx) => {
     const x = (idx / (nums.length - 1)) * w;
@@ -52,13 +64,13 @@ const SmoothSparkline: React.FC<{ values: Array<number | null>; color: string; i
 
   const linePts = coords.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const areaPts = `0,${h} ${linePts} ${w},${h}`;
-  const gradId = `spark-${color.replace(/[^a-z0-9]/gi, "")}-${invert ? "i" : "n"}`;
+  const gradId = `spark-${color.replace(/[^a-z0-9]/gi, "")}-${invert ? "i" : "n"}-${nums.length}`;
 
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="overflow-visible" aria-hidden="true">
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.26" />
           <stop offset="100%" stopColor={color} stopOpacity="0.0" />
         </linearGradient>
       </defs>
@@ -66,7 +78,7 @@ const SmoothSparkline: React.FC<{ values: Array<number | null>; color: string; i
       <polyline
         fill="none"
         stroke={color}
-        strokeWidth="2.4"
+        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
         points={linePts}
@@ -89,29 +101,50 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   const [whyModalOpen, setWhyModalOpen] = useState(false);
   const [isoModalOpen, setIsoModalOpen] = useState(false);
   const [homeMapMode, setHomeMapMode] = useState<MapColorMode>("pace");
+  const [trendWindow, setTrendWindow] = useState<TrendWindow>("14d");
+
+  const windowCount = trendWindow === "7d" ? 7 : trendWindow === "14d" ? 14 : 28;
+  const recentAuto = useMemo(
+    () => data.autonomic_series.slice(-windowCount),
+    [data.autonomic_series, windowCount]
+  );
+  const recentPmc = useMemo(
+    () => data.pmc.series.slice(-windowCount),
+    [data.pmc.series, windowCount]
+  );
 
   const iso = actionable_insights.iso_hr_progression;
   const env = actionable_insights.weekly_envelope;
+  const lf = athlete.profile.load_focus_4w;
 
   const humanVerdict = useMemo(() => {
     if (coach.traffic_light === "ROJO") {
       return {
+        tone: "strain" as const,
         eyebrow: "Estado de hoy · Priorizar recuperación",
         title: "Toca bajar revoluciones.",
-        summary: `Tu VFC nocturna bajó a ${auto?.hrv_avg_ms ?? "—"} ms y tu pulso en reposo subió +${auto?.rhr_delta ?? 0} bpm. Un rodaje regenerativo o descanso hoy protegerá tu próxima sesión de calidad.`
+        summary: `Tu VFC nocturna bajó a ${auto?.hrv_avg_ms ?? "—"} ms y tu pulso en reposo varió ${
+          (auto?.rhr_delta ?? 0) >= 0 ? `+${auto?.rhr_delta ?? 0}` : auto?.rhr_delta
+        } bpm respecto a tu basal. Un rodaje regenerativo o descanso hoy protegerá tu próxima sesión de calidad.`
       };
     }
     if (coach.traffic_light === "AMARILLO") {
       return {
+        tone: "threshold" as const,
         eyebrow: "Estado de hoy · Asimilación moderada",
         title: "Día ideal para sumar base suave.",
-        summary: `Tu cuerpo está asimilando carga previa (VFC ${auto?.hrv_avg_ms ?? "—"} ms, sueño ${auto?.sleep_hours ?? "—"} h). Mantén un esfuerzo conversacional sin tocar ritmos de umbral.`
+        summary: `Tu cuerpo está asimilando carga previa (VFC ${auto?.hrv_avg_ms ?? "—"} ms, sueño ${
+          auto?.sleep_hours ?? "—"
+        } h). Mantén un esfuerzo conversacional Z2 sin tocar ritmos de umbral.`
       };
     }
     return {
+      tone: "recovery" as const,
       eyebrow: "Estado de hoy · Máxima disponibilidad",
       title: "Luz verde para entrenar fuerte.",
-      summary: `Sistema nervioso equilibrado (VFC ${auto?.hrv_avg_ms ?? "—"} ms en rango óptimo) y frescura muscular lista para una sesión clave.`
+      summary: `Sistema nervioso equilibrado (VFC ${
+        auto?.hrv_avg_ms ?? "—"
+      } ms dentro de tu corredor óptimo) y frescura muscular lista para una sesión clave.`
     };
   }, [coach.traffic_light, auto]);
 
@@ -120,9 +153,6 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
     return {
       tooltip: {
         trigger: "axis",
-        backgroundColor: "rgba(11,15,23,0.96)",
-        borderColor: "rgba(255,255,255,0.12)",
-        textStyle: { color: C.fg, fontSize: 12 },
         formatter: (params: Array<{ dataIndex: number; value: number }>) => {
           if (!params.length) return "";
           const row = s[params[0].dataIndex];
@@ -133,8 +163,7 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
       grid: { top: 28, right: 24, bottom: 32, left: 52 },
       xAxis: {
         type: "category",
-        data: s.map((r) => formatDateEs(r.date)),
-        axisLabel: { color: C.fgMuted, fontSize: 11 }
+        data: s.map((r) => formatDateEs(r.date))
       },
       yAxis: {
         type: "value",
@@ -175,100 +204,88 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
     };
   }, [iso]);
 
-  const accentStyles = {
-    rose: "border-rose-500/25 bg-rose-500/[0.06] text-rose-300",
-    emerald: "border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-300",
-    sky: "border-sky-500/25 bg-sky-500/[0.06] text-sky-300",
-    violet: "border-violet-500/25 bg-violet-500/[0.06] text-violet-300"
-  };
-
   return (
     <div className="space-y-8 pb-6">
-      {/* 1. APPLE HERO SPOTLIGHT: Today's State + Recommended Workout */}
-      <section className="obs-card-hero p-7 sm:p-9">
+      {/* ====================================================================
+          NIVEL 1 (EL VISTAZO / THE GLANCE): Decisión inmediata + Sesión de hoy
+          ==================================================================== */}
+      <Card
+        as="section"
+        variant="hero"
+        padding="lg"
+        className="animate-fade-up"
+        style={{ animationDelay: "0ms" }}
+      >
         <div className="grid grid-cols-1 items-center gap-8 xl:grid-cols-12">
-          {/* Left: Sculpted Readiness Ring + Clear Human Verdict */}
+          {/* Left: GPU @property Readiness Ring + Proactive Plain-Language Coaching */}
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center xl:col-span-7">
-            <div className="relative flex h-40 w-40 shrink-0 items-center justify-center self-center sm:self-auto">
-              <svg className="h-40 w-40 -rotate-90" viewBox="0 0 140 140">
-                <circle cx="70" cy="70" r="58" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="11" />
-                <circle
-                  cx="70"
-                  cy="70"
-                  r="58"
-                  fill="none"
-                  stroke={tl.hex}
-                  strokeWidth="11"
-                  strokeLinecap="round"
-                  strokeDasharray={`${(coach.scientific_readiness_score / 100) * 364.4} 364.4`}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-xs font-semibold text-slate-400">Disposición</span>
-                <span className="font-display text-5xl font-extrabold tracking-tight text-white">
-                  {coach.scientific_readiness_score}
-                </span>
-                <span className={`mt-0.5 text-xs font-bold ${tl.text}`}>
-                  Garmin {coach.garmin_readiness_score}
-                </span>
-              </div>
-            </div>
+            <ReadinessRing
+              score={coach.scientific_readiness_score}
+              size={160}
+              strokeWidth={11}
+              color={tl.hex}
+              label="Disposición"
+              sublabel={<span className={tl.text}>Garmin {coach.garmin_readiness_score}</span>}
+            />
 
             <div className="space-y-3.5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-300">
-                <span className={`h-2 w-2 rounded-full ${tl.dot}`} />
-                <span>{humanVerdict.eyebrow}</span>
-              </div>
+              <StatusPill tone={humanVerdict.tone} pulse>
+                {humanVerdict.eyebrow}
+              </StatusPill>
 
-              <h2 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              <h2 className="font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
                 {humanVerdict.title}
               </h2>
 
-              <p className="max-w-xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+              <p className="max-w-xl text-sm leading-relaxed text-fg-secondary sm:text-[15px]">
                 {humanVerdict.summary}
               </p>
 
-              {/* Calm Vitals Strip */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              {/* Calm Vitals Strip (Single Brand Accent Discipline — FR-4.2) */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
                 <button
+                  type="button"
                   onClick={() => onNavigate("autonomic")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-200 transition hover:bg-white/[0.08] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 text-xs text-fg-secondary transition hover:border-line-strong hover:bg-white/[0.07] hover:text-fg"
                 >
-                  <HeartPulse className="h-3.5 w-3.5 text-emerald-400" />
+                  <HeartPulse className="h-3.5 w-3.5 text-accent" aria-hidden />
                   <span>VFC</span>
-                  <strong className="font-mono-num">{auto?.hrv_avg_ms ?? "—"} ms</strong>
+                  <strong className="font-mono-num text-fg">{auto?.hrv_avg_ms ?? "—"} ms</strong>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => onNavigate("autonomic")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-200 transition hover:bg-white/[0.08] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 text-xs text-fg-secondary transition hover:border-line-strong hover:bg-white/[0.07] hover:text-fg"
                 >
-                  <Activity className="h-3.5 w-3.5 text-rose-400" />
+                  <Activity className="h-3.5 w-3.5 text-accent" aria-hidden />
                   <span>Reposo</span>
-                  <strong className="font-mono-num">{auto?.rhr_bpm ?? "—"} bpm</strong>
+                  <strong className="font-mono-num text-fg">{auto?.rhr_bpm ?? "—"} bpm</strong>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => onNavigate("autonomic")}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-xs text-slate-200 transition hover:bg-white/[0.08] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-3.5 py-1.5 text-xs text-fg-secondary transition hover:border-line-strong hover:bg-white/[0.07] hover:text-fg"
                 >
-                  <Moon className="h-3.5 w-3.5 text-indigo-400" />
+                  <Moon className="h-3.5 w-3.5 text-accent" aria-hidden />
                   <span>Sueño</span>
-                  <strong className="font-mono-num">{auto?.sleep_hours ?? "—"} h</strong>
+                  <strong className="font-mono-num text-fg">{auto?.sleep_hours ?? "—"} h</strong>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setWhyModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1.5 text-xs font-semibold text-accent transition hover:bg-sky-400/20"
                 >
-                  <Maximize2 className="h-3 w-3" />
+                  <Maximize2 className="h-3 w-3" aria-hidden />
                   <span>Por qué esta decisión</span>
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Right: Clean Spotlight Card for Today's Workout (solid elevated surface, no extra backdrop-blur) */}
+          {/* Right: Spotlight Card for Today's Workout */}
           <Card variant="inset" padding="lg" className="xl:col-span-5 border-line-strong bg-surface-2/85">
             <div className="flex items-center justify-between gap-2">
               <StatusPill tone="accent" icon={Sparkles}>
@@ -289,91 +306,301 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
+                type="button"
                 onClick={() => onOpenWorkoutTemplate(coach.recommended_workout)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-fg px-5 py-3 text-xs font-bold text-canvas shadow-lg transition hover:opacity-90 cursor-pointer"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-fg px-5 py-3 text-xs font-bold text-canvas shadow-lg transition hover:opacity-90"
               >
                 <Send className="h-3.5 w-3.5" aria-hidden />
                 <span>Enviar al Forerunner 265</span>
               </button>
               <button
+                type="button"
                 onClick={() => onNavigate("workouts")}
-                className="inline-flex items-center justify-center rounded-full border border-line-strong bg-white/[0.05] px-4 py-3 text-xs font-semibold text-fg-secondary transition hover:bg-white/10 cursor-pointer"
+                className="inline-flex items-center justify-center rounded-full border border-line-strong bg-white/[0.05] px-4 py-3 text-xs font-semibold text-fg-secondary transition hover:bg-white/10"
               >
                 Ver 6 sesiones
               </button>
             </div>
           </Card>
         </div>
+      </Card>
+
+      {/* ====================================================================
+          NIVEL 2 (EL CONTEXTO / THE CONTEXT): 4 Tarjetas Maestras + Desplegable
+          de 6 Pilares Vitales y Foco de Carga con selector 7d / 14d / 28d
+          ==================================================================== */}
+      <section
+        aria-label="Indicadores clave de evolución"
+        className="space-y-4 animate-fade-up"
+        style={{ animationDelay: "60ms" }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
+            Pulso de Rendimiento y Asimilación · Ventana de tendencia ({trendWindow})
+          </div>
+          <SegmentedControl
+            ariaLabel="Ventana temporal de sparklines"
+            size="sm"
+            value={trendWindow}
+            onChange={setTrendWindow}
+            options={[
+              { value: "7d", label: "7 días" },
+              { value: "14d", label: "14 días" },
+              { value: "28d", label: "28 días" }
+            ]}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <StatTile
+            label="Mejora Aeróbica Real"
+            icon={TrendingUp}
+            tone="recovery"
+            delta={`a ${iso.reference_hr_bpm} bpm`}
+            deltaTone="recovery"
+            value={
+              iso.seconds_faster_per_km > 0
+                ? `-${iso.seconds_faster_per_km}s`
+                : `${Math.abs(iso.seconds_faster_per_km)}s`
+            }
+            unit="/km"
+            subtitle={`De ${iso.initial_pace_formatted} a ${iso.current_pace_formatted} al mismo pulso`}
+            sparkline={
+              <SmoothSparkline
+                values={iso.series.slice(-windowCount).map((x) => x.pace_sec_km)}
+                color={C.recoveryStrong}
+                invert
+              />
+            }
+            onClick={() => setIsoModalOpen(true)}
+            actionLabel="Ampliar curva Iso-FC"
+          />
+
+          <StatTile
+            label="Presupuesto Semanal"
+            icon={Activity}
+            tone="accent"
+            delta={`${Math.min(100, env.completion_pct)}%`}
+            deltaTone="accent"
+            value={env.current_7d_km}
+            unit={`/ ${env.optimal_target_km} km`}
+            subtitle={`Zona segura: ${env.min_safe_km}–${env.max_safe_km} km · Tirada máx ${env.safe_long_run_km} km`}
+            sparkline={
+              <SmoothSparkline
+                values={recentPmc.map((d) => d.ctl)}
+                color={C.accent}
+              />
+            }
+            onClick={() => onNavigate("pmc")}
+            actionLabel="Abrir Carga & PMC"
+          />
+
+          <StatTile
+            label="Biomecánica & Técnica"
+            icon={Footprints}
+            tone="accent"
+            delta={`${biomechanics_lab.easy_baseline.cadence_spm} spm`}
+            deltaTone="neutral"
+            value={biomechanics_lab.overall_score}
+            unit="/ 100"
+            subtitle={`Contacto Z2 ${biomechanics_lab.easy_baseline.gct_ms} ms · RV ${biomechanics_lab.easy_baseline.vert_ratio_pct}%`}
+            sparkline={
+              <SmoothSparkline
+                values={biomechanics_lab.easy_pace_runs.slice(-windowCount).map((r) => r.gct_ms)}
+                color={C.accent}
+                invert
+              />
+            }
+            onClick={() => onNavigate("biomechanics")}
+            actionLabel="Abrir laboratorio 1Hz"
+          />
+
+          <StatTile
+            label="Ritmo Umbral & Nivel"
+            icon={Zap}
+            tone="accent"
+            delta={`VO2 ${athlete.profile.vo2_max_running}`}
+            deltaTone="neutral"
+            value={data.performance.critical_speed.cs_pace_min_km.replace(" /km", "")}
+            unit="/km"
+            subtitle={`10K est. ${
+              data.performance.race_predictions.find((r) => r.key === "10k")?.consensus_formatted || "—"
+            } · rFTP ${athlete.profile.thresholds.rftp_watts} W`}
+            onClick={() => onNavigate("performance")}
+            actionLabel="Ver predicciones y PRs"
+          />
+        </div>
+
+        {/* Progressive Disclosure Tier 2: 6 Biometric Pillars + 4-Week Load Focus Inline */}
+        <Disclosure
+          title="Explorar contexto fisiológico completo (6 pilares vitales + Foco de Carga 4 semanas)"
+          subtitle="Despliega las series temporales de VFC, sueño, Body Battery, pulso basal y balance aeróbico/anaeróbico sin salir de Hoy"
+          badge={<StatusPill tone="accent" icon={Layers}>Nivel 2 · Contexto</StatusPill>}
+        >
+          <div className="space-y-6">
+            {/* 6 Vital Pillars Grid with Sparklines */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-eyebrow text-fg-muted">VFC Nocturna (SWC)</div>
+                  <div className="mt-1 font-mono-num text-xl font-bold text-fg">
+                    {auto?.hrv_avg_ms ?? "—"} ms
+                  </div>
+                  <div className="mt-0.5 text-xs text-fg-muted">
+                    Media 7d: {auto?.hrv_7d_mean_ms ?? "—"} ms · CV {auto?.ln_rmssd_cv_7d_pct ?? "—"}%
+                  </div>
+                </div>
+                <SmoothSparkline values={recentAuto.map((r) => r.hrv_avg_ms)} color={C.recoveryStrong} />
+              </div>
+
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-eyebrow text-fg-muted">Arquitectura Sueño</div>
+                  <div className="mt-1 font-mono-num text-xl font-bold text-fg">
+                    {auto?.sleep_hours ?? "—"} h · Score {auto?.sleep_score ?? "—"}
+                  </div>
+                  <div className="mt-0.5 text-xs text-fg-muted">
+                    Deuda 14d: {auto?.sleep_debt_14d_h ?? 0} h · SRI {auto?.sri_score ?? "—"}
+                  </div>
+                </div>
+                <SmoothSparkline values={recentAuto.map((r) => r.sleep_hours)} color={C.accent} />
+              </div>
+
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-eyebrow text-fg-muted">Body Battery & Estrés</div>
+                  <div className="mt-1 font-mono-num text-xl font-bold text-fg">
+                    <BatteryCharging className="mr-1 inline h-4 w-4 text-accent" aria-hidden />
+                    {auto?.body_battery ?? "—"}/100
+                  </div>
+                  <div className="mt-0.5 text-xs text-fg-muted">
+                    Recarga +{auto?.body_battery_recharge ?? "—"} · Estrés {auto?.stress_avg ?? "—"}
+                  </div>
+                </div>
+                <SmoothSparkline values={recentAuto.map((r) => r.body_battery)} color={C.accent} />
+              </div>
+
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-eyebrow text-fg-muted">FC Reposo (RHR)</div>
+                  <div className="mt-1 font-mono-num text-xl font-bold text-fg">
+                    {auto?.rhr_bpm ?? "—"} bpm
+                  </div>
+                  <div className="mt-0.5 text-xs text-fg-muted">
+                    Basal 28d: {auto?.rhr_baseline_28d ?? "—"} bpm (Z={auto?.rhr_z_score ?? 0})
+                  </div>
+                </div>
+                <SmoothSparkline values={recentAuto.map((r) => r.rhr_bpm)} color={C.strain} invert />
+              </div>
+
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-eyebrow text-fg-muted">Impulso-Respuesta PMC</div>
+                  <div className="mt-1 font-mono-num text-xl font-bold text-fg">
+                    CTL {pmc?.ctl ?? "—"} · TSB {(pmc?.tsb ?? 0) >= 0 ? `+${pmc?.tsb}` : pmc?.tsb}
+                  </div>
+                  <div className="mt-0.5 text-xs text-fg-muted">
+                    ATL {pmc?.atl ?? "—"} · ACWR {pmc?.acwr_uncoupled ?? "—"}
+                  </div>
+                </div>
+                <SmoothSparkline values={recentPmc.map((r) => r.tsb)} color={C.recovery} />
+              </div>
+
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-4 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-eyebrow text-fg-muted">Umbrales Fisiológicos</div>
+                  <div className="mt-1 font-mono-num text-xl font-bold text-fg">
+                    LTP {athlete.profile.thresholds.ltp_pace_min_km}
+                  </div>
+                  <div className="mt-0.5 text-xs text-fg-muted">
+                    LTHR {athlete.profile.thresholds.lthr_bpm} bpm · {athlete.profile.thresholds.rftp_w_per_kg} W/kg
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate("performance")}
+                  className="rounded-full border border-line bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-accent hover:bg-white/[0.08]"
+                >
+                  CS / D&apos; →
+                </button>
+              </div>
+            </div>
+
+            {/* 4-Week Load Focus Bars */}
+            {lf && (
+              <div className="rounded-2xl border border-line bg-white/[0.02] p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-eyebrow text-accent">Foco de Carga de 4 Semanas · Garmin Firstbeat</div>
+                    <div className="mt-0.5 text-sm font-bold text-fg">{coach.load_focus_insight}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("pmc")}
+                    className="text-xs font-semibold text-accent hover:underline"
+                  >
+                    Abrir simulador de carga →
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                  {[
+                    {
+                      label: "Aeróbico Bajo (Z1–Z2)",
+                      val: lf.aerobic_low,
+                      min: lf.aerobic_low_target_min,
+                      max: lf.aerobic_low_target_max,
+                      bar: "bg-sky-400"
+                    },
+                    {
+                      label: "Aeróbico Alto (Umbral / Z3–Z4)",
+                      val: lf.aerobic_high,
+                      min: lf.aerobic_high_target_min,
+                      max: lf.aerobic_high_target_max,
+                      bar: "bg-amber-400"
+                    },
+                    {
+                      label: "Anaeróbico (VO2 / Capacidad D')",
+                      val: lf.anaerobic,
+                      min: lf.anaerobic_target_min,
+                      max: lf.anaerobic_target_max,
+                      bar: "bg-purple-400"
+                    }
+                  ].map((row) => {
+                    const pct = Math.min(100, Math.round((row.val / Math.max(1, row.max * 1.25)) * 100));
+                    return (
+                      <div key={row.label} className="space-y-1.5">
+                        <div className="flex justify-between text-xs">
+                          <span className="font-medium text-fg-secondary">{row.label}</span>
+                          <span className="font-mono-num text-fg">
+                            <strong>{Math.round(row.val)}</strong>{" "}
+                            <span className="text-fg-subtle">
+                              (óptimo {row.min}–{row.max})
+                            </span>
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
+                          <div className={`h-full rounded-full ${row.bar}`} style={{ width: `${pct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        </Disclosure>
       </section>
 
-      {/* 2. LOS 4 PILARES ESENCIALES (StatTile + Container Queries) */}
-      <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-        <StatTile
-          label="Mejora Aeróbica Real"
-          icon={TrendingUp}
-          tone="recovery"
-          delta={`a ${iso.reference_hr_bpm} bpm`}
-          deltaTone="recovery"
-          value={iso.seconds_faster_per_km > 0 ? `-${iso.seconds_faster_per_km}s` : `${Math.abs(iso.seconds_faster_per_km)}s`}
-          unit="/km"
-          subtitle={`De ${iso.initial_pace_formatted} a ${iso.current_pace_formatted} al mismo pulso`}
-          sparkline={<SmoothSparkline values={iso.series.slice(-14).map((x) => x.pace_sec_km)} color={C.recoveryStrong} invert />}
-          onClick={() => setIsoModalOpen(true)}
-          actionLabel="Ampliar curva Iso-FC"
-        />
-
-        <StatTile
-          label="Presupuesto Semanal"
-          icon={Activity}
-          tone="accent"
-          delta={`${Math.min(100, env.completion_pct)}%`}
-          deltaTone="accent"
-          value={env.current_7d_km}
-          unit={`/ ${env.optimal_target_km} km`}
-          subtitle={`Zona segura: ${env.min_safe_km}–${env.max_safe_km} km · Tirada máx ${env.safe_long_run_km} km`}
-          onClick={() => onNavigate("pmc")}
-          actionLabel="Abrir Carga & PMC"
-        />
-
-        <StatTile
-          label="Biomecánica & Técnica"
-          icon={Footprints}
-          tone="neuro"
-          delta={`${biomechanics_lab.easy_baseline.cadence_spm} spm`}
-          deltaTone="neuro"
-          value={biomechanics_lab.overall_score}
-          unit="/ 100"
-          subtitle={`Contacto Z2 ${biomechanics_lab.easy_baseline.gct_ms} ms · RV ${biomechanics_lab.easy_baseline.vert_ratio_pct}%`}
-          sparkline={
-            <SmoothSparkline
-              values={biomechanics_lab.easy_pace_runs.slice(-12).map((r) => r.gct_ms)}
-              color={C.neuroStrong}
-              invert
-            />
-          }
-          onClick={() => onNavigate("biomechanics")}
-          actionLabel="Abrir laboratorio 1Hz"
-        />
-
-        <StatTile
-          label="Ritmo Umbral & Nivel"
-          icon={Zap}
-          tone="threshold"
-          delta={`VO2 ${athlete.profile.vo2_max_running}`}
-          deltaTone="threshold"
-          value={data.performance.critical_speed.cs_pace_min_km.replace(" /km", "")}
-          unit="/km"
-          subtitle={`10K est. ${
-            data.performance.race_predictions.find((r) => r.key === "10k")?.consensus_formatted || "—"
-          } · rFTP ${athlete.profile.thresholds.rftp_watts} W`}
-          onClick={() => onNavigate("performance")}
-          actionLabel="Ver predicciones y PRs"
-        />
-      </section>
-
-      {/* 3. ACTIONABLE LEVERS + LATEST RUN WITH EXPANDABLE GPS THEATRE */}
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
-        {/* Left: Top 3 Actionable Levers */}
+      {/* ====================================================================
+          NIVEL 3 (EL LABORATORIO FORENSE / THE FORENSIC LAYER): Palancas
+          Actuables + Última Carrera con Telemetría 1Hz y Mapa Ampliable
+          ==================================================================== */}
+      <section
+        className="grid grid-cols-1 gap-6 xl:grid-cols-12 animate-fade-up"
+        style={{ animationDelay: "120ms" }}
+      >
+        {/* Left: Top 3 Actionable Levers (Brand Accent Discipline — FR-4.2) */}
         <Card padding="lg" className="flex flex-col justify-between xl:col-span-7">
           <div>
             <SectionHeader
@@ -387,30 +614,26 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 <div
                   key={lev.rank}
                   onClick={() => onNavigate(lev.target_view)}
-                  className="group rounded-[22px] border border-white/[0.07] bg-white/[0.02] p-5 transition hover:border-white/15 hover:bg-white/[0.04] cursor-pointer"
+                  className="group rounded-[22px] border border-line bg-white/[0.02] p-5 transition hover:border-line-strong hover:bg-white/[0.04] cursor-pointer"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${accentStyles[lev.accent]}`}>
-                      {lev.tag}
-                    </span>
-                    <span className="font-mono-num text-xs text-slate-400">{lev.metric_badge}</span>
+                    <StatusPill tone={lev.rank === 1 ? "accent" : "neutral"}>{lev.tag}</StatusPill>
+                    <span className="font-mono-num text-xs text-fg-muted">{lev.metric_badge}</span>
                   </div>
 
-                  <h4 className="mt-2.5 text-base font-bold text-white group-hover:text-sky-200 transition">
+                  <h4 className="mt-2.5 text-base font-bold text-fg group-hover:text-accent transition">
                     {lev.title}
                   </h4>
 
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                    {lev.action}
-                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-fg-secondary sm:text-sm">{lev.action}</p>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-slate-400">
-                      Impacto: <strong className="font-medium text-slate-200">{lev.impact}</strong>
+                    <span className="text-fg-muted">
+                      Impacto: <strong className="font-medium text-fg-secondary">{lev.impact}</strong>
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-sky-400 group-hover:translate-x-0.5 transition">
+                    <span className="inline-flex items-center gap-1 font-semibold text-accent group-hover:translate-x-0.5 transition">
                       {lev.cta_label}
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </span>
                   </div>
                 </div>
@@ -425,43 +648,44 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             <div>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-semibold text-emerald-400">
+                  <span className="text-eyebrow text-accent">
                     Última carrera · {formatDateEs(latest_run.date, true)}
                   </span>
-                  <h3 className="mt-1 font-display text-2xl font-bold text-white">{latest_run.name}</h3>
+                  <h3 className="mt-1 font-display text-2xl font-bold text-fg">{latest_run.name}</h3>
                 </div>
                 <button
+                  type="button"
                   onClick={() => onInspectActivity(latest_run.activity_id)}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full border border-line-strong bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-fg-secondary transition hover:bg-white/10 hover:text-fg"
                 >
                   <span>Osciloscopio 1Hz</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-sky-400" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-accent" aria-hidden />
                 </button>
               </div>
 
               {/* Clean 4-Metric Summary Strip */}
-              <div className="my-5 grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] p-3.5 text-center">
+              <div className="my-5 grid grid-cols-4 gap-2 rounded-2xl border border-line bg-white/[0.025] p-3.5 text-center">
                 <div>
-                  <div className="text-xs text-slate-400">Distancia</div>
-                  <div className="mt-0.5 font-mono-num text-base font-bold text-white">
+                  <div className="text-xs text-fg-muted">Distancia</div>
+                  <div className="mt-0.5 font-mono-num text-base font-bold text-fg">
                     {Number(latest_run.distance_km ?? (latest_run.distance_meters || 0) / 1000).toFixed(2)} km
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400">Ritmo GAP</div>
-                  <div className="mt-0.5 font-mono-num text-base font-bold text-sky-300">
+                  <div className="text-xs text-fg-muted">Ritmo GAP</div>
+                  <div className="mt-0.5 font-mono-num text-base font-bold text-accent">
                     {latest_run.avg_gap_pace || latest_run.avg_pace}
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400">Pulso</div>
-                  <div className="mt-0.5 font-mono-num text-base font-bold text-rose-300">
+                  <div className="text-xs text-fg-muted">Pulso</div>
+                  <div className="mt-0.5 font-mono-num text-base font-bold text-fg">
                     {latest_run.avg_heart_rate || "—"} bpm
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400">Contacto</div>
-                  <div className="mt-0.5 font-mono-num text-base font-bold text-violet-300">
+                  <div className="text-xs text-fg-muted">Contacto</div>
+                  <div className="mt-0.5 font-mono-num text-base font-bold text-fg">
                     {latest_run.running_dynamics?.avg_ground_contact_time_ms
                       ? `${Math.round(latest_run.running_dynamics.avg_ground_contact_time_ms)} ms`
                       : `${latest_run.avg_power || "—"} W`}
@@ -493,20 +717,37 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
         open={whyModalOpen}
         onClose={() => setWhyModalOpen(false)}
         title="Fundamento Fisiológico de tu Estado Hoy"
-        subtitle={`Lectura consolidada del ${formatDateEs(data.meta.latest_synced_date, true)} · Comparativa Algoritmo Científico (${coach.scientific_readiness_score}) vs Garmin (${coach.garmin_readiness_score})`}
+        subtitle={`Lectura consolidada del ${formatDateEs(
+          data.meta.latest_synced_date,
+          true
+        )} · Comparativa Algoritmo Científico (${coach.scientific_readiness_score}) vs Garmin (${
+          coach.garmin_readiness_score
+        })`}
         actionableTip="Cuando el pulso en reposo sube y la VFC cae bajo tu banda habitual, sustituir series intensas por rodaje suave previene el sobreentrenamiento simpático y mejora la adaptación a medio plazo (Nuuttila et al., 2022)."
       >
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-5">
             {[
-              { label: "Equilibrio Autonómico (VFC lnRMSSD + Pulso)", val: coach.components.autonomic, color: "bg-emerald-400" },
-              { label: "Restauración del Sueño & Ritmo Circadiano", val: coach.components.sleep_circadian, color: "bg-sky-400" },
-              { label: "Frescura Muscular y Carga Reciente (TSB / ACWR)", val: coach.components.load_freshness, color: "bg-violet-400" }
+              {
+                label: "Equilibrio Autonómico (VFC lnRMSSD + Pulso)",
+                val: coach.components.autonomic,
+                color: "bg-emerald-400"
+              },
+              {
+                label: "Restauración del Sueño & Ritmo Circadiano",
+                val: coach.components.sleep_circadian,
+                color: "bg-sky-400"
+              },
+              {
+                label: "Frescura Muscular y Carga Reciente (TSB / ACWR)",
+                val: coach.components.load_freshness,
+                color: "bg-purple-400"
+              }
             ].map((p) => (
-              <div key={p.label} className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5">
+              <div key={p.label} className="rounded-2xl border border-line bg-white/[0.03] p-5">
                 <div className="mb-2 flex justify-between text-sm">
-                  <span className="font-medium text-slate-200">{p.label}</span>
-                  <span className="font-mono-num font-bold text-white">{p.val} / 100</span>
+                  <span className="font-medium text-fg-secondary">{p.label}</span>
+                  <span className="font-mono-num font-bold text-fg">{p.val} / 100</span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
                   <div className={`h-full rounded-full ${p.color}`} style={{ width: `${p.val}%` }} />
@@ -515,16 +756,16 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
             ))}
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-6 lg:col-span-7">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-400">
-              <Gauge className="h-4 w-4" />
+          <div className="space-y-3 rounded-2xl border border-line bg-white/[0.03] p-6 lg:col-span-7">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
+              <Gauge className="h-4 w-4" aria-hidden />
               Evidencia detectada en tus sensores
             </div>
-            <h3 className="text-xl font-bold text-white">{coach.headline}</h3>
+            <h3 className="text-xl font-bold text-fg">{coach.headline}</h3>
             <div className="mt-4 space-y-3">
               {coach.reasons.map((r, i) => (
-                <div key={i} className="flex items-start gap-3 text-sm leading-relaxed text-slate-200">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
+                <div key={i} className="flex items-start gap-3 text-sm leading-relaxed text-fg-secondary">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
                   <span>{r}</span>
                 </div>
               ))}
