@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Project: Garmin Running Lab ("Cortex Run") v2.5
+  Architecture: Local-First Sports Science & Telemetry Observatory
+  Stack: React 19, TypeScript, Tailwind CSS v4, ECharts, Leaflet, Node.js 24 (HTTP/SSE), Python 3.12 (garminconnect)
+  Database: Local filesystem JSON and CSV under data/ (activities/, streams/, daily/, athlete/, history.csv, sync_state.json)
+  Primary Device: Garmin Forerunner 265
+  Language: es
+  All artifacts and commit descriptions must be written in Spanish (es).
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+rules:
+  proposal:
+    - Clearly state the problem, sports science or architectural motivation, and scope boundaries.
+    - Explicitly define what is out of scope.
+  specs:
+    - Use RFC 2119 keywords (SHALL, MUST, SHOULD).
+    - Provide testable WHEN/THEN scenarios for each requirement.
+    - Avoid internal implementation leakage in specs.
+  tasks:
+    - Group tasks by architectural layers (database, backend/analytics, frontend, tests).
+    - Include explicit verification tasks running npm test and npm run build.
+
+operations:
+  apply:
+    guidance:
+      - Always verify unit tests with npm test and frontend build with npm run build.
+      - Ensure local database compatibility and zero unnecessary Garmin API requests.
+  archive:
+    guidance:
+      - Summarize changes and verify main specs sync before closing change.

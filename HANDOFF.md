@@ -17,11 +17,13 @@
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
 * **Fecha de corte y última verificación:** `2026-11-09`
-* **Estado de la suite de pruebas:** ✅ **19 / 19 tests unitarios en verde (`npm test`)**
+* **Estado de la suite de pruebas:** ✅ **29 / 29 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
-  * `tests/gps-map-bounds.test.mjs`: 7 tests de coordenadas GPS en Leaflet/ECharts.
+  * `tests/gps-map-bounds.test.mjs`: 11 tests de coordenadas GPS, prevención de excepciones Leaflet y coloreado multicanal 1Hz (pulso, cadencia, potencia, ritmo, GCT, vert_ratio, elevación).
   * `tests/ai-canvas.test.mjs`: 5 tests del motor de Pizarra Dinámica IA (umbral, deuda de sueño, biomecánica Morin k_leg, Iso-HR 150 bpm y carga PMC).
-* **Estado del Frontend:** ✅ **Design System 3.0 (SPEC-06) compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 `@theme` OKLCH + Fuentes Variable Autoalojadas `@fontsource-variable` + Primitivos Radix Dialog accesibles + Librería UI `src/ui/` + Tema global ECharts `cortex-dark` con muestreo LTTB 1Hz + Teselas CartoDB Dark Matter + Anillo `@property` GPU). Bundle de aplicación reducido a `~70 KB` (`~21 KB` gzip).
+  * `tests/map-tiles.test.mjs`: 6 tests de resolución de capas cartográficas Leaflet (prevención de watermark CARTO, OSM Dark CSS, CARTO API Key, Esri Dark Gray, Satélite/Topo e instanciación Leaflet).
+* **Framework de Especificaciones:** ✅ **OpenSpec v1.16+ (`openspec/`)** configurado como metodología oficial de Spec-Driven Development con 8 capacidades modulares y 38 requisitos verificados en modo estricto (`npm run openspec -- validate --specs --strict`). Integración total con slash commands de Antigravity (`/opsx-*`) y Gemini CLI (`.gemini/`).
+* **Estado del Frontend:** ✅ **Design System 3.0 compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build` (React 19 + TypeScript + Tailwind CSS v4 `@theme` OKLCH + Fuentes Variable Autoalojadas `@fontsource-variable` + Primitivos Radix Dialog accesibles + Librería UI `src/ui/` + Tema global ECharts `cortex-dark` con muestreo LTTB 1Hz + Teselas CartoDB Dark Matter + Anillo `@property` GPU). Bundle de aplicación reducido a `~70 KB` (`~21 KB` gzip).
 * **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE) y soporte para actualización reactiva de la pizarra (`ai_canvas_updated`).
 * **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
   * `Garmin Running Lab.exe`: Lanza el servidor en segundo plano, comprueba el puerto 3333 y abre el navegador por defecto.
@@ -214,6 +216,69 @@
   * Suite de pruebas unitarias: **19 / 19 tests en verde (`npm test`)**.
   * Compilación de producción: **`npm run build` completado sin errores (28.28s)**.
   * Ejecutables Windows recompilados con `scripts/build-executables.bat`.
+
+### Hito 14: Diagnóstico y Resolución del Watermark "API KEY REQUIRED" en Mapas Oscuros (2026-11-09)
+* **Petición del usuario:** "Para los mapas me pone api key required en el modo oscuro, investiga el problema si encuentras solucion facil haz casos de pruebas unitarias para comprobar que funcione y si es por la naturaleza de la api que hemos elegido vamos a barajar opciones."
+* **Diagnóstico de causa raíz (Naturaleza del proveedor CARTO):**
+  * La capa oscura estaba configurada con el CDN de CARTO Basemaps (`https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png`).
+  * CARTO introdujo una política que exige API Key obligatoria en peticiones anónimas para frenar abusos.
+  * En lugar de rechazar con `401 Unauthorized` o `403 Forbidden` (lo que hubiera activado el evento `tileerror` de Leaflet hacia el fallback preparado), CARTO responde con **HTTP 200 OK** y estampa diagonalmente una marca de agua `"API KEY REQUIRED"` sobre la imagen de la tesela. Como el código HTTP es 200, Leaflet nunca ejecuta el fallback y el mapa queda cubierto de marcas de agua.
+* **Solución Implementada:**
+  1. **Módulo Desacoplado `src/lib/map-tile-provider.ts`:**
+     * **Zero-Auth por defecto (sin marcas de agua):** Utiliza de forma nativa OpenStreetMap (`tile.openstreetmap.org`) con la clase CSS `.osm-dark-tiles` (`invert(100%) hue-rotate(180deg) brightness(86%) contrast(96%) saturate(72%)`) ya definida en `src/index.css`. Cero registros, sin límites y con cobertura nativa hasta zoom 19.
+     * **Soporte opcional para CARTO con API Key:** Si el usuario suministra `VITE_CARTO_API_KEY` (disponible gratis para proyectos personales en `carto.com/basemaps/apikey/`), la URL se construye automáticamente con `?key=...`, restaurando la estética Dark Matter sin marcas de agua.
+     * **Soporte para Esri Dark Gray:** Alternativa raster nativa sin clave con `maxNativeZoom: 16`.
+  2. **Refactorización de `InteractiveRunMap.tsx`:** Delegación limpia y tipada a `resolveTileLayerConfig(mapStyle)`, eliminando lógica hardcodeada y dependencias de listeners `tileerror` ineficaces.
+  3. **Suite de Pruebas Unitarias (`tests/map-tiles.test.mjs`):**
+     * 6 nuevos tests exhaustivos que verifican: prevención activa del watermark de Carto en capa oscura por defecto, inyección de clave `?key=` cuando existe, descarte de claves vacías/blancas, compatibilidad con Esri Dark Gray, preservación de capas satélite y relieve, e instanciación sin errores en Leaflet.
+     * Total de la suite elevado a **25 / 25 tests pasando en verde**.
+  4. **Compilación de Producción:** Ejecutado `cmd /c "npm.cmd run build"` (`tsc -b && vite build`) completando al 100% sin advertencias ni errores.
+
+### Hito 15: Corrección Integral del Coloreado Biométrico GPS por Pulso, Cadencia, Potencia y Ritmo (2026-11-09)
+* **Petición del usuario:** "Tras el cambio no está funcionando el coloreado segun pulso o cadencia etc verifica procedimiento y arregla."
+* **Diagnóstico de causa raíz:**
+  1. En `server/data-repository.mjs` línea 402, `latestRunFull` tenía configurado `{ skipStreamChannels: true }`. Esto hacía que la actividad mostrada en la pantalla principal ("Hoy" / `CommandCenterView`) careciera de canales de telemetría a 1 Hz (`latest_run.stream` era `null`).
+  2. Al no existir canales (`lat`, `lon`, `hr_bpm`, `cadence_spm`), `InteractiveRunMap` caía de forma invariable en la ruta de contingencia (`fallbackCoords`), dibujando una única línea monocroma fija en color cian (`C.accent`) independientemente del botón seleccionado.
+  3. En actividades con streams crudos que no tenían precalculado `pace_sec_km`, no existía fallback derivando el ritmo desde `speed_mps`.
+  4. En `InteractiveRunMap`, no existía auto-recuperación asíncrona de telemetría si una vista pasaba un objeto de actividad parcial, y la pulsación de filtros reseteaba el encuadre espacial (`fitBounds`) molestando la inspección de curvas.
+* **Solución Implementada:**
+  1. **Repositorio de Datos:** Habilitado `skipStreamChannels: false` en `server/data-repository.mjs` para `latestRunFull`, enviando la telemetría 1 Hz en el bootstrap inicial.
+  2. **Motor de Extracción y Degradado ([geo-utils.ts](file:///g:/Mi%20unidad/Correr/src/lib/geo-utils.ts)):**
+     * Implementadas y exportadas las funciones puras `extractTelemetryTrackPoints` (con soporte para `hr`, `cadence`, `power`, `gct`, `vert_ratio`, `elevation` y derivación automática de `pace` desde `speed_mps`) e `interpolateHexColor` (gradiente continuo esmeralda -> cielo -> ámbar -> rosa).
+  3. **Componente [InteractiveRunMap.tsx](file:///g:/Mi%20unidad/Correr/src/components/InteractiveRunMap.tsx):**
+     * Auto-recuperación en segundo plano (`fetch('/api/v2/activity/:id')`) si la actividad carece de `stream.channels`.
+     * Control de estado autónomo reactivo (`internalColorMode`) y sincronización bidireccional de props.
+     * Preservación del zoom y posición del usuario al conmutar entre métricas (solo llama a `map.fitBounds` si cambia de actividad `activity_id`).
+  4. **Suite de Pruebas Unitarias (`tests/gps-map-bounds.test.mjs`):**
+     * 4 nuevos tests añadidos (tests 8, 9, 10 y 11) verificando la extracción de métricas, fallback de ritmo, gradiente de color cromático y presencia de telemetría 1 Hz en `getBootstrapV2()`. Total de la suite elevado a **29 / 29 tests en verde (`npm test`)**.
+  5. **Verificación:** `npm test` (29/29 verde) y `cmd /c "npm.cmd run build"` (0 errores).
+
+### Hito 14: Migración Integral al Framework OpenSpec — Spec-Driven Development (2026-11-09)
+* **Petición del usuario:** *"Vamos a mirgrar todo el projecto para usar un framework llamado open spec. https://github.com/Fission-AI/OpenSpec desde ahora en adelante vamos a usar esta metodologia, los archivos ya preecho .md vamos a qquitarlos o migrarlos."*
+* **Acciones y Solución Implementada:**
+  1. **Inicialización y Configuración de OpenSpec (`openspec/`):**
+     * Desplegado OpenSpec mediante `openspec init --tools antigravity,gemini --language es`.
+     * Creados e integrados los skills y workflows oficiales para Antigravity (`.agents/skills/openspec-*`, `.agents/workflows/opsx-*.md`) y Gemini CLI (`.gemini/commands/opsx/`, `.gemini/skills/`).
+     * Configurado `openspec/config.yaml` definiendo el contexto de Cortex Run v2.5 (Local-First, React 19, TypeScript, ECharts, Leaflet, Node 24 SSE, Python 3.12, Forerunner 265), reglas para propuestas/specs/tareas y directrices de aplicación/archivo.
+  2. **Migración Completa de las Especificaciones Preexistentes:**
+     * Se migraron de forma exhaustiva los 7 documentos legacy de `specs/00` a `specs/06` y `SPEC-GARMIN-DATA-ENGINE.md` hacia 8 especificaciones atómicas de capacidad según la sintaxis RFC 2119 en `openspec/specs/`:
+       * `openspec/specs/data-sync-pipeline/spec.md`: 4 requisitos (resolución en cascada de tokens OAuth, detección de huecos, telemetría 1 Hz profunda y emisión de eventos SSE).
+       * `openspec/specs/local-database/spec.md`: 6 requisitos (índice maestro, detalle atómico JSON, streams 1 Hz, snapshots diarios, serie temporal CSV y perfil de atleta).
+       * `openspec/specs/sports-science-analytics/spec.md`: 6 requisitos (Banister TRIMP/luTRIMP, Power RSS/rTSS, Banister PMC verdadero, ACWR desacoplado EWMA con Foster monotony/strain, Critical Speed CS/D' y Minetti GAP).
+       * `openspec/specs/autonomic-health-sleep/spec.md`: 6 requisitos (lnRMSSD con media 7d y CV, banda dinámica SWC individual, plano de fase autonómico 4Q, pendiente vagal nocturna 5 min, arquitectura de sueño/SRI y curva Body Battery).
+       * `openspec/specs/biomechanics-telemetry/spec.md`: 6 requisitos (rigidez k_leg/k_vert y F_max de Morin, optimización GCT/ratio vertical, detector de sobrezancada, dinámica estratificada por bandas de ritmo, durabilidad mecánica Q1 vs Q4 y Running Effectiveness).
+       * `openspec/specs/design-system-ui/spec.md`: 6 requisitos (sistema de tokens OKLCH, tipografía tabular variable, oscilógrafo 1 Hz sincronizado con mapa GPS y desbordamiento saneado, modales Radix UI accesibles, paleta Ctrl+K y reactividad SSE).
+       * `openspec/specs/workout-architect-bridge/spec.md`: 4 requisitos (calibración fisiológica de objetivos, flujo seguro de 2 pasos preview/create, programación en calendario Garmin y persistencia en biblioteca local).
+       * `openspec/specs/ai-whiteboard/spec.md`: 4 requisitos (generación de widgets ECharts dinámicos, validación de esquema en ai_whiteboard.json, notificación reactiva SSE y catálogo de plantillas analíticas).
+     * Eliminación de archivos legacy sustituidos: `specs/` (7 archivos) y `SPEC-GARMIN-DATA-ENGINE.md`.
+  3. **Actualización de Protocolos y Herramientas del Proyecto:**
+     * Actualizados `AGENTS.md`, `GEMINI.md`, `README.md` y `.agents/rules/garmin-database-protocol.md` referenciando el nuevo catálogo de capacidades `openspec/specs/`.
+     * Añadido script `"openspec": "npx --yes @fission-ai/openspec"` en `package.json`.
+  4. **Verificación y Calidad:**
+     * `npm run openspec -- validate --specs --strict`: **8 / 8 especificaciones aprobadas en modo estricto (0 errores)**.
+     * `npm run openspec -- doctor`: Raíz de OpenSpec validada y en perfecto estado.
+     * `npm test`: **29 / 29 tests unitarios aprobados al 100%**.
+     * `npm run build`: Compilación de producción `tsc -b && vite build` finalizada sin errores.
 
 ---
 

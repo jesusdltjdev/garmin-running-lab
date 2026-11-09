@@ -13,7 +13,7 @@ En este espacio de trabajo, la IA debe seguir estrictamente estas pautas en cada
    - `data/streams/{id}.json` (telemetría 1 Hz de 24 canales + polilínea GPS).
    - `data/daily/{YYYY-MM-DD}.json` y `data/history.csv` (biometría diaria v2 con curvas nocturnas HRV cada 5 min, hipnograma, Readiness, estrés, respiración y NEAT).
    - `data/athlete/profile.json`, `data/athlete/records.json`, `data/athlete/workouts.json` y `data/sync_state.json`.
-   - Especificaciones técnicas y fórmulas en `specs/00-MASTER-SDD-ROADMAP.md` .. `specs/04-SYSTEM-ARCHITECTURE-SPEC.md`.
+   - Especificaciones y capacidades en el framework OpenSpec: `openspec/specs/**/spec.md`.
 2. **Si todos los datos requeridos existen**, usarlos directamente sin llamar al MCP de Garmin (**Zero-MCP Redundancy**).
 3. **Si falta alguna carrera, stream 1 Hz o métrica diaria solicitada**:
    - Ejecutar `node scripts/sync-incremental.mjs [limit]` (o llamar al MCP de Garmin y ejecutar `node scripts/update-history.mjs YYYY-MM-DD`).

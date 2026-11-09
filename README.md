@@ -78,12 +78,35 @@ npm run build
 
 ---
 
-## 📐 Documentación Spec-Driven Development (`specs/`)
+## 📐 Framework OpenSpec (Spec-Driven Development)
 
-* [`specs/00-MASTER-SDD-ROADMAP.md`](./specs/00-MASTER-SDD-ROADMAP.md) — Hoja de ruta maestra y estado de hitos (v2.0 → v2.5).
-* [`specs/01-AUDIT-AND-API-CAPABILITIES.md`](./specs/01-AUDIT-AND-API-CAPABILITIES.md) — Auditoría y catálogo completo de capacidades de Garmin API + MCP.
-* [`specs/02-SPORTS-SCIENCE-ANALYTICS-SPEC.md`](./specs/02-SPORTS-SCIENCE-ANALYTICS-SPEC.md) — Fórmulas científicas exactas y referencias bibliográficas.
-* [`specs/03-UX-UI-DESIGN-SYSTEM-SPEC.md`](./specs/03-UX-UI-DESIGN-SYSTEM-SPEC.md) — Arquitectura base del observatorio interactivo.
-* [`specs/04-SYSTEM-ARCHITECTURE-SPEC.md`](./specs/04-SYSTEM-ARCHITECTURE-SPEC.md) — Contratos JSON/CSV Local-First, endpoints REST/SSE y puente MCP de entrenamientos.
-* [`specs/05-V2.5-APPLE-UX-BIOMECHANICS-ACTIONABLE-SPEC.md`](./specs/05-V2.5-APPLE-UX-BIOMECHANICS-ACTIONABLE-SPEC.md) — Estudio de demanda de corredores, métricas actuables, laboratorio de biomecánica 1 Hz y rediseño visual Cupertino Obsidian.
-* [`HANDOFF.md`](./HANDOFF.md) — Guía rápida de estado y continuidad para agentes de IA en Antigravity.
+El proyecto utiliza el framework oficial **[OpenSpec](https://github.com/Fission-AI/OpenSpec)** (`openspec/`) para regir toda evolución arquitectónica y de software mediante especificaciones formales y contratos verificables (`RFC 2119`):
+
+### Catálogo de Capacidades del Sistema (`openspec/specs/`)
+* [`openspec/specs/data-sync-pipeline/spec.md`](./openspec/specs/data-sync-pipeline/spec.md) — Ingesta incremental, detección de huecos, watermarking y puente OAuth Garmin MCP.
+* [`openspec/specs/local-database/spec.md`](./openspec/specs/local-database/spec.md) — Base de datos local desacoplada JSON/CSV (actividades atómicas, streams 1 Hz, salud diaria, perfil de atleta).
+* [`openspec/specs/sports-science-analytics/spec.md`](./openspec/specs/sports-science-analytics/spec.md) — Ecuaciones científicas deterministas (Banister PMC, TRIMP/luTRIMP, rTSS/RSS, ACWR desacoplado, Critical Speed CS/D', Minetti GAP).
+* [`openspec/specs/autonomic-health-sleep/spec.md`](./openspec/specs/autonomic-health-sleep/spec.md) — Fisiología del SNA (lnRMSSD, CV, banda dinámica SWC, plano de 4 cuadrantes, pendiente vagal nocturna 5 min, SRI de sueño).
+* [`openspec/specs/biomechanics-telemetry/spec.md`](./openspec/specs/biomechanics-telemetry/spec.md) — Dinámica de carrera 1 Hz, modelo masa-resorte de Morin (k_leg, k_vert), GCT, ratio vertical, detector de sobrezancada y durabilidad Q1 vs Q4.
+* [`openspec/specs/design-system-ui/spec.md`](./openspec/specs/design-system-ui/spec.md) — Design System 3.0 (tokens semánticos OKLCH, tipografía tabular variable, oscilógrafo 1 Hz enlazado con mapas GPS, modales Radix UI accesibles y Ctrl+K).
+* [`openspec/specs/workout-architect-bridge/spec.md`](./openspec/specs/workout-architect-bridge/spec.md) — Calibración fisiológica, flujo seguro de 2 pasos (preview/create) y programación en el reloj Forerunner 265.
+* [`openspec/specs/ai-whiteboard/spec.md`](./openspec/specs/ai-whiteboard/spec.md) — Pizarra analítica dinámica in-situ con generación de widgets ECharts y reactividad SSE instantánea.
+
+### Flujo de Trabajo OpenSpec CLI & Slash Commands
+```bash
+# Validar todas las especificaciones y contratos
+npm run openspec -- validate --specs --strict
+
+# Listar especificaciones activas y número de requisitos
+npm run openspec -- list --specs
+
+# Panel interactivo dashboard de especificaciones
+npm run openspec -- view
+```
+
+Comandos disponibles para asistentes IA (Antigravity & Gemini CLI):
+* `/opsx-propose "idea o cambio"`: Propone un cambio estructurado (`proposal.md`, `specs/`, `tasks.md`).
+* `/opsx-apply [cambio]`: Implementa las tareas guiándose por las especificaciones.
+* `/opsx-archive [cambio]`: Archiva el cambio e integra los deltas en las especificaciones maestras (`openspec/specs/`).
+
+* [`HANDOFF.md`](./HANDOFF.md) — Guía rápida de estado, histórico de hitos y continuidad para agentes de IA.

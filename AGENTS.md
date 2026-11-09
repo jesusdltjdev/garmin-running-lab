@@ -26,7 +26,7 @@ Toda solicitud, pregunta, análisis o reporte del usuario **debe consultar prime
 * **Perfil fisiológico y umbrales del atleta (`LTHR`, `LTP`, `rFTP`, `VO2max`, `Load Focus` 4 semanas, dispositivo primario):** `data/athlete/profile.json`
 * **Récords personales e historial de workouts:** `data/athlete/records.json` y `data/athlete/workouts.json`
 * **Marcas de agua y punteros de sincronización:** `data/sync_state.json`
-* **Especificaciones científicas y de arquitectura (SDD):** `specs/00-MASTER-SDD-ROADMAP.md` .. `specs/04-SYSTEM-ARCHITECTURE-SPEC.md` y `HANDOFF.md`
+* **Especificaciones de capacidades OpenSpec (`openspec/`):** `openspec/specs/**/spec.md`, configuración `openspec/config.yaml` y `HANDOFF.md`
 
 ---
 
