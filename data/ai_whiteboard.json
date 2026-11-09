@@ -1,6 +1,6 @@
 {
   "version": "2.5.0-beta",
-  "last_updated": "2026-11-05T18:49:11.400Z",
+  "last_updated": "2026-11-09T18:42:47.670Z",
   "query": "¿Tengo sobrezancada o pérdida de rigidez elástica (k_leg) a ritmos rápidos?",
   "source": "Cortex AI Running Engine · Modelo Masa-Resorte de Morin (2005) & Sensores 1Hz",
   "status_badge": "Sobrezancada: RIESGO BAJO · Retorno Elástico Eficiente",
