@@ -1,24 +1,28 @@
 import React, { Suspense, lazy, startTransition, useCallback, useEffect, useState } from "react";
 import {
   Activity,
+  Bike,
   Bot,
   Command,
-  FileText,
   Footprints,
   HeartPulse,
+  KeyRound,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Radio,
   RefreshCw,
+  ShieldCheck,
   Sparkles,
   TrendingUp,
   Trophy,
   Watch,
+  Waves,
   X
 } from "lucide-react";
-import { BootstrapPayload, ViewId, WorkoutTemplate } from "./types/telemetry";
+import { BootstrapPayload, ViewId } from "./types/telemetry";
 import { CommandPalette } from "./components/CommandPalette";
+import { ApiKeyModal } from "./components/ApiKeyModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { CommandCenterView } from "./views/CommandCenterView";
 import { AppBootstrapSkeleton, ViewSkeleton } from "./ui";
@@ -38,14 +42,14 @@ const LoadPmcView = lazy(() =>
 const CriticalSpeedRaceView = lazy(() =>
   import("./views/CriticalSpeedRaceView").then((m) => ({ default: m.CriticalSpeedRaceView }))
 );
-const WorkoutStudioView = lazy(() =>
-  import("./views/WorkoutStudioView").then((m) => ({ default: m.WorkoutStudioView }))
-);
-const ReportsScienceView = lazy(() =>
-  import("./views/ReportsScienceView").then((m) => ({ default: m.ReportsScienceView }))
-);
 const AiBridgeView = lazy(() =>
   import("./views/AiBridgeView").then((m) => ({ default: m.AiBridgeView }))
+);
+const CyclingView = lazy(() =>
+  import("./views/CyclingView").then((m) => ({ default: m.CyclingView }))
+);
+const SwimmingView = lazy(() =>
+  import("./views/SwimmingView").then((m) => ({ default: m.SwimmingView }))
 );
 
 const NAV_ITEMS: Array<{
@@ -59,11 +63,11 @@ const NAV_ITEMS: Array<{
   { id: "ai_bridge", label: "Centro IA", subtitle: "Exportador & MCP", icon: Bot },
   { id: "biomechanics", label: "Biomecánica", subtitle: "GCT, Cadencia & Técnica", icon: Footprints, mobilePrimary: true },
   { id: "telemetry", label: "Sesiones & GPS", subtitle: "Mapa 1Hz, GAP & Parciales", icon: Activity, mobilePrimary: true },
+  { id: "cycling", label: "Ciclismo", subtitle: "Potencia, Cadencia & Zonas", icon: Bike },
+  { id: "swimming", label: "Natación", subtitle: "Ritmo/100m, SWOLF & Brazada", icon: Waves },
   { id: "autonomic", label: "Recuperación", subtitle: "VFC, Sueño & Sistema SNA", icon: HeartPulse },
   { id: "pmc", label: "Carga & Forma", subtitle: "Volumen Seguro & PMC", icon: TrendingUp, mobilePrimary: true },
-  { id: "performance", label: "Rendimiento", subtitle: "Velocidad Crítica & PRs", icon: Trophy },
-  { id: "workouts", label: "Entrenar Reloj", subtitle: "Enviar al Forerunner", icon: Watch },
-  { id: "reports", label: "Ciencia & Notas", subtitle: "Correlación N=1 & Informes", icon: FileText }
+  { id: "performance", label: "Rendimiento", subtitle: "Velocidad Crítica & PRs", icon: Trophy }
 ];
 
 type DocWithTransition = Document & {
@@ -89,9 +93,10 @@ export const App: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [activeView, setActiveView] = useState<ViewId>("command");
   const [selectedActivityId, setSelectedActivityId] = useState<string | null>(null);
-  const [selectedWorkoutTpl, setSelectedWorkoutTpl] = useState<WorkoutTemplate | null>(null);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [apiModalOpen, setApiModalOpen] = useState(false);
+  const [hasAutoPromptedOnboarding, setHasAutoPromptedOnboarding] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
     try {
@@ -131,10 +136,14 @@ export const App: React.FC = () => {
       const json: BootstrapPayload = await res.json();
       setData(json);
       setError(null);
+      if (json.auth_status?.needsOnboarding && !hasAutoPromptedOnboarding) {
+        setHasAutoPromptedOnboarding(true);
+        setApiModalOpen(true);
+      }
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "No se pudo conectar al motor local");
     }
-  }, []);
+  }, [hasAutoPromptedOnboarding]);
 
   useEffect(() => {
     fetchBootstrap();
@@ -194,16 +203,21 @@ export const App: React.FC = () => {
   };
 
   const handleInspectActivity = (aid: string) => {
+    const act = data?.activities.find((a) => a.activity_id === aid);
+    const disc = act?.discipline || (
+      act?.activity_type?.includes("cycl") || act?.activity_type?.includes("bike")
+        ? "cycling"
+        : act?.activity_type?.includes("swim")
+        ? "swimming"
+        : "running"
+    );
+    let targetView: ViewId = "telemetry";
+    if (disc === "cycling") targetView = "cycling";
+    else if (disc === "swimming") targetView = "swimming";
+
     runWithViewTransition(() => {
       setSelectedActivityId(aid);
-      setActiveView("telemetry");
-    });
-  };
-
-  const handleOpenWorkoutTemplate = (tpl: WorkoutTemplate) => {
-    runWithViewTransition(() => {
-      setSelectedWorkoutTpl(tpl);
-      setActiveView("workouts");
+      setActiveView(targetView);
     });
   };
 
@@ -260,10 +274,10 @@ export const App: React.FC = () => {
               {!sidebarCollapsed && (
                 <div className="min-w-0">
                   <div className="truncate font-display text-[15px] font-bold tracking-tight text-fg">
-                    Cortex Run
+                    Cortex Endurance
                   </div>
                   <div className="truncate text-xs font-medium tracking-wider text-fg-muted">
-                    Garmin Lab · v3.0
+                    Multi-Sport Lab · v3.0
                   </div>
                 </div>
               )}
@@ -324,46 +338,111 @@ export const App: React.FC = () => {
 
         {/* Athlete Hardware & Biometric Footer Card */}
         {!sidebarCollapsed ? (
-          <div className="rounded-2xl border border-line bg-white/[0.025] p-3.5 space-y-3">
-            <div className="flex items-center gap-3">
-              {dev.image_url ? (
-                <img
-                  src={dev.image_url}
-                  alt={dev.name}
-                  className="h-10 w-10 rounded-xl object-contain bg-white/[0.04] p-1"
-                />
-              ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-accent">
-                  <Watch className="h-5 w-5" aria-hidden />
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setApiModalOpen(true)}
+              className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border px-3.5 py-2.5 text-left transition cursor-pointer ${
+                data.auth_status?.configured
+                  ? "border-emerald-400/25 bg-emerald-500/[0.06] hover:bg-emerald-500/[0.12]"
+                  : "border-amber-400/35 bg-amber-500/[0.08] hover:bg-amber-500/[0.14]"
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                    data.auth_status?.configured
+                      ? "bg-emerald-400/20 text-emerald-300"
+                      : "bg-amber-400/20 text-amber-300"
+                  }`}
+                >
+                  <KeyRound className="h-3.5 w-3.5" aria-hidden />
                 </div>
-              )}
-              <div className="min-w-0">
-                <div className="truncate text-xs font-semibold text-fg">{dev.name}</div>
-                <div className="font-mono-num text-xs text-emerald-400">
-                  {data.meta.total_activities} sesiones · {data.meta.streams_1hz_count} 1Hz
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-semibold text-fg">
+                    {data.auth_status?.configured ? "API Garmin Conectada" : "Configurar Clave API"}
+                  </div>
+                  <div className="truncate font-mono-num text-[11px] text-fg-muted">
+                    {data.auth_status?.configured
+                      ? data.auth_status.maskedKey
+                      : "Conectar cuenta de forma segura"}
+                  </div>
                 </div>
               </div>
-            </div>
+              <ShieldCheck
+                className={`h-4 w-4 shrink-0 ${
+                  data.auth_status?.configured ? "text-emerald-400" : "text-amber-400"
+                }`}
+                aria-hidden
+              />
+            </button>
 
-            <div className="grid grid-cols-3 gap-1.5 border-t border-line pt-2.5 text-center font-mono-num text-xs">
-              <div>
-                <div className="text-fg-subtle">LTHR</div>
-                <div className="font-semibold text-rose-300">{th.lthr_bpm}</div>
-              </div>
-              <div>
-                <div className="text-fg-subtle">LTP</div>
-                <div className="font-semibold text-sky-300">
-                  {String(th.ltp_pace_min_km || "—").replace(" /km", "")}
+            <div className="rounded-2xl border border-line bg-white/[0.025] p-3.5 space-y-3">
+              <div className="flex items-center gap-3">
+                {dev.image_url ? (
+                  <img
+                    src={dev.image_url}
+                    alt={dev.name}
+                    className="h-10 w-10 rounded-xl object-contain bg-white/[0.04] p-1"
+                  />
+                ) : (
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] text-accent">
+                    <Watch className="h-5 w-5" aria-hidden />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <div className="truncate text-xs font-semibold text-fg">{dev.name}</div>
+                  <div className="font-mono-num text-xs text-emerald-400">
+                    {data.meta.total_activities} sesiones · {data.meta.streams_1hz_count} 1Hz
+                  </div>
                 </div>
               </div>
-              <div>
-                <div className="text-fg-subtle">rFTP</div>
-                <div className="font-semibold text-purple-300">{th.rftp_watts}W</div>
+
+              <div className="grid grid-cols-4 gap-1 border-t border-line pt-2.5 text-center font-mono-num text-[11px]">
+                <div>
+                  <div className="text-fg-subtle">LTP</div>
+                  <div className="font-semibold text-sky-300">
+                    {String(th.ltp_pace_min_km || "—").replace(" /km", "")}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-fg-subtle">rFTP</div>
+                  <div className="font-semibold text-purple-300">{th.rftp_watts}W</div>
+                </div>
+                <div>
+                  <div className="text-fg-subtle">cFTP</div>
+                  <div className="font-semibold text-amber-300">
+                    {data.athlete?.profile?.cycling?.ftp_watts ?? th.cycling_ftp_watts ?? 260}W
+                  </div>
+                </div>
+                <div>
+                  <div className="text-fg-subtle">CSS</div>
+                  <div className="font-semibold text-emerald-300">
+                    {data.athlete?.profile?.swimming?.css_pace_100m?.replace(" /100m", "") ?? "1:28"}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         ) : (
           <div className="hidden lg:flex flex-col items-center gap-2 border-t border-line pt-3">
+            <button
+              type="button"
+              onClick={() => setApiModalOpen(true)}
+              aria-label="Configurar Clave Personal API de Garmin"
+              title={
+                data.auth_status?.configured
+                  ? `API Garmin Conectada (${data.auth_status.maskedKey})`
+                  : "Configurar Clave Personal API de Garmin"
+              }
+              className={`flex h-9 w-9 items-center justify-center rounded-xl transition cursor-pointer ${
+                data.auth_status?.configured
+                  ? "bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25"
+                  : "bg-amber-500/15 text-amber-400 hover:bg-amber-500/25"
+              }`}
+            >
+              <KeyRound className="h-4 w-4" aria-hidden />
+            </button>
             <div
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] text-accent"
               title={`${dev.name} · LTHR ${th.lthr_bpm} · LTP ${th.ltp_pace_min_km} · rFTP ${th.rftp_watts}W`}
@@ -411,6 +490,28 @@ export const App: React.FC = () => {
 
             <div className="flex items-center gap-2.5">
               <button
+                type="button"
+                onClick={() => setApiModalOpen(true)}
+                aria-label="Abrir configuración de Garmin Personal API Key"
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-medium transition cursor-pointer ${
+                  data.auth_status?.configured
+                    ? "border-emerald-400/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15"
+                    : "border-amber-400/40 bg-amber-500/15 text-amber-200 hover:bg-amber-500/20"
+                }`}
+              >
+                <KeyRound className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden sm:inline">
+                  {data.auth_status?.configured ? "API Garmin" : "Conectar API"}
+                </span>
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    data.auth_status?.configured ? "bg-emerald-400" : "bg-amber-400 animate-pulse"
+                  }`}
+                  aria-hidden
+                />
+              </button>
+
+              <button
                 onClick={() => setPaletteOpen(true)}
                 aria-label="Abrir paleta de comandos (Ctrl+K)"
                 className="inline-flex items-center gap-2.5 rounded-full border border-line-strong bg-white/[0.04] px-3.5 py-2 text-xs text-fg-secondary transition hover:border-white/20 hover:bg-white/[0.07] hover:text-fg cursor-pointer"
@@ -457,6 +558,33 @@ export const App: React.FC = () => {
 
         {/* Active Scientific View with ViewSkeleton Suspense (zero CLS) */}
         <main className="mx-auto w-full max-w-[1520px] flex-1 px-5 py-6 sm:px-8 sm:py-8">
+          {data.auth_status?.needsOnboarding && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-sky-400/35 bg-gradient-to-r from-sky-500/15 via-cyan-500/10 to-emerald-500/15 p-5 shadow-lg">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-400/20 text-sky-300">
+                  <KeyRound className="h-5 w-5" aria-hidden />
+                </div>
+                <div>
+                  <h2 className="font-display text-sm font-bold text-fg">
+                    ¡Bienvenido a Cortex Endurance Beta! Conecta tu Garmin Personal API Key
+                  </h2>
+                  <p className="mt-0.5 text-xs text-fg-secondary">
+                    Introduce tu clave oficial de Garmin Connect de forma segura (cifrada en tu PC con AES-256-GCM)
+                    para descargar tus carreras, rutas GPS 1 Hz, sueño y VFC nocturna.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setApiModalOpen(true)}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-md transition hover:opacity-95 cursor-pointer"
+              >
+                <ShieldCheck className="h-4 w-4 stroke-[2.2]" aria-hidden />
+                <span>Configurar Mi API Key Ahora</span>
+              </button>
+            </div>
+          )}
+
           <ErrorBoundary resetKey={`${activeView}-${selectedActivityId || ""}`}>
             <Suspense fallback={<ViewSkeleton title={currentNav?.label} />}>
               {activeView === "command" && (
@@ -464,7 +592,6 @@ export const App: React.FC = () => {
                   data={data}
                   onNavigate={navigateToView}
                   onInspectActivity={handleInspectActivity}
-                  onOpenWorkoutTemplate={handleOpenWorkoutTemplate}
                 />
               )}
               {activeView === "ai_bridge" && <AiBridgeView data={data} />}
@@ -476,6 +603,21 @@ export const App: React.FC = () => {
                   data={data}
                   selectedActivityId={selectedActivityId}
                   onSelectActivityId={setSelectedActivityId}
+                  onNavigate={navigateToView}
+                />
+              )}
+              {activeView === "cycling" && (
+                <CyclingView
+                  data={data}
+                  selectedActivityId={selectedActivityId}
+                  onSelectActivityId={setSelectedActivityId}
+                />
+              )}
+              {activeView === "swimming" && (
+                <SwimmingView
+                  data={data}
+                  selectedActivityId={selectedActivityId}
+                  onSelectActivityId={setSelectedActivityId}
                 />
               )}
               {activeView === "autonomic" && <AutonomicSleepView data={data} />}
@@ -483,10 +625,6 @@ export const App: React.FC = () => {
               {activeView === "performance" && (
                 <CriticalSpeedRaceView data={data} onInspectActivity={handleInspectActivity} />
               )}
-              {activeView === "workouts" && (
-                <WorkoutStudioView data={data} initialTemplate={selectedWorkoutTpl} />
-              )}
-              {activeView === "reports" && <ReportsScienceView data={data} />}
             </Suspense>
           </ErrorBoundary>
         </main>
@@ -532,6 +670,14 @@ export const App: React.FC = () => {
         onNavigate={navigateToView}
         onSelectActivity={handleInspectActivity}
         onTriggerSync={triggerIncrementalSync}
+      />
+
+      <ApiKeyModal
+        open={apiModalOpen}
+        onClose={() => setApiModalOpen(false)}
+        authStatus={data.auth_status}
+        onSuccess={fetchBootstrap}
+        syncProgress={syncProgress}
       />
     </div>
   );

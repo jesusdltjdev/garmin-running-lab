@@ -10,27 +10,32 @@ import {
   Timer,
   Zap
 } from "lucide-react";
-import { ActivityFullDetail, BootstrapPayload } from "../types/telemetry";
+import { ActivityFullDetail, BootstrapPayload, ViewId } from "../types/telemetry";
 import { formatDateEs, formatDurationSec, formatSecToPace, formatSportLabel } from "../lib/formatters";
 import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
+import { hasValidGpsTrack } from "../lib/geo-utils";
 import { EChartBox } from "../components/EChartBox";
 import { FullscreenModal } from "../components/FullscreenModal";
 import { C } from "../design/tokens";
-import { Card, SegmentedControl, Skeleton, StatTile, StatusPill } from "../ui";
+import { DisciplineSelector } from "../components/DisciplineSelector";
+import { DisciplineFilter, matchesDiscipline, resolveDiscipline } from "../lib/discipline";
+import { Card, Skeleton, StatTile, StatusPill } from "../ui";
 
 interface TelemetryLabViewProps {
   data: BootstrapPayload;
   selectedActivityId: string | null;
   onSelectActivityId: (id: string) => void;
+  onNavigate?: (view: ViewId) => void;
 }
 
 export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
   data,
   selectedActivityId,
-  onSelectActivityId
+  onSelectActivityId,
+  onNavigate
 }) => {
   const [search, setSearch] = useState("");
-  const [sportFilter, setSportFilter] = useState<"all" | "running" | "other">("running");
+  const [sportFilter, setSportFilter] = useState<DisciplineFilter>("running");
   const [detail, setDetail] = useState<ActivityFullDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [colorMode, setColorMode] = useState<MapColorMode>("pace");
@@ -40,9 +45,9 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
 
   const activeId = useMemo(() => {
     if (selectedActivityId) return selectedActivityId;
-    const firstRun = data.activities.find((a) => a.activity_type.includes("run") && a.distance_km > 0.5);
+    const firstRun = data.activities.find((a) => matchesDiscipline(a, sportFilter) && a.distance_km > 0.5);
     return firstRun?.activity_id || data.activities[0]?.activity_id || "";
-  }, [selectedActivityId, data.activities]);
+  }, [selectedActivityId, data.activities, sportFilter]);
 
   useEffect(() => {
     if (!activeId) return;
@@ -67,8 +72,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
 
   const filteredActivities = useMemo(() => {
     return data.activities.filter((a) => {
-      if (sportFilter === "running" && !a.activity_type.includes("run")) return false;
-      if (sportFilter === "other" && a.activity_type.includes("run")) return false;
+      if (!matchesDiscipline(a, sportFilter)) return false;
       if (!search.trim()) return true;
       const q = search.toLowerCase();
       return (a.name || "").toLowerCase().includes(q) || (a.date || "").includes(q);
@@ -375,17 +379,7 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
           <h2 className="text-xs font-semibold uppercase tracking-wider text-fg-secondary">
             Sesiones ({filteredActivities.length})
           </h2>
-          <SegmentedControl
-            ariaLabel="Filtro de deporte"
-            size="sm"
-            value={sportFilter}
-            onChange={setSportFilter}
-            options={[
-              { value: "running", label: "Correr" },
-              { value: "all", label: "Todo" },
-              { value: "other", label: "Cross" }
-            ]}
-          />
+          <DisciplineSelector value={sportFilter} onChange={setSportFilter} />
         </div>
 
         <div className="relative mt-3.5">
@@ -468,50 +462,108 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
                   </h2>
                 </div>
 
-                {th && (
-                  <div className="flex items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-2.5 text-xs">
-                    <CloudSun className="h-4 w-4 text-amber-300" aria-hidden />
-                    <div>
-                      <div className="font-mono-num font-semibold text-fg">
-                        {th.temp_c}°C · Rocío {th.dew_point_c}°C · HR {th.humidity_pct ?? "—"}%
-                      </div>
-                      <div className="text-xs text-amber-200/90">
-                        {th.stress_band}{" "}
-                        {th.ideal_12c_pace_min_km ? `(Equiv. 12°C: ${th.ideal_12c_pace_min_km})` : ""}
+                <div className="flex flex-wrap items-center gap-3">
+                  {onNavigate && resolveDiscipline(detail) === "cycling" && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate("cycling")}
+                      className="rounded-full bg-fg px-4 py-2 text-xs font-bold text-canvas transition hover:opacity-90 cursor-pointer"
+                    >
+                      Abrir en Laboratorio de Ciclismo →
+                    </button>
+                  )}
+                  {onNavigate && resolveDiscipline(detail) === "swimming" && (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate("swimming")}
+                      className="rounded-full bg-fg px-4 py-2 text-xs font-bold text-canvas transition hover:opacity-90 cursor-pointer"
+                    >
+                      Abrir en Laboratorio de Natación →
+                    </button>
+                  )}
+                  {th && (
+                    <div className="flex items-center gap-3 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-2.5 text-xs">
+                      <CloudSun className="h-4 w-4 text-amber-300" aria-hidden />
+                      <div>
+                        <div className="font-mono-num font-semibold text-fg">
+                          {th.temp_c}°C · Rocío {th.dew_point_c}°C · HR {th.humidity_pct ?? "—"}%
+                        </div>
+                        <div className="text-xs text-amber-200/90">
+                          {th.stress_band}{" "}
+                          {th.ideal_12c_pace_min_km ? `(Equiv. 12°C: ${th.ideal_12c_pace_min_km})` : ""}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatTile
                   label="Distancia & Duración"
-                  value={Number(detail.distance_km ?? (detail.distance_meters || 0) / 1000).toFixed(2)}
-                  unit="km"
+                  value={
+                    resolveDiscipline(detail) === "swimming"
+                      ? `${Math.round(detail.distance_meters || (detail.distance_km || 0) * 1000)}`
+                      : Number(detail.distance_km ?? (detail.distance_meters || 0) / 1000).toFixed(2)
+                  }
+                  unit={resolveDiscipline(detail) === "swimming" ? "m" : "km"}
                   subtitle={`Tiempo: ${formatDurationSec(detail.duration_seconds)}`}
                   tone="accent"
                 />
-                <StatTile
-                  label="Ritmo Real & GAP"
-                  value={detail.avg_pace || "—"}
-                  subtitle={`GAP llano: ${detail.avg_gap_pace || detail.avg_pace || "—"}`}
-                  tone="recovery"
-                />
+                {resolveDiscipline(detail) === "cycling" ? (
+                  <StatTile
+                    label="Velocidad & Cadencia"
+                    value={
+                      detail.cycling_metrics?.speed_kmh
+                        ? `${detail.cycling_metrics.speed_kmh.toFixed(1)}`
+                        : detail.avg_speed_mps
+                        ? `${(detail.avg_speed_mps * 3.6).toFixed(1)}`
+                        : "—"
+                    }
+                    unit="km/h"
+                    subtitle={`Cadencia: ${detail.cycling_metrics?.avg_cadence_rpm ?? "—"} rpm · IF ${
+                      detail.cycling_metrics?.intensity_factor?.toFixed(2) ?? "—"
+                    }`}
+                    tone="recovery"
+                  />
+                ) : resolveDiscipline(detail) === "swimming" ? (
+                  <StatTile
+                    label="Ritmo /100m & SWOLF"
+                    value={detail.swimming_metrics?.avg_pace_100m || detail.avg_pace || "—"}
+                    subtitle={`SWOLF: ${detail.swimming_metrics?.average_swolf ?? "—"} · DPS ${
+                      detail.swimming_metrics?.distance_per_stroke_m?.toFixed(2) ?? "—"
+                    } m`}
+                    tone="recovery"
+                  />
+                ) : (
+                  <StatTile
+                    label="Ritmo Real & GAP"
+                    value={detail.avg_pace || "—"}
+                    subtitle={`GAP llano: ${detail.avg_gap_pace || detail.avg_pace || "—"}`}
+                    tone="recovery"
+                  />
+                )}
                 <StatTile
                   label="Pulso & Potencia"
                   value={detail.avg_heart_rate ? `${detail.avg_heart_rate}` : "—"}
                   unit={detail.avg_heart_rate ? "bpm" : undefined}
                   subtitle={`Máx ${detail.max_heart_rate || "—"} · ${
-                    detail.avg_power
-                      ? `${detail.avg_power}W (NP ${detail.normalised_power || detail.avg_power}W)`
+                    detail.avg_power || detail.cycling_metrics?.avg_power_w
+                      ? `${detail.avg_power ?? detail.cycling_metrics?.avg_power_w}W (NP ${
+                          detail.normalised_power ?? detail.cycling_metrics?.normalized_power_w ?? detail.avg_power
+                        }W)`
                       : "Sin potencia"
                   }`}
                   tone="strain"
                 />
                 <StatTile
                   label="Carga & Desnivel"
-                  value={`${detail.loads?.unified_tss ?? "—"}`}
+                  value={`${
+                    detail.loads?.unified_tss ??
+                    detail.cycling_metrics?.training_stress_score ??
+                    detail.swimming_metrics?.s_tss ??
+                    "—"
+                  }`}
                   unit="TSS"
                   subtitle={`+${Math.round(detail.elevation_gain_meters || 0)} m · TRIMP ${detail.loads?.banister_trimp}`}
                   tone="threshold"
@@ -520,40 +572,42 @@ export const TelemetryLabView: React.FC<TelemetryLabViewProps> = ({
             </Card>
 
             {/* GPS Interactive Map + Synchronized 1Hz Multi-Channel Oscilloscope */}
-            <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
-              <div className="obs-card p-6 lg:col-span-5 flex flex-col justify-between">
-                <div className="mb-3">
-                  <h3 className="text-base font-bold text-white">Ruta GPS & Biomecánica Espacial</h3>
-                  <p className="text-xs text-slate-400">
-                    Colorea por ritmo, pulso, potencia o GCT · Pulsa Ampliar para vista teatro
-                  </p>
-                </div>
+            {(hasValidGpsTrack(detail) || streamChartOption) && (
+              <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
+                {hasValidGpsTrack(detail) && (
+                  <div className="obs-card p-6 lg:col-span-5 flex flex-col justify-between">
+                    <div className="mb-3">
+                      <h3 className="text-base font-bold text-white">Ruta GPS & Biomecánica Espacial</h3>
+                      <p className="text-xs text-slate-400">
+                        Colorea por ritmo, pulso, potencia o GCT · Pulsa Ampliar para vista teatro
+                      </p>
+                    </div>
 
-                <InteractiveRunMap
-                  activity={detail}
-                  colorMode={colorMode}
-                  onColorModeChange={setColorMode}
-                  hoverSampleIndex={hoverIdx}
-                />
-              </div>
+                    <InteractiveRunMap
+                      activity={detail}
+                      colorMode={colorMode}
+                      onColorModeChange={setColorMode}
+                      hoverSampleIndex={hoverIdx}
+                    />
+                  </div>
+                )}
 
-              <div className="obs-card p-6 lg:col-span-7">
-                {streamChartOption ? (
-                  <EChartBox
-                    option={streamChartOption}
-                    height={395}
-                    onAxisHoverIndex={setHoverIdx}
-                    title="Osciloscopio Multicanal 1Hz + Reserva D'bal"
-                    subtitle={`${detail.stream?.sample_count.toLocaleString("es-ES")} muestras sincronizadas con el mapa GPS`}
-                    actionableTip="Usa la rueda del ratón para hacer zoom sobre cualquier intervalo: vigila si el GCT (línea ámbar) sube cuando el tanque anaeróbico D'bal (verde) cae."
-                  />
-                ) : (
-                  <div className="flex h-[395px] items-center justify-center rounded-2xl border border-white/[0.07] bg-white/[0.02] text-xs text-slate-400">
-                    Sin stream 1Hz almacenado para esta sesión histórica; revisa abajo los parciales ajustados por pendiente (GAP).
+                {streamChartOption && (
+                  <div className={`obs-card p-6 ${hasValidGpsTrack(detail) ? "lg:col-span-7" : "lg:col-span-12"}`}>
+                    <EChartBox
+                      option={streamChartOption}
+                      height={395}
+                      onAxisHoverIndex={setHoverIdx}
+                      title="Osciloscopio Multicanal 1Hz + Reserva D'bal"
+                      subtitle={`${detail.stream?.sample_count.toLocaleString("es-ES")} muestras${
+                        hasValidGpsTrack(detail) ? " sincronizadas con el mapa GPS" : ""
+                      }`}
+                      actionableTip="Usa la rueda del ratón para hacer zoom sobre cualquier intervalo: vigila si el GCT (línea ámbar) sube cuando el tanque anaeróbico D'bal (verde) cae."
+                    />
                   </div>
                 )}
               </div>
-            </div>
+            )}
 
             {/* Morin Spring-Mass Biomechanics + Work-Indexed Durability Q1..Q4 */}
             {sm && (

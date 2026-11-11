@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const dataDir = path.join(rootDir, "data");
 const dailyDir = path.join(dataDir, "daily");
+const activitiesDir = path.join(dataDir, "activities");
 const historyCsvPath = path.join(dataDir, "history.csv");
 
 const CSV_HEADERS = [
@@ -25,8 +26,62 @@ const CSV_HEADERS = [
   "stress_avg",
   "steps",
   "vo2_max",
-  "traffic_light"
+  "traffic_light",
+  "running_tss",
+  "running_km",
+  "cycling_tss",
+  "cycling_km",
+  "swimming_tss",
+  "swimming_km"
 ];
+
+function loadActivityDailyAggregates() {
+  const indexPath = path.join(activitiesDir, "_index.json");
+  if (!fs.existsSync(indexPath)) return new Map();
+  try {
+    const activities = JSON.parse(fs.readFileSync(indexPath, "utf-8"));
+    const byDate = new Map();
+    for (const act of activities) {
+      const nameStr = String(act.name || act.activityName || "").toLowerCase();
+      if (nameStr.includes("myfitnesspal")) continue;
+      const d = String(act.start_time || "").slice(0, 10);
+      if (!d || d.length !== 10) continue;
+      if (!byDate.has(d)) {
+        byDate.set(d, {
+          running_tss: 0,
+          running_km: 0,
+          cycling_tss: 0,
+          cycling_km: 0,
+          swimming_tss: 0,
+          swimming_km: 0
+        });
+      }
+      const agg = byDate.get(d);
+      const type = String(act.activity_type || "").toLowerCase();
+      const disc = act.discipline || (
+        type.includes("run") ? "running" :
+        (type.includes("cycl") || type.includes("bik")) ? "cycling" :
+        type.includes("swim") ? "swimming" : "other"
+      );
+      const km = Number(act.distance_km) || 0;
+      const tss = Number(act.garmin_training_load ?? act.training_load ?? 0) || 0;
+
+      if (disc === "running") {
+        agg.running_km = Math.round((agg.running_km + km) * 100) / 100;
+        agg.running_tss = Math.round((agg.running_tss + tss) * 10) / 10;
+      } else if (disc === "cycling") {
+        agg.cycling_km = Math.round((agg.cycling_km + km) * 100) / 100;
+        agg.cycling_tss = Math.round((agg.cycling_tss + tss) * 10) / 10;
+      } else if (disc === "swimming") {
+        agg.swimming_km = Math.round((agg.swimming_km + km) * 100) / 100;
+        agg.swimming_tss = Math.round((agg.swimming_tss + tss) * 10) / 10;
+      }
+    }
+    return byDate;
+  } catch {
+    return new Map();
+  }
+}
 
 export function updateHistory(targetDate) {
   if (!fs.existsSync(dailyDir)) {
@@ -68,6 +123,8 @@ export function updateHistory(targetDate) {
     }
   }
 
+  const activityAggregates = loadActivityDailyAggregates();
+
   for (const date of datesToProcess) {
     const jsonPath = path.join(dailyDir, `${date}.json`);
     if (!fs.existsSync(jsonPath)) continue;
@@ -84,6 +141,15 @@ export function updateHistory(targetDate) {
         rowsByDate.delete(json.date || date);
         continue;
       }
+
+      const actAgg = activityAggregates.get(json.date || date) || {
+        running_tss: 0,
+        running_km: 0,
+        cycling_tss: 0,
+        cycling_km: 0,
+        swimming_tss: 0,
+        swimming_km: 0
+      };
 
       const row = {
         date: json.date || date,
@@ -102,7 +168,13 @@ export function updateHistory(targetDate) {
         stress_avg: json.stress?.avg_stress ?? "",
         steps: json.steps_neat?.total_steps ?? "",
         vo2_max: json.running_fitness?.vo2_max ?? "",
-        traffic_light: json.coaching_decision?.traffic_light ?? ""
+        traffic_light: json.coaching_decision?.traffic_light ?? "",
+        running_tss: actAgg.running_tss,
+        running_km: actAgg.running_km,
+        cycling_tss: actAgg.cycling_tss,
+        cycling_km: actAgg.cycling_km,
+        swimming_tss: actAgg.swimming_tss,
+        swimming_km: actAgg.swimming_km
       };
       rowsByDate.set(row.date, row);
     } catch (err) {

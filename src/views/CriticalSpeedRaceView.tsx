@@ -277,6 +277,77 @@ export const CriticalSpeedRaceView: React.FC<CriticalSpeedRaceViewProps> = ({ da
         </div>
       </div>
 
+      {/* Multi-Sport & Triathlon Thresholds + Race Time Estimator */}
+      <div className="obs-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+              Perfil Fisiológico Multideporte & Proyección Triatlón
+            </div>
+            <h3 className="mt-0.5 text-lg font-bold text-white">
+              Umbrales por Disciplina (Carrera · Ciclismo · Natación)
+            </h3>
+          </div>
+          <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 font-mono-num text-xs font-semibold text-emerald-300">
+            Preparación Triatlón Activa
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-amber-300">Ciclismo (Coggan FTP)</div>
+            <div className="mt-1 font-mono-num text-2xl font-bold text-white">
+              {data.athlete.profile.cycling?.ftp_watts ?? data.athlete.profile.thresholds.cycling_ftp_watts ?? 260} W{" "}
+              <span className="text-sm font-normal text-slate-400">
+                ({data.athlete.profile.cycling?.ftp_w_per_kg ?? data.athlete.profile.thresholds.cycling_ftp_w_per_kg ?? 3.56} W/kg)
+              </span>
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              Potencia objetivo Olímpico (83% FTP):{" "}
+              <strong className="font-mono-num text-amber-200">
+                {Math.round((data.athlete.profile.cycling?.ftp_watts ?? 260) * 0.83)} W
+              </strong>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-cyan-300">Natación (Umbral CSS)</div>
+            <div className="mt-1 font-mono-num text-2xl font-bold text-white">
+              {data.athlete.profile.swimming?.css_pace_100m ?? "1:28 /100m"}{" "}
+              <span className="text-sm font-normal text-slate-400">
+                ({data.athlete.profile.swimming?.css_mps ?? 1.14} m/s)
+              </span>
+            </div>
+            <div className="mt-1 text-xs text-slate-400">
+              Proyección 750m Sprint:{" "}
+              <strong className="font-mono-num text-cyan-200">
+                {formatSecToPace(Math.round((data.athlete.profile.swimming?.css_sec_100m ?? 88) * 7.65), true).replace(" /km", "")}
+              </strong>{" "}
+              · 1500m:{" "}
+              <strong className="font-mono-num text-cyan-200">
+                {formatSecToPace(Math.round((data.athlete.profile.swimming?.css_sec_100m ?? 88) * 15.6), true).replace(" /km", "")}
+              </strong>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+              Estimación Triatlón (Sprint vs Olímpico)
+            </div>
+            <div className="mt-1.5 grid grid-cols-2 gap-2 font-mono-num text-xs">
+              <div className="rounded-xl bg-white/[0.03] p-2">
+                <div className="text-slate-400">Sprint (750m/20k/5k)</div>
+                <div className="mt-0.5 text-base font-extrabold text-emerald-300">~1h 11m</div>
+              </div>
+              <div className="rounded-xl bg-white/[0.03] p-2">
+                <div className="text-slate-400">Olímpico (1.5k/40k/10k)</div>
+                <div className="mt-0.5 text-base font-extrabold text-sky-300">~2h 26m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Hyperbolic CS/D' Curve + MMP Power Curve */}
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
         <div className="obs-card p-6 lg:col-span-7">

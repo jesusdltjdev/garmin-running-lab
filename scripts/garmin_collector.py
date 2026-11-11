@@ -548,21 +548,44 @@ def extract_1hz_stream(details_raw: dict[str, Any], activity_id: str) -> dict[st
     }
 
 
+def is_myfitnesspal_activity(doc_or_item: dict[str, Any]) -> bool:
+    if not isinstance(doc_or_item, dict):
+        return False
+    name = str(doc_or_item.get("activityName") or doc_or_item.get("name") or "").lower()
+    desc = str(doc_or_item.get("description") or "").lower()
+    return "myfitnesspal" in name or "myfitnesspal" in desc
+
+
 def sync_activities(
     api: PoliteGarmin,
-    limit: int = 50,
-    enrich_limit: int = 55,
-    stream_limit: int = 25,
+    limit: int = 500,
+    enrich_limit: int = 500,
+    stream_limit: int = 500,
     force: bool = False,
 ) -> dict[str, Any]:
     ACTIVITIES_DIR.mkdir(parents=True, exist_ok=True)
     STREAMS_DIR.mkdir(parents=True, exist_ok=True)
     index_path = ACTIVITIES_DIR / "_index.json"
 
+    # Purgar cualquier actividad previa de MyFitnessPal en disco
+    for fpath in list(ACTIVITIES_DIR.glob("*.json")):
+        if fpath.name == "_index.json":
+            continue
+        try:
+            d = json.loads(fpath.read_text(encoding="utf-8"))
+            if is_myfitnesspal_activity(d):
+                fpath.unlink(missing_ok=True)
+                (STREAMS_DIR / fpath.name).unlink(missing_ok=True)
+        except Exception:
+            pass
+
     existing_index: list[dict[str, Any]] = []
     if index_path.exists():
         try:
-            existing_index = json.loads(index_path.read_text(encoding="utf-8"))
+            existing_index = [
+                item for item in json.loads(index_path.read_text(encoding="utf-8"))
+                if not is_myfitnesspal_activity(item)
+            ]
         except Exception:
             existing_index = []
 
@@ -580,12 +603,12 @@ def sync_activities(
         batch = api.call("get_activities", start_idx, cur_batch) or []
         if not batch or not isinstance(batch, list):
             break
-        raw_list.extend(batch)
+        raw_list.extend([b for b in batch if isinstance(b, dict) and not is_myfitnesspal_activity(b)])
         start_idx += len(batch)
 
-        # Si ya alcanzamos actividades que existían previamente en la base local, el hueco está cubierto
+        # Si ya alcanzamos actividades que existían previamente y no es barrido histórico completo, parar
         found_existing = any(str(item.get("activityId")) in existing_id_set for item in batch if isinstance(item, dict))
-        if found_existing and start_idx >= limit:
+        if found_existing and limit <= 100 and start_idx >= limit:
             break
         if len(batch) < cur_batch:
             break
@@ -617,11 +640,20 @@ def sync_activities(
                 existing_doc = {}
 
         is_v2 = existing_doc.get("schema_version") == 2
+        is_existing_swim = "swim" in str(existing_doc.get("activity_type") or "").lower()
+        swim_incomplete = is_existing_swim and (
+            not existing_doc.get("swimming_metrics")
+            or existing_doc["swimming_metrics"].get("total_strokes") is None
+            or (
+                "lap" in str(existing_doc.get("activity_type") or "").lower()
+                and not existing_doc["swimming_metrics"].get("length_splits")
+            )
+        )
         is_new_activity = aid not in existing_id_set
         want_v2_enrich = is_new_activity or (rank < enrich_limit)
         want_stream = is_new_activity or (rank < stream_limit)
 
-        need_activity_fetch = force or (not act_path.exists()) or (want_v2_enrich and not is_v2)
+        need_activity_fetch = force or (not act_path.exists()) or (want_v2_enrich and (not is_v2 or swim_incomplete))
         need_stream_fetch = want_stream and (force or not stream_path.exists())
 
         if not need_activity_fetch and not need_stream_fetch:
@@ -648,9 +680,11 @@ def sync_activities(
                 if "strength" in str(act_type):
                     strength_sets = api.call("get_activity_exercise_sets", aid)
 
-                # Parse 1km splits (preserving v1 schema + adding power/cadence/gct/gap when available)
+                # Parse 1km splits (preserving v1 schema + adding power/cadence/gct/gap & swim lengths when available)
                 lap_dtos = splits_raw.get("lapDTOs") if isinstance(splits_raw, dict) else None
                 parsed_splits = []
+                parsed_length_splits = []
+                global_len_idx = 0
                 if isinstance(lap_dtos, list) and lap_dtos:
                     for idx_s, sp in enumerate(lap_dtos, start=1):
                         if not isinstance(sp, dict):
@@ -659,9 +693,15 @@ def sync_activities(
                         dur_s = opt_float(sp.get("duration"), 3)
                         spd = opt_float(sp.get("averageSpeed"), 4)
                         gap_spd = opt_float(sp.get("avgGradeAdjustedSpeed"), 4)
-                        dbl_c = opt_float(sp.get("averageRunCadence"), 1)
+                        dbl_c = opt_float(sp.get("averageRunCadence"), 1) or opt_float(sp.get("averageSwimCadence"), 1)
+                        sp_strokes = opt_int(sp.get("totalNumberOfStrokes") or sp.get("totalStrokes"))
+                        sp_swolf = opt_int(sp.get("averageSWOLF"))
+                        sp_dps = opt_float(sp.get("averageStrokeDistance"), 2)
+                        if (not sp_dps or sp_dps <= 0) and dist_m and sp_strokes and sp_strokes > 0:
+                            sp_dps = round(dist_m / sp_strokes, 2)
+                        lap_num = opt_int(sp.get("lapIndex")) or idx_s
                         parsed_splits.append({
-                            "split_index": opt_int(sp.get("lapIndex")) or idx_s,
+                            "split_index": lap_num,
                             "distance_meters": dist_m,
                             "duration_seconds": dur_s,
                             "avg_heart_rate": opt_float(sp.get("averageHR"), 1),
@@ -678,9 +718,51 @@ def sync_activities(
                             "avg_gct_ms": opt_float(sp.get("groundContactTime"), 1),
                             "avg_stride_cm": opt_float(sp.get("strideLength"), 1),
                             "avg_vert_osc_cm": opt_float(sp.get("verticalOscillation"), 2),
+                            "stroke_count": sp_strokes,
+                            "swolf": sp_swolf,
+                            "dps_m": sp_dps,
+                            "stroke_type": sp.get("swimStroke"),
                         })
+
+                        len_dtos = sp.get("lengthDTOs")
+                        if isinstance(len_dtos, list) and len_dtos:
+                            for ldto in len_dtos:
+                                if not isinstance(ldto, dict):
+                                    continue
+                                l_dist = opt_float(ldto.get("distance"), 2)
+                                l_dur = opt_float(ldto.get("duration"), 3)
+                                l_strokes = opt_int(ldto.get("totalNumberOfStrokes") or ldto.get("totalStrokes"))
+                                # Skip rest intervals or instantaneous drill-log button presses (< 5s or 0m)
+                                if not l_dist or l_dist <= 0 or not l_dur or l_dur < 5.0:
+                                    continue
+                                global_len_idx += 1
+                                l_swolf = opt_int(ldto.get("averageSWOLF"))
+                                if l_swolf is not None and l_swolf <= 0:
+                                    l_swolf = None
+                                if l_swolf is None and l_dur and l_strokes and l_strokes > 0:
+                                    l_swolf = int(round(l_dur + l_strokes))
+                                l_pace_sec = round(l_dur / (l_dist / 100.0), 1) if (l_dur and l_dist and l_dist > 0) else None
+                                l_cad = opt_float(ldto.get("averageSwimCadence"), 1)
+                                if l_cad is None and l_strokes and l_dur and l_dur > 0:
+                                    l_cad = round((l_strokes / l_dur) * 60.0, 1)
+                                parsed_length_splits.append({
+                                    "length_index": global_len_idx,
+                                    "lap_index": lap_num,
+                                    "distance_meters": l_dist,
+                                    "duration_seconds": l_dur,
+                                    "stroke_count": l_strokes,
+                                    "swolf": l_swolf,
+                                    "stroke_type": ldto.get("swimStroke") or "FREESTYLE",
+                                    "avg_speed_mps": opt_float(ldto.get("averageSpeed"), 3),
+                                    "avg_heart_rate": opt_float(ldto.get("averageHR"), 1),
+                                    "max_heart_rate": opt_float(ldto.get("maxHR"), 1),
+                                    "pace_100m_sec": l_pace_sec,
+                                    "pace_100m_formatted": format_swim_pace(l_dist, l_dur),
+                                    "avg_cadence_spm": l_cad,
+                                })
                 else:
                     parsed_splits = existing_doc.get("splits") or []
+                    parsed_length_splits = (existing_doc.get("swimming_metrics") or {}).get("length_splits") or []
 
                 # Parse HR Zones
                 parsed_hr_zones = []
@@ -809,18 +891,54 @@ def sync_activities(
 
                 swimming_doc = None
                 if is_swim or summary.get("averageSWOLF") is not None or summary.get("poolLength") is not None:
+                    pool_len_m = opt_float(summary.get("poolLength"), 1)
+                    act_lengths = opt_int(summary.get("numberOfActiveLengths") or summary.get("activeLengths")) or (
+                        len(parsed_length_splits) if parsed_length_splits else None
+                    )
+                    tot_lengths = opt_int(summary.get("totalLengths") or summary.get("numberOfActiveLengths")) or act_lengths
+                    tot_strokes = opt_int(summary.get("totalNumberOfStrokes") or summary.get("totalStrokes"))
+                    if tot_strokes is None and parsed_length_splits:
+                        s_sum = sum(l["stroke_count"] for l in parsed_length_splits if l.get("stroke_count"))
+                        if s_sum > 0:
+                            tot_strokes = s_sum
+                    avg_strokes_len = opt_float(summary.get("averageStrokes"), 1)
+                    raw_dps = opt_float(summary.get("averageStrokeDistance"), 2)
+                    if raw_dps and raw_dps > 0:
+                        dps_m = raw_dps
+                    elif dist_meters and tot_strokes and tot_strokes > 0:
+                        dps_m = round(dist_meters / tot_strokes, 2)
+                    elif pool_len_m and avg_strokes_len and avg_strokes_len > 0:
+                        dps_m = round(pool_len_m / avg_strokes_len, 2)
+                    else:
+                        dps_m = None
+                    swim_cad = opt_float(
+                        summary.get("averageSwimCadence") or summary.get("averageSwimCadenceInStrokesPerMinute"), 1
+                    )
+                    best_swolf_val = opt_int(summary.get("bestSWOLF"))
+                    if (best_swolf_val is None or best_swolf_val < 15) and parsed_length_splits:
+                        valid_swolfs = [
+                            l["swolf"]
+                            for l in parsed_length_splits
+                            if l.get("swolf") and l["swolf"] >= 15 and (l.get("duration_seconds") or 0) >= 8.0
+                        ]
+                        if valid_swolfs:
+                            best_swolf_val = min(valid_swolfs)
+                    mov_dur = opt_float(summary.get("movingDuration"), 3) or dur_seconds
                     swimming_doc = {
-                        "pool_length_meters": opt_float(summary.get("poolLength"), 1),
-                        "total_lengths": opt_int(summary.get("totalLengths")),
-                        "active_lengths": opt_int(summary.get("activeLengths")),
+                        "pool_length_meters": pool_len_m,
+                        "total_lengths": tot_lengths,
+                        "active_lengths": act_lengths,
                         "average_swolf": opt_int(summary.get("averageSWOLF")),
-                        "best_swolf": opt_int(summary.get("bestSWOLF")),
-                        "total_strokes": opt_int(summary.get("totalStrokes")),
-                        "average_strokes_per_length": opt_float(summary.get("averageStrokes"), 1),
-                        "average_stroke_distance_m": opt_float(summary.get("averageStrokeDistance"), 2),
-                        "average_swim_cadence_spm": opt_float(summary.get("averageSwimCadenceInStrokesPerMinute"), 1),
-                        "avg_pace_100m": format_swim_pace(dist_meters, dur_seconds),
+                        "best_swolf": best_swolf_val,
+                        "total_strokes": tot_strokes,
+                        "average_strokes_per_length": avg_strokes_len,
+                        "average_stroke_distance_m": dps_m,
+                        "distance_per_stroke_m": dps_m,
+                        "average_swim_cadence_spm": swim_cad,
+                        "max_swim_cadence_spm": opt_float(summary.get("maxSwimCadence"), 1),
+                        "avg_pace_100m": format_swim_pace(dist_meters, mov_dur),
                         "stroke_type": summary.get("strokeType") or "FREESTYLE",
+                        "length_splits": parsed_length_splits if parsed_length_splits else None,
                     }
 
                 enriched_doc = {
@@ -918,6 +1036,10 @@ def sync_activities(
             continue
         try:
             doc = json.loads(fpath.read_text(encoding="utf-8"))
+            if is_myfitnesspal_activity(doc):
+                fpath.unlink(missing_ok=True)
+                (STREAMS_DIR / fpath.name).unlink(missing_ok=True)
+                continue
             aid = str(doc.get("activity_id") or fpath.stem)
             dist_m = opt_float(doc.get("distance_meters"))
             dur_s = opt_float(doc.get("duration_seconds"))

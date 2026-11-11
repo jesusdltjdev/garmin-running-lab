@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
-  "last_synced_at": "2026-11-09T19:15:48.497161",
+  "last_synced_at": "2026-11-11T00:04:11.076679",
   "activities": {
     "last_activity_id": "25006762700",
     "last_activity_timestamp": "2026-11-08 10:02:09",
-    "total_indexed": 56,
-    "detailed_count": 56,
-    "streams_1hz_count": 33
+    "total_indexed": 70,
+    "detailed_count": 70,
+    "streams_1hz_count": 70
   },
   "daily": {
-    "latest_date": "2026-11-09",
-    "total_recorded_days": 42,
-    "recorded_range": "2026-09-29 a 2026-11-09"
+    "latest_date": "2026-11-11",
+    "total_recorded_days": 44,
+    "recorded_range": "2026-09-29 a 2026-11-11"
   },
   "athlete_profile_synced": true
 }

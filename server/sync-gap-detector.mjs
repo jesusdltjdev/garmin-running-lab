@@ -32,6 +32,11 @@ export function diffDaysBetween(earlierIso, laterIso) {
   return Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
 }
 
+function isEnduranceType(type) {
+  const s = String(type || "").toLowerCase();
+  return s.includes("run") || s.includes("cycl") || s.includes("bik") || s.includes("swim");
+}
+
 /**
  * Analiza la base de datos local comparándola con la fecha actual
  * y determina con precisión los "huecos" existentes en biometría y actividades,
@@ -104,7 +109,7 @@ export function detectSyncGaps() {
 
     for (const a of activities) {
       if (!a.has_full_details) missingDetailsCount++;
-      if (a.activity_type === "running" && !a.has_stream) missingStreamsCount++;
+      if (isEnduranceType(a.activity_type) && !a.has_stream) missingStreamsCount++;
     }
   }
 

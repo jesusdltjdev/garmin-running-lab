@@ -1,0 +1,197 @@
+{
+  "schema_version": 2,
+  "activity_id": "23495294662",
+  "name": "Churriana de la Vega Carrera",
+  "location_name": "Churriana de la Vega",
+  "activity_type": "running",
+  "start_time": "2026-07-06T09:14:39.0",
+  "start_lat": 37.141198,
+  "start_lon": -3.63996,
+  "end_lat": 37.140911,
+  "end_lon": -3.641501,
+  "duration_seconds": 21.96,
+  "moving_duration_seconds": 21.0,
+  "distance_meters": 140.59,
+  "avg_heart_rate": 108.0,
+  "max_heart_rate": 118.0,
+  "min_heart_rate": 101.0,
+  "avg_power": 433.0,
+  "max_power": 715.0,
+  "normalised_power": 0.0,
+  "calories": 3.0,
+  "bmr_calories": 1.0,
+  "elevation_gain_meters": 10.0,
+  "elevation_loss_meters": 0.0,
+  "min_elevation_meters": 667.0,
+  "max_elevation_meters": 677.6,
+  "avg_speed_mps": 6.402,
+  "max_speed_mps": 7.8,
+  "avg_gap_speed_mps": 5.868,
+  "avg_pace_min_km": "2:36 /km",
+  "avg_gap_pace_min_km": "2:50 /km",
+  "training_effect_aerobic": 0.1,
+  "training_effect_anaerobic": 2.0,
+  "running_dynamics": {
+    "avg_cadence_spm": 185.0,
+    "max_cadence_spm": 242.0,
+    "avg_ground_contact_time_ms": 182.7,
+    "avg_stride_length_cm": 183.1,
+    "avg_vertical_oscillation_cm": 6.14,
+    "avg_vertical_ratio_pct": 3.54,
+    "steps": 28
+  },
+  "physiological_impact": {
+    "garmin_training_load": 21.67,
+    "training_effect_label": "ANAEROBIC_CAPACITY",
+    "aerobic_te_message": "NO_AEROBIC_BENEFIT_18",
+    "anaerobic_te_message": "MAINTAINING_ANAEROBIC_BASE_1",
+    "total_work_kj": 9.5,
+    "recovery_hr_2min_bpm": null,
+    "water_estimated_ml": 5,
+    "body_battery_delta": 0,
+    "workout_rpe": 8.0,
+    "workout_feel": 50,
+    "moderate_intensity_min": null,
+    "vigorous_intensity_min": null
+  },
+  "weather": {
+    "temp_c": 20.0,
+    "apparent_temp_c": 20.0,
+    "dew_point_c": 8.9,
+    "temp_f": 68.0,
+    "dew_point_f": 48.0,
+    "humidity_pct": 49.0,
+    "wind_speed_kmh": 9.7,
+    "wind_gust_kmh": null,
+    "wind_dir": "sse",
+    "condition": "Mostly Clear",
+    "station_name": "Granada / Armilla"
+  },
+  "cycling_metrics": null,
+  "swimming_metrics": null,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 140.59,
+      "duration_seconds": 21.96,
+      "avg_heart_rate": 108.0,
+      "max_heart_rate": 118.0,
+      "avg_speed_mps": 6.402,
+      "avg_gap_speed_mps": 5.868,
+      "pace_min_km": "2:36 /km",
+      "gap_pace_min_km": "2:50 /km",
+      "elevation_gain_meters": 10.0,
+      "elevation_loss_meters": 0.0,
+      "avg_power": 433.0,
+      "normalised_power": null,
+      "avg_cadence_spm": 185.0,
+      "avg_gct_ms": 182.7,
+      "avg_stride_cm": 183.1,
+      "avg_vert_osc_cm": 6.14
+    }
+  ],
+  "typed_splits": [
+    {
+      "index": 1,
+      "type": "INTERVAL_ACTIVE",
+      "distance_meters": 140.59,
+      "duration_seconds": 21.96,
+      "pace_min_km": "2:36 /km",
+      "avg_speed_mps": 6.402,
+      "avg_gap_speed_mps": 5.868,
+      "avg_heart_rate": 108.0,
+      "max_heart_rate": 118.0,
+      "avg_power": 433.0,
+      "normalised_power": null,
+      "avg_cadence_spm": 185.0,
+      "avg_gct_ms": 182.7,
+      "avg_stride_cm": 183.1,
+      "avg_vert_osc_cm": 6.14,
+      "elevation_gain_m": 10.0
+    },
+    {
+      "index": 2,
+      "type": "RWD_RUN",
+      "distance_meters": 140.59,
+      "duration_seconds": 21.94,
+      "pace_min_km": "2:36 /km",
+      "avg_speed_mps": 6.409,
+      "avg_gap_speed_mps": 5.868,
+      "avg_heart_rate": 108.0,
+      "max_heart_rate": 118.0,
+      "avg_power": 433.0,
+      "normalised_power": null,
+      "avg_cadence_spm": 185.0,
+      "avg_gct_ms": 182.7,
+      "avg_stride_cm": 183.1,
+      "avg_vert_osc_cm": 6.14,
+      "elevation_gain_m": 10.0
+    }
+  ],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 122
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 137
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 152
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 167
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 182
+    }
+  ],
+  "power_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "PZ1 Recuperación Activa",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 225
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "PZ2 Resistencia Aeróbica",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 278
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "PZ3 Tempo / Maratón",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 312
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "PZ4 Umbral rFTP",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 347
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "PZ5 Supra-Umbral / VO2max",
+      "seconds_in_zone": 15.66,
+      "zone_low_boundary": 399
+    }
+  ],
+  "strength_sets": null,
+  "has_stream": true
+}

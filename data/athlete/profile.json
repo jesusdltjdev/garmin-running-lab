@@ -1,42 +1,42 @@
 {
-  "updated_at": "2026-11-09T19:15:34.057593",
+  "updated_at": "2026-11-11T00:03:53.603330",
   "user_id": 148206728,
   "gender": "MALE",
   "birth_date": "2004-12-29",
   "height_cm": 172.0,
   "leg_length_m": 0.9116,
-  "weight_kg": 70.9,
+  "weight_kg": 73.0,
   "vo2_max_running": 53.0,
   "thresholds": {
     "lthr_bpm": 181,
     "ltp_speed_mps": 3.6389,
     "ltp_pace_min_km": "4:35 /km",
     "rftp_watts": 357,
-    "rftp_w_per_kg": 5.04,
-    "max_hr_bpm": 200,
+    "rftp_w_per_kg": 4.89,
+    "max_hr_bpm": 199,
     "resting_hr_bpm": 45,
     "lt_detected_at": "2026-11-08T11:44:29.58"
   },
   "hr_zones_config": {
     "method": "LACTATE_THRESHOLD",
-    "z1_floor": 119,
-    "z2_floor": 148,
-    "z3_floor": 165,
-    "z4_floor": 174,
-    "z5_floor": 185,
-    "max_hr": 200
+    "z1_floor": 117,
+    "z2_floor": 145,
+    "z3_floor": 161,
+    "z4_floor": 169,
+    "z5_floor": 181,
+    "max_hr": 199
   },
   "schedule_preferences": {
     "available_days": [
       "MONDAY",
-      "SATURDAY",
       "THURSDAY",
-      "SUNDAY",
-      "WEDNESDAY"
+      "SATURDAY",
+      "WEDNESDAY",
+      "SUNDAY"
     ],
     "preferred_long_days": [
-      "SATURDAY",
-      "THURSDAY"
+      "THURSDAY",
+      "SATURDAY"
     ],
     "sleep_start_sec": 84600,
     "wake_time_sec": 28800
@@ -47,7 +47,7 @@
     "image_url": "https://res.garmin.com/en/products/010-02810-10/v/c1_01_md.png"
   },
   "load_focus_4w": {
-    "calendar_date": "2026-11-09",
+    "calendar_date": "2026-11-10",
     "aerobic_low": 208.6,
     "aerobic_low_target_min": 205.0,
     "aerobic_low_target_max": 468.0,
@@ -61,14 +61,22 @@
   },
   "race_predictions": {
     "5k": 1284,
-    "10k": 2775,
-    "half_marathon": 6285,
+    "10k": 2776,
+    "half_marathon": 6286,
     "marathon": 13901,
-    "calendar_date": "2026-11-09"
+    "calendar_date": "2026-11-10"
   },
   "endurance_score": null,
   "hill_score": null,
   "body_composition_history": [
+    {
+      "date": "2026-11-10",
+      "weight_kg": 73.0,
+      "body_fat_pct": null,
+      "body_water_pct": null,
+      "muscle_mass_kg": null,
+      "bmi": null
+    },
     {
       "date": "2026-09-01",
       "weight_kg": 70.9,

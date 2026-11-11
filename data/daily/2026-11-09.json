@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "schema_version": 2,
   "date": "2026-11-09",
-  "timestamp": "2026-11-09T19:15:48.468314",
+  "timestamp": "2026-11-09T23:59:00+01:00",
   "readiness": {
     "score": 1,
     "level": "POOR",
@@ -11,7 +11,7 @@
   },
   "hrv": {
     "last_night_avg_ms": 64.0,
-    "last_night_5min_high_ms": 96.0,
+    "last_night_5min_high_ms": null,
     "status": "BALANCED",
     "baseline_low": 84.0,
     "baseline_high": 108.0,
@@ -562,35 +562,35 @@
     "morning_level": 38,
     "lowest_level": 5,
     "overnight_recharge": 33,
-    "daily_drain": 1
+    "daily_drain": 23
   },
   "rhr": {
     "resting_hr_bpm": 49,
-    "rhr_vs_baseline_bpm": 4.0,
-    "max_hr_day_bpm": 95,
+    "rhr_vs_baseline_bpm": 3.9,
+    "max_hr_day_bpm": 122,
     "min_hr_day_bpm": 46
   },
   "stress": {
-    "avg_stress": 28,
-    "max_stress": 87,
-    "rest_minutes": 388,
-    "low_minutes": 249,
-    "medium_minutes": 39,
-    "high_minutes": 7
+    "avg_stress": 32,
+    "max_stress": 94,
+    "rest_minutes": 555,
+    "low_minutes": 498,
+    "medium_minutes": 131,
+    "high_minutes": 40
   },
   "respiration": {
     "avg_sleep_brpm": 17.0,
-    "avg_waking_brpm": 12.0,
+    "avg_waking_brpm": 14.0,
     "lowest_brpm": 7.0,
     "highest_brpm": 24.0
   },
   "steps_neat": {
-    "total_steps": 278,
+    "total_steps": 6909,
     "step_goal": 10840,
-    "total_calories": 1020,
-    "active_calories": 1,
-    "bmr_calories": 1019,
-    "floors_climbed": 1.1,
+    "total_calories": 2229,
+    "active_calories": 181,
+    "bmr_calories": 2048,
+    "floors_climbed": 11.5,
     "moderate_intensity_min": 0,
     "vigorous_intensity_min": 0
   },

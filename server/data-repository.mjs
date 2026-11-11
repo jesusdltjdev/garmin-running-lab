@@ -15,6 +15,12 @@ import { buildDailyCoachPrescription } from "./analytics/coach-prescriber.mjs";
 import { buildBiomechanicsLab } from "./analytics/biomechanics-lab.mjs";
 import { buildActionableInsights } from "./analytics/actionable-insights.mjs";
 import { detectSyncGaps } from "./sync-gap-detector.mjs";
+import {
+  classifySport,
+  computeCyclingMetrics,
+  computeSwimmingMetrics,
+  detectBrickWorkouts
+} from "./analytics/multisport.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -91,6 +97,13 @@ function loadStreamsMap() {
   return map;
 }
 
+function isMyFitnessPal(act) {
+  if (!act || typeof act !== "object") return false;
+  const name = String(act.name || act.activityName || "").toLowerCase();
+  const desc = String(act.description || "").toLowerCase();
+  return name.includes("myfitnesspal") || desc.includes("myfitnesspal");
+}
+
 function loadDetailedActivities() {
   if (cachedDetailedActivities) return cachedDetailedActivities;
   const index = readJsonSafe(path.join(activitiesDir, "_index.json"), []);
@@ -98,10 +111,12 @@ function loadDetailedActivities() {
   const seen = new Set();
 
   for (const item of index) {
+    if (isMyFitnessPal(item)) continue;
     const aid = String(item.activity_id);
     seen.add(aid);
     const full = readJsonSafe(path.join(activitiesDir, `${aid}.json`));
-    out.push(full ? { ...item, ...full } : item);
+    const merged = full ? { ...item, ...full } : item;
+    if (!isMyFitnessPal(merged)) out.push(merged);
   }
 
   if (fs.existsSync(activitiesDir)) {
@@ -110,7 +125,7 @@ function loadDetailedActivities() {
       const aid = f.replace(".json", "");
       if (!seen.has(aid)) {
         const full = readJsonSafe(path.join(activitiesDir, f));
-        if (full) out.push(full);
+        if (full && !isMyFitnessPal(full)) out.push(full);
       }
     }
   }
@@ -162,6 +177,153 @@ export function loadMarkdownReports() {
   });
 }
 
+/**
+ * Segregated discipline volume payload generator (Tasks 2.4)
+ * Dual-layer: preserves root rolling_7d and iso_weeks for running,
+ * adds volume.by_discipline for running, cycling, swimming, and triathlon_total.
+ */
+export function computeVolumePayload(enrichedCatalog, refDate) {
+  const refEndMs = new Date(`${refDate}T23:59:59Z`).getTime();
+  const refStartMs = new Date(`${refDate}T00:00:00Z`).getTime();
+  // Ventana por días naturales completos (incluye el día natural completo de hace 7 días)
+  const d7Ms = refStartMs - 7 * 86400000;
+  const d14Ms = refStartMs - 14 * 86400000;
+  const refMs = refEndMs;
+
+  const disciplines = ["running", "cycling", "swimming", "triathlon_total"];
+  const roll7 = {
+    running: { current_km: 0, prev_km: 0, delta_pct: null, runs_count: 0, duration_min: 0, elevation_m: 0, tss: 0 },
+    cycling: { current_km: 0, prev_km: 0, delta_pct: null, sessions_count: 0, duration_min: 0, elevation_m: 0, tss: 0 },
+    swimming: { current_km: 0, prev_km: 0, delta_pct: null, sessions_count: 0, duration_min: 0, elevation_m: 0, tss: 0 },
+    triathlon_total: { current_km: 0, prev_km: 0, delta_pct: null, sessions_count: 0, duration_min: 0, elevation_m: 0, tss: 0 }
+  };
+
+  const isoMaps = {
+    running: new Map(),
+    cycling: new Map(),
+    swimming: new Map(),
+    triathlon_total: new Map()
+  };
+
+  for (const entry of enrichedCatalog) {
+    const disc = entry.discipline || classifySport(entry.activity_type);
+    const dist = Number(entry.distance_km) || (entry.distance_meters ? entry.distance_meters / 1000 : 0);
+    const durMin = Number(entry.duration_min) || (entry.duration_seconds ? entry.duration_seconds / 60 : 0);
+    const elev = Number(entry.elevation_gain_meters) || 0;
+    const tss = Number(entry.loads?.unified_tss ?? entry.c_tss ?? entry.s_tss ?? entry.r_tss) || 0;
+
+    let t = NaN;
+    if (entry.start_time) {
+      const s = String(entry.start_time).trim();
+      if (s.endsWith("Z") || s.includes("+") || (s.includes("-") && s.lastIndexOf("-") > 10)) {
+        t = new Date(s).getTime();
+      } else {
+        t = new Date(`${s.replace(" ", "T")}Z`).getTime();
+      }
+    }
+
+    const updateRoll7 = (bucket, isRunning = false) => {
+      if (Number.isFinite(t)) {
+        if (t > d7Ms && t <= refMs) {
+          bucket.current_km = round(bucket.current_km + dist, 2);
+          bucket.duration_min = round(bucket.duration_min + durMin, 1);
+          bucket.elevation_m = Math.round(bucket.elevation_m + elev);
+          bucket.tss = round(bucket.tss + tss, 1);
+          if (isRunning) bucket.runs_count = (bucket.runs_count || 0) + 1;
+          else bucket.sessions_count = (bucket.sessions_count || 0) + 1;
+        } else if (t > d14Ms && t <= d7Ms) {
+          bucket.prev_km = round(bucket.prev_km + dist, 2);
+        }
+      }
+    };
+
+    const updateIsoWeek = (map, isRunning = false) => {
+      const dateStr = entry.date || String(entry.start_time || "").slice(0, 10);
+      if (dateStr && dateStr.length === 10) {
+        const monday = getIsoMonday(dateStr);
+        const bucket = map.get(monday) || {
+          week_start: monday,
+          label: monday.slice(5),
+          distance_km: 0,
+          duration_min: 0,
+          elevation_m: 0,
+          tss: 0,
+          sessions_count: 0,
+          ...(isRunning ? { runs_count: 0 } : {})
+        };
+        bucket.distance_km = round(bucket.distance_km + dist, 2);
+        bucket.duration_min = round(bucket.duration_min + durMin, 1);
+        bucket.elevation_m = Math.round(bucket.elevation_m + elev);
+        bucket.tss = round(bucket.tss + tss, 1);
+        bucket.sessions_count += 1;
+        if (isRunning) bucket.runs_count += 1;
+        map.set(monday, bucket);
+      }
+    };
+
+    if (disc === "running") {
+      updateRoll7(roll7.running, true);
+      updateIsoWeek(isoMaps.running, true);
+    } else if (disc === "cycling") {
+      updateRoll7(roll7.cycling, false);
+      updateIsoWeek(isoMaps.cycling, false);
+    } else if (disc === "swimming") {
+      updateRoll7(roll7.swimming, false);
+      updateIsoWeek(isoMaps.swimming, false);
+    }
+
+    if (disc === "running" || disc === "cycling" || disc === "swimming") {
+      updateRoll7(roll7.triathlon_total, false);
+      updateIsoWeek(isoMaps.triathlon_total, false);
+    }
+  }
+
+  for (const k of disciplines) {
+    const b = roll7[k];
+    b.delta_pct = b.prev_km > 0 ? round(((b.current_km - b.prev_km) / b.prev_km) * 100, 1) : null;
+  }
+
+  const formatIsoWeeks = (map) =>
+    Array.from(map.values())
+      .sort((a, b) => a.week_start.localeCompare(b.week_start))
+      .slice(-12);
+
+  const runningIsoWeeks = formatIsoWeeks(isoMaps.running);
+  const cyclingIsoWeeks = formatIsoWeeks(isoMaps.cycling);
+  const swimmingIsoWeeks = formatIsoWeeks(isoMaps.swimming);
+  const totalIsoWeeks = formatIsoWeeks(isoMaps.triathlon_total);
+
+  return {
+    rolling_7d: {
+      current_km: round(roll7.running.current_km, 1),
+      prev_km: round(roll7.running.prev_km, 1),
+      delta_pct: roll7.running.delta_pct,
+      runs_count: roll7.running.runs_count,
+      duration_min: round(roll7.running.duration_min, 0),
+      elevation_m: Math.round(roll7.running.elevation_m)
+    },
+    iso_weeks: runningIsoWeeks,
+    by_discipline: {
+      running: {
+        rolling_7d: roll7.running,
+        iso_weeks: runningIsoWeeks
+      },
+      cycling: {
+        rolling_7d: roll7.cycling,
+        iso_weeks: cyclingIsoWeeks
+      },
+      swimming: {
+        rolling_7d: roll7.swimming,
+        iso_weeks: swimmingIsoWeeks
+      },
+      triathlon_total: {
+        rolling_7d: roll7.triathlon_total,
+        iso_weeks: totalIsoWeeks
+      }
+    }
+  };
+}
+
 export function getBootstrapV2() {
   if (cachedBootstrap) return cachedBootstrap;
 
@@ -200,9 +362,19 @@ export function getBootstrapV2() {
   for (const act of detailedActivities) {
     const aid = String(act.activity_id);
     const stream = streamsById.get(aid) || null;
-    const isRun = String(act.activity_type || "").includes("run");
+    const discipline = classifySport(act.activity_type);
+    const isRun = discipline === "running";
+    const isBike = discipline === "cycling";
+    const isSwim = discipline === "swimming";
+
     const loads = computeActivityLoads(act, athleteProfile);
     const dur = isRun ? analyzeActivityDurability(act, stream, athleteProfile) : null;
+    const cyclingMetrics = isBike
+      ? (computeCyclingMetrics(act, stream, athleteProfile) || act.cycling_metrics || null)
+      : (act.cycling_metrics || null);
+    const swimmingMetrics = isSwim
+      ? (computeSwimmingMetrics(act, stream, athleteProfile) || act.swimming_metrics || null)
+      : (act.swimming_metrics || null);
 
     // Extract lightweight route silhouette for UI cards
     let previewCoords = [];
@@ -226,6 +398,7 @@ export function getBootstrapV2() {
       name: act.name,
       location_name: act.location_name || null,
       activity_type: act.activity_type || "running",
+      discipline,
       start_time: act.start_time,
       date: String(act.start_time || "").slice(0, 10),
       distance_km: distKm,
@@ -248,10 +421,12 @@ export function getBootstrapV2() {
       total_work_kj: act.physiological_impact?.total_work_kj ?? null,
       recovery_hr_2min_bpm: act.physiological_impact?.recovery_heart_rate_2min ?? null,
       running_dynamics: act.running_dynamics || null,
-      cycling_metrics: act.cycling_metrics || null,
-      swimming_metrics: act.swimming_metrics || null,
+      cycling_metrics: cyclingMetrics,
+      swimming_metrics: swimmingMetrics,
       weather: act.weather || null,
       loads,
+      c_tss: loads.c_tss,
+      s_tss: loads.s_tss,
       durability_summary: dur
         ? {
             decoupling_pct: dur.decoupling_gap_pct,
@@ -305,6 +480,9 @@ export function getBootstrapV2() {
     }
   }
 
+  // Detect brick workouts (bike-to-run transitions within 4 hours) across catalog
+  detectBrickWorkouts(enrichedCatalog);
+
   longitudinalEfficiency.reverse(); // chronological order for trend charts
 
   // Average durability score for Race Predictor
@@ -341,54 +519,8 @@ export function getBootstrapV2() {
     all: computeIntensityDistribution(runningDetailed, null, refDate)
   };
 
-  // 7. Rolling 7d & 12-Week ISO Volume Breakdown (running activities)
-  const refMs = new Date(`${refDate}T23:59:59Z`).getTime();
-  const d7Ms = refMs - 7 * 86400000;
-  const d14Ms = refMs - 14 * 86400000;
-  let roll7Km = 0;
-  let prev7Km = 0;
-  let roll7Runs = 0;
-  let roll7Min = 0;
-  let roll7Elev = 0;
-
-  const isoMap = new Map();
-  for (const entry of enrichedCatalog) {
-    if (!String(entry.activity_type || "").includes("run")) continue;
-    const t = new Date(String(entry.start_time || "").replace(" ", "T")).getTime();
-    if (Number.isFinite(t)) {
-      if (t > d7Ms && t <= refMs) {
-        roll7Km += entry.distance_km || 0;
-        roll7Runs += 1;
-        roll7Min += entry.duration_min || 0;
-        roll7Elev += entry.elevation_gain_meters || 0;
-      } else if (t > d14Ms && t <= d7Ms) {
-        prev7Km += entry.distance_km || 0;
-      }
-    }
-
-    if (entry.date && entry.date.length === 10) {
-      const monday = getIsoMonday(entry.date);
-      const bucket = isoMap.get(monday) || {
-        week_start: monday,
-        label: monday.slice(5),
-        distance_km: 0,
-        duration_min: 0,
-        elevation_m: 0,
-        tss: 0,
-        runs_count: 0
-      };
-      bucket.distance_km = round(bucket.distance_km + (entry.distance_km || 0), 2);
-      bucket.duration_min = round(bucket.duration_min + (entry.duration_min || 0), 1);
-      bucket.elevation_m = Math.round(bucket.elevation_m + (entry.elevation_gain_meters || 0));
-      bucket.tss = round(bucket.tss + (entry.loads?.unified_tss || 0), 1);
-      bucket.runs_count += 1;
-      isoMap.set(monday, bucket);
-    }
-  }
-
-  const isoWeeks = Array.from(isoMap.values())
-    .sort((a, b) => a.week_start.localeCompare(b.week_start))
-    .slice(-12);
+  // 7. Rolling 7d & 12-Week ISO Volume Breakdown (running activities and multisport segregated)
+  const volumePayload = computeVolumePayload(enrichedCatalog, refDate);
 
   // 8. Latest Run Full Summary (incluye telemetría 1Hz para coloreado dinámico GPS por pulso/cadencia/ritmo en home)
   const latestRunCatalog = enrichedCatalog.find((a) => String(a.activity_type || "").includes("run") && a.distance_km > 0.5) || enrichedCatalog[0] || null;
@@ -424,18 +556,6 @@ export function getBootstrapV2() {
       run_effectiveness: run?.durability_summary?.running_effectiveness ?? null
     };
   });
-
-  const volumePayload = {
-    rolling_7d: {
-      current_km: round(roll7Km, 1),
-      prev_km: round(prev7Km, 1),
-      delta_pct: prev7Km > 0 ? round(((roll7Km - prev7Km) / prev7Km) * 100, 1) : null,
-      runs_count: roll7Runs,
-      duration_min: round(roll7Min, 0),
-      elevation_m: Math.round(roll7Elev)
-    },
-    iso_weeks: isoWeeks
-  };
 
   // 10. Dedicated Running Biomechanics Lab & Actionable Runner Insights
   const biomechanicsLab = buildBiomechanicsLab(detailedActivities, streamsById, athleteProfile);
@@ -502,8 +622,15 @@ export function getActivityFullV2(activityId, opts = {}) {
 
   const athleteProfile = opts.preloadedProfile || readJsonSafe(path.join(athleteDir, "profile.json"), {});
   const stream = readJsonSafe(path.join(streamsDir, `${aid}.json`), null);
+  const discipline = classifySport(act.activity_type);
   const loads = computeActivityLoads(act, athleteProfile);
-  const durability = analyzeActivityDurability(act, stream, athleteProfile);
+  const durability = discipline === "running" ? analyzeActivityDurability(act, stream, athleteProfile) : null;
+  const cyclingMetrics = discipline === "cycling"
+    ? (computeCyclingMetrics(act, stream, athleteProfile) || act.cycling_metrics || null)
+    : (act.cycling_metrics || null);
+  const swimmingMetrics = discipline === "swimming"
+    ? (computeSwimmingMetrics(act, stream, athleteProfile) || act.swimming_metrics || null)
+    : (act.swimming_metrics || null);
 
   let previewCoords = [];
   if (Array.isArray(act.gps_polyline) && act.gps_polyline.length >= 2) {
@@ -565,6 +692,7 @@ export function getActivityFullV2(activityId, opts = {}) {
   return {
     ...act,
     activity_id: aid,
+    discipline,
     date: String(act.start_time || "").slice(0, 10),
     distance_km: distKm,
     distance_meters: act.distance_meters || Math.round(distKm * 1000),
@@ -580,6 +708,10 @@ export function getActivityFullV2(activityId, opts = {}) {
     route_preview: previewCoords,
     typed_splits: normalizedTypedSplits,
     power_zones: normalizedPowerZones,
+    cycling_metrics: cyclingMetrics,
+    swimming_metrics: swimmingMetrics,
+    c_tss: loads.c_tss,
+    s_tss: loads.s_tss,
     loads,
     analytics: durability,
     has_stream: Boolean(stream),

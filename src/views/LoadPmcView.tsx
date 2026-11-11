@@ -4,12 +4,33 @@ import { BootstrapPayload } from "../types/telemetry";
 import { formatDateEs } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { C } from "../design/tokens";
+import { DisciplineSelector } from "../components/DisciplineSelector";
+import type { DisciplineFilter } from "../lib/discipline";
 
 interface LoadPmcViewProps {
   data: BootstrapPayload;
 }
 
+const DISCIPLINE_TSS_COLORS = {
+  running: "rgba(56,189,248,0.75)",
+  cycling: "rgba(251,191,36,0.75)",
+  swimming: "rgba(52,211,153,0.75)"
+} as const;
+
+/** EWMA exponencial de impulso diario (Banister): constante de tiempo en días. */
+function ewma(values: number[], tau: number): number[] {
+  const k = 1 - Math.exp(-1 / tau);
+  const out: number[] = [];
+  let prev = 0;
+  for (const v of values) {
+    prev = prev + k * (v - prev);
+    out.push(Math.round(prev * 10) / 10);
+  }
+  return out;
+}
+
 export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
+  const [discipline, setDiscipline] = useState<DisciplineFilter>("all");
   const [simMode, setSimMode] = useState<"none" | "taper" | "maintain" | "build">("taper");
   const [tidWin, setTidWin] = useState<"d7" | "d28" | "d90" | "all">("d28");
   const [secondaryTab, setSecondaryTab] = useState<"acwr" | "efficiency">("acwr");
@@ -20,23 +41,85 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
   const env = data.actionable_insights?.weekly_envelope;
   const pacing = data.actionable_insights?.pacing_discipline;
 
-  // 1. True Banister PMC + 14-Day Projection Simulator
+  // 1. True Banister PMC + 14-Day Projection Simulator (composite or per-discipline)
   const pmcChartOption = useMemo(() => {
-    const hist = pmcSeries.slice(-60);
-    const proj = simMode !== "none" && data.pmc.projections ? data.pmc.projections[simMode] : [];
+    const isAll = discipline === "all";
+    const tssOf = (d: (typeof pmcSeries)[number]): number =>
+      discipline === "running"
+        ? d.running_tss ?? 0
+        : discipline === "cycling"
+        ? d.cycling_tss ?? 0
+        : discipline === "swimming"
+        ? d.swimming_tss ?? 0
+        : d.daily_tss;
+
+    const fullTss = pmcSeries.map(tssOf);
+    const ctlAll = isAll ? pmcSeries.map((d) => d.ctl) : ewma(fullTss, 42);
+    const atlAll = isAll ? pmcSeries.map((d) => d.atl) : ewma(fullTss, 7);
+    const tsbAll = isAll
+      ? pmcSeries.map((d) => d.tsb)
+      : ctlAll.map((c, i) => Math.round((c - atlAll[i]) * 10) / 10);
+
+    const start = Math.max(0, pmcSeries.length - 60);
+    const hist = pmcSeries.slice(start);
+    const proj = isAll && simMode !== "none" && data.pmc.projections ? data.pmc.projections[simMode] : [];
 
     const allDates = [
       ...hist.map((d) => formatDateEs(d.date)),
       ...proj.map((p) => `${formatDateEs(p.date)} *`)
     ];
 
-    const ctlHist = hist.map((d) => d.ctl);
-    const atlHist = hist.map((d) => d.atl);
-    const tsbHist = hist.map((d) => d.tsb);
-    const tssBars = [
-      ...hist.map((d) => ({ value: d.daily_tss, itemStyle: { color: "rgba(148,163,184,0.22)" } })),
-      ...proj.map((p) => ({ value: p.projected_tss, itemStyle: { color: "rgba(56,189,248,0.18)" } }))
-    ];
+    const pad = proj.map(() => null);
+    const ctlHist = ctlAll.slice(start);
+    const atlHist = atlAll.slice(start);
+    const tsbHist = tsbAll.slice(start);
+
+    const projBars = proj.map((p) => p.projected_tss);
+    const stackedBars = isAll
+      ? [
+          {
+            name: "TSS Carrera",
+            type: "bar",
+            stack: "tss",
+            barWidth: "48%",
+            itemStyle: { color: DISCIPLINE_TSS_COLORS.running },
+            data: [...hist.map((d) => d.running_tss ?? 0), ...pad]
+          },
+          {
+            name: "TSS Ciclismo",
+            type: "bar",
+            stack: "tss",
+            itemStyle: { color: DISCIPLINE_TSS_COLORS.cycling },
+            data: [...hist.map((d) => d.cycling_tss ?? 0), ...pad]
+          },
+          {
+            name: "TSS Natación",
+            type: "bar",
+            stack: "tss",
+            itemStyle: { color: DISCIPLINE_TSS_COLORS.swimming },
+            data: [...hist.map((d) => d.swimming_tss ?? 0), ...pad]
+          },
+          ...(proj.length > 0
+            ? [
+                {
+                  name: "TSS Proyectado",
+                  type: "bar",
+                  stack: "tss",
+                  itemStyle: { color: "rgba(56,189,248,0.18)" },
+                  data: [...hist.map(() => null), ...projBars]
+                }
+              ]
+            : [])
+        ]
+      : [
+          {
+            name: `TSS ${discipline === "running" ? "Carrera" : discipline === "cycling" ? "Ciclismo" : "Natación"}`,
+            type: "bar",
+            barWidth: "48%",
+            itemStyle: { color: DISCIPLINE_TSS_COLORS[discipline] },
+            data: hist.map((d) => tssOf(d))
+          }
+        ];
 
     const ctlFull = [...ctlHist, ...proj.map((p) => p.ctl)];
     const atlFull = [...atlHist, ...proj.map((p) => p.atl)];
@@ -71,12 +154,7 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
         }
       ],
       series: [
-        {
-          name: "Impulso Diario (TSS)",
-          type: "bar",
-          barWidth: "48%",
-          data: tssBars
-        },
+        ...stackedBars,
         {
           name: "● Fitness Crónico CTL (42d)",
           type: "line",
@@ -120,7 +198,7 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
         }
       ]
     };
-  }, [pmcSeries, simMode, data.pmc.projections]);
+  }, [pmcSeries, simMode, data.pmc.projections, discipline]);
 
   // 2. Uncoupled ACWR + Foster Strain
   const acwrOption = useMemo(() => {
@@ -360,26 +438,44 @@ export const LoadPmcView: React.FC<LoadPmcViewProps> = ({ data }) => {
             </h2>
           </div>
 
-          <div className="apple-segmented">
-            <Sliders className="ml-2 mr-1 h-3.5 w-3.5 self-center text-sky-400" />
-            {(
-              [
-                ["taper", "Taper Competición"],
-                ["maintain", "Mantener"],
-                ["build", "Bloque +Carga"],
-                ["none", "Histórico"]
-              ] as const
-            ).map(([k, lbl]) => (
-              <button
-                key={k}
-                onClick={() => setSimMode(k)}
-                className={`apple-segmented-btn ${simMode === k ? "apple-segmented-btn-active" : ""}`}
-              >
-                {lbl}
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-3">
+            <DisciplineSelector value={discipline} onChange={setDiscipline} />
+            {discipline === "all" && (
+              <div className="apple-segmented">
+                <Sliders className="ml-2 mr-1 h-3.5 w-3.5 self-center text-sky-400" />
+                {(
+                  [
+                    ["taper", "Taper Competición"],
+                    ["maintain", "Mantener"],
+                    ["build", "Bloque +Carga"],
+                    ["none", "Histórico"]
+                  ] as const
+                ).map(([k, lbl]) => (
+                  <button
+                    key={k}
+                    onClick={() => setSimMode(k)}
+                    className={`apple-segmented-btn ${simMode === k ? "apple-segmented-btn-active" : ""}`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
+
+        {discipline === "all" && latestPmc?.impact_ctl != null && latestPmc?.non_impact_ctl != null && (
+          <div className="mb-4 grid grid-cols-2 gap-3 text-center font-mono-num text-xs sm:max-w-md">
+            <div className="rounded-xl bg-white/[0.03] p-2.5">
+              <div className="text-xs text-slate-500">CTL Impacto (Carrera)</div>
+              <div className="font-bold text-sky-300">{latestPmc.impact_ctl}</div>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] p-2.5">
+              <div className="text-xs text-slate-500">CTL Bajo Impacto (Bici + Nado)</div>
+              <div className="font-bold text-emerald-300">{latestPmc.non_impact_ctl}</div>
+            </div>
+          </div>
+        )}
 
         <EChartBox
           option={pmcChartOption}

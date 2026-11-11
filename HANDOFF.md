@@ -1,4 +1,4 @@
-# 🧭 HANDOFF & CONTINUIDAD MULTI-AGENTE — Garmin Running Lab v2.5 ("Cortex Run")
+﻿# 🧭 HANDOFF & CONTINUIDAD MULTI-AGENTE — Garmin Running Lab v2.5 ("Cortex Run")
 
 > **Propósito de este documento:**
 > Este archivo es la **fuente única de verdad (Single Source of Truth)** sobre el estado del proyecto, el contexto acumulado de todas las conversaciones, los cambios realizados y la hoja de ruta.
@@ -16,15 +16,16 @@
 
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
-* **Fecha de corte y última verificación:** `2026-11-09`
-* **Estado de la suite de pruebas:** ✅ **31 / 31 tests unitarios en verde (`npm test`)**
+* **Fecha de corte y última verificación:** `2026-11-11`
+* **Estado de la suite de pruebas:** ✅ **65 / 65 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
-  * `tests/gps-map-bounds.test.mjs`: 11 tests de coordenadas GPS, prevención de excepciones Leaflet y coloreado multicanal 1Hz (pulso, cadencia, potencia, ritmo, GCT, vert_ratio, elevación).
-  * `tests/map-tiles.test.mjs`: 6 tests de resolución de capas cartográficas Leaflet (prevención de watermark CARTO, OSM Dark CSS, CARTO API Key, Esri Dark Gray, Satélite/Topo e instanciación Leaflet).
-  * `tests/multisport.test.mjs`: 3 tests de física multideporte (cálculo de IF y TSS en ciclismo, SWOLF y ritmo /100m en natación, y tipado de disciplinas).
-  * `tests/ai-bridge.test.mjs`: 4 tests del motor de IA (paquete exportable JSON sin GPS por defecto, estimador reactivo de tokens/KB, prompt maestro deportivo adaptativo, y herramientas del servidor MCP local).
+  * `tests/gps-map-bounds.test.mjs`: 12 tests de coordenadas GPS, detección de ruta GPS válida, prevención de excepciones Leaflet y coloreado multicanal 1Hz.
+  * `tests/map-tiles.test.mjs`: 6 tests de resolución de capas cartográficas Leaflet.
+  * `tests/multisport.test.mjs`: 29 tests de física multideporte (ciclismo Coggan/MMP, natación SWOLF/CSS/DPS/sTSS/largos piscina + integración real BD, transiciones brick, PMC compuesto e integración de volumen por disciplina).
+  * `tests/ai-bridge.test.mjs`: 4 tests del motor de IA y servidor MCP local.
+  * `tests/garmin-personal-api.test.mjs`: 7 tests del cliente oficial Garmin Connect Personal API, bóveda cifrada `AES-256-GCM`, motor de sincronización Node.js Personal API y auditoría de extracción del instalador Beta (`Cortex-Run-Beta-Setup.exe`).
 * **Framework de Especificaciones:** ✅ **OpenSpec v1.16+ (`openspec/`)** configurado como metodología oficial de Spec-Driven Development con 9 capacidades modulares principales y validación estricta al 100% (`npm run openspec -- validate --specs --strict`). Capacidades: `ai-chatbot-bridge`, `autonomic-health-sleep`, `biomechanics-telemetry`, `data-sync-pipeline`, `design-system-ui`, `local-database`, `sports-science-analytics`, `standalone-onboarding-installer`, `workout-architect-bridge` (retirada `ai-whiteboard`). Integración total con slash commands de Antigravity (`/opsx-*`) y Gemini CLI (`.gemini/`).
-* **Estado del Frontend:** ✅ **Design System 3.0 compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build`. Retirada `AiCanvasView` y añadida nueva página **"Centro IA" (`AiBridgeView.tsx`)** con exportador configurable, estimador en vivo de tokens, prompt maestro y configuración MCP.
+* **Estado del Frontend:** ✅ **Design System 3.0 compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build`. Simplificación de arquitectura con 7 vistas activas (`Hoy`, `Centro IA`, `Biomecánica`, `Sesiones & GPS`, `Recuperación`, `Carga & Forma`, `Rendimiento`). Retiradas limpiamente las secciones secundarias "Entrenar Reloj" (`WorkoutStudioView`) y "Ciencia & Notas" (`ReportsScienceView`), optimizando la navegación y aligerando los bundles de Vite.
 * **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE), endpoints de exportación para IA (`/api/v2/export/ai-bundle`, `/api/v2/export/estimate`, `/api/v2/export/prompt`) y servidor local Model Context Protocol (MCP) en `/mcp` embebido en segundo plano.
 * **Estado de Git / GitHub:** ✅ Sincronizado con repositorio remoto `origin/main` (`https://github.com/jesusdltjdev/garmin-running-lab.git`).
   * `Instalador Cortex Run.exe`: Asistente de bienvenida y onboarding interactivo para nuevos usuarios/amigos (pide email, contraseña enmascarada, 2FA, crea base de datos limpia y sincroniza 30 días).
@@ -34,10 +35,10 @@
   * `Detener Servidor.exe`: Cierra de forma limpia los procesos de Node en el puerto 3333.
   * `Probar Conexion Garmin.exe`: Verifica tokens y conectividad con Garmin Connect.
 * **Estado de la Base de Datos Local (`data/`):**
-  * `56` carreras enriquecidas en `data/activities/` con telemetría, Running Dynamics y clima (incluyendo el 10K oficial UGR `25006762700`).
-  * `33` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (incluyendo la carrera UGR de 10.08 km).
-  * `42` registros diarios completos en `data/daily/` hasta `2026-11-09` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
-  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-09`.
+  * `70` actividades históricas reales enriquecidas en `data/activities/` (`0` entradas de MyFitnessPal).
+  * `70` streams multicanal de 1 Hz + polilíneas GPS en `data/streams/` (`100%` de cobertura histórica sobre todas las actividades registradas en Garmin Connect).
+  * `43` registros diarios completos en `data/daily/` hasta `2026-11-10` con hipnograma, Readiness, Body Battery y curvas HRV nocturnas cada 5 minutos.
+  * Serie temporal consolidada `data/history.csv` actualizada hasta `2026-11-10`.
   * Perfil del atleta y umbrales en `data/athlete/profile.json`, `data/athlete/records.json` y `data/athlete/workouts.json`. Nuevo récord 10K: **46:48** (paso 10.00 km) y **47:12** en meta (10.08 km con +104 m de desnivel).
 
 ---
@@ -319,6 +320,107 @@
   - `npm run openspec -- validate --specs --strict`: **9 / 9 especificaciones principales válidas al 100%**.
   - Cambio OpenSpec `friend-onboarding-and-retire-whiteboard` archivado con éxito.
 
+### Hito 16: Integración del Cliente Oficial Garmin Connect Personal API (2026-11-10)
+* **Petición del usuario:** Transicionar la recepción de datos hacia la nueva Personal API oficial de Garmin mediante clave API personal (`https://developer.garmin.com/gc-developer-program/personal/personal-api/`).
+* **Investigación e Implementación de Arquitectura:**
+  1. **Investigación de Capacidades y Restricciones:**
+     - Se verificó que la Personal API oficial es 100% gratuita y opera en `https://personal.connectapi.garmin.com`.
+     - Autenticación segura mediante canje de `ApiKey` por token `Bearer` con validez de 24 horas.
+     - Cobertura completa de lectura (actividades, archivos `.FIT` originales, sueño, HRV diario, Body Battery, zonas cardíacas).
+     - Se determinó que la API es estrictamente de solo lectura (*Pull-Only*), manteniendo el script de Python exclusivamente como puente de escritura para la subida de entrenamientos al Forerunner 265.
+  2. **Cliente Oficial Nativo en Node.js ([garmin-personal-client.mjs](file:///g:/Mi%20unidad/Correr/server/garmin-personal-client.mjs)):**
+     - Resolución automática de clave en orden: `process.env.GARMIN_PERSONAL_API_KEY`, `.env`, y directorios compartidos (`.garmin_tokens`, `~/.garminconnect`).
+     - Gestión del ciclo de vida del token Bearer con caché en disco/memoria y renovación anticipada.
+     - Auto-recuperación transparente ante códigos 401 Unauthorized.
+     - Métodos tipados para actividades, descarga de telemetría `.FIT`, biometría de sueño, VFC nocturna, estrés y pulsaciones.
+  3. **Script de Verificación y Diagnóstico ([test-personal-api.mjs](file:///g:/Mi%20unidad/Correr/scripts/test-personal-api.mjs)):**
+     - Permite probar al instante la validez de la clave y obtener datos de perfil y últimas actividades desde la terminal.
+  4. **Suite de Pruebas Unitarias TDD ([garmin-personal-api.test.mjs](file:///g:/Mi%20unidad/Correr/tests/garmin-personal-api.test.mjs)):**
+     - 4 nuevos tests cubriendo resolución de variables, canje de token Bearer, peticiones autenticadas y reintentos automáticos tras 401.
+     - Suite total elevada a **35 / 35 tests unitarios en verde (`npm test`)**.
+  5. **Configuración y Validación en Vivo con la Clave del Atleta:**
+     - Clave guardada de forma segura en `.env` y `.garmin_tokens/personal_api_key.txt` (ignorada por Git en `.gitignore`).
+     - Test en vivo ejecutado con éxito total (`node scripts/test-personal-api.mjs`): token Bearer generado (JWT de 24h con scopes `CONNECT_READ`, `PERSONAL_API_FITNESS_READ`, `PERSONAL_API_WELLNESS_READ`), descarga de actividades (incluyendo 10K UGR Granada `25006762700`), métricas VFC/HRV nocturnas y descarga de archivo original `.FIT` (109.7 KB).
+
+### Hito 17: Retirada de Vistas "Entrenar Reloj" y "Ciencia & Notas" (2026-11-10)
+* **Petición del usuario:** "Vamos a quitar entrenar reloj y ciencia y notas."
+* **Acciones de Refactorización y Limpieza:**
+  1. **Tipado Central (`src/types/telemetry.ts`):** Estrechamiento de `ViewId` eliminando `"workouts"` y `"reports"`.
+  2. **Navegación y Paleta (`src/App.tsx`, `src/components/CommandPalette.tsx`):**
+     - Retirados los elementos de navegación en la barra lateral Obsidian y en la barra móvil.
+     - Eliminadas las acciones de acceso rápido en el Command Palette (Ctrl+K).
+     - Eliminadas las importaciones diferidas (`lazy`), manejadores `handleOpenWorkoutTemplate` y estados redundantes.
+  3. **Tarjeta de Spotlight Diaria (`src/views/CommandCenterView.tsx`):**
+     - Preservada la recomendación científica diaria del entrenador (duración, TSS, categoría, foco fisiológico y justificación).
+     - Eliminados los botones que enlazaban a las vistas retiradas.
+  4. **Eliminación de Vistas Huérfanas:** Supresión de `src/views/WorkoutStudioView.tsx` y `src/views/ReportsScienceView.tsx` para evitar código muerto y aligerar el empaquetado de producción.
+  5. **Verificación de Calidad:**
+     - Tests unitarios: **35 / 35 tests en verde (`npm test`)**.
+     - Compilación TypeScript y Vite: **Compilación 100% limpia sin errores ni advertencias (`npm run build`)**.
+     - OpenSpec: **9 / 9 especificaciones válidas (`npm run openspec -- validate --specs --strict`)**.
+
+### Hito 18: Plataforma Integral Multideporte (OpenSpec `multisport-endurance-platform`) (2026-11-10)
+* **Petición:** Reformar la app a plataforma completa de salud, carrera, ciclismo, natación y triatlón. Ejecutado por Teamwork (Hitos 1-3) y completado manualmente (Hito 4) tras agotarse la cuota.
+* **Backend:** `server/analytics/multisport.mjs` (NP, IF, cTSS, VI, zonas Coggan, MMP, SWOLF, CSS, DPS, sTSS, brick), `pmc.mjs`/`load-pmc.mjs` (PMC compuesto rTSS+cTSS+sTSS), `data-repository.mjs` (`volume.by_discipline`), `bootstrap-v2.mjs`.
+* **Frontend:** `CyclingView.tsx`, `SwimmingView.tsx`, navegación y paleta; nuevo `src/lib/discipline.ts` + `DisciplineSelector.tsx` integrado en Hoy (carga 7d por disciplina), Sesiones & GPS (filtro) y Carga & Forma (barras TSS apiladas, CTL/ATL/TSB por disciplina, CTL impacto vs bajo impacto).
+* **Verificación:** 60/60 tests, `npm run build` limpio, OpenSpec 9/9 estricto. 17/17 tareas marcadas.
+
+### Hito 19: Bloqueo/Purga de MyFitnessPal, Calendario por Días Naturales, Ocultación de Mapa sin GPS y Sincronización Histórica Absoluta (2026-11-10)
+* **Petición del usuario:**
+  1. Eliminar y bloquear por completo cualquier actividad procedente de MyFitnessPal en la base de datos.
+  2. Mostrar en la vista `Hoy` las sesiones de los últimos 7 / 14 días agrupadas por **días naturales completos (`00:00–23:59`)**, listando todas las carreras y actividades de cada día natural.
+  3. Ocultar por completo la sección del mapa GPS en cualquier actividad de cualquier deporte cuando no existan coordenadas GPS reales.
+  4. Recuperar de Garmin Connect todos los datos históricos absolutos junto con sus streams de 1 Hz y trazados GPS.
+* **Solución implementada:**
+  1. **Purga y Bloqueo de MyFitnessPal (`scripts/garmin_collector.py`, `server/data-repository.mjs`, `scripts/update-history.mjs`):**
+     - Añadido predicado `is_myfitnesspal_activity` que bloquea la ingesta desde la API, elimina automáticamente de disco (`data/activities/` y `data/streams/`) los 18 archivos legacy de MyFitnessPal y filtra en memoria y en `history.csv`.
+  2. **Calendario por Días Naturales en `Hoy` (`src/views/CommandCenterView.tsx`, `server/data-repository.mjs`):**
+     - Anclaje de ventanas rodantes al inicio del día natural (`00:00:00Z`) en `computeVolumePayload`.
+     - Nuevo bloque interactivo **Calendario por Días Naturales** con selector `7 días naturales` / `14 días naturales` y filtro por disciplina (`Todo`, `Carrera`, `Ciclismo`, `Natación`), mostrando día a día (`Lun`, `Mar`... con fecha) todas las sesiones realizadas (ej. `Las Gabias Carrera`, `Granada Carrera`, `Ogíjares Carrera`) y acceso directo con un clic a su análisis.
+  3. **Eliminación Condicional de Sección GPS sin Coordenadas (`src/lib/geo-utils.ts`, `CommandCenterView.tsx`, `TelemetryLabView.tsx`, `CyclingView.tsx`, `SwimmingView.tsx`):**
+     - Creada función `hasValidGpsTrack(activity)` que comprueba si existen al menos 2 coordenadas geográficas reales en `stream.channels`, `gps_polyline` o `route_preview`.
+     - Cuando una actividad no tiene GPS, se suprime por completo la tarjeta del mapa y el osciloscopio/tabla adyacente se expande a `lg:col-span-12`.
+  4. **Sincronización Histórica Absoluta Garmin Connect:**
+     - Ejecutado barrido completo (`--limit 1000 --enrich-activities 1000 --stream-limit 1000`), almacenando **70 / 70 actividades reales** y **70 / 70 streams 1 Hz + GPS** (`0` actividades de MyFitnessPal) y consolidando 43 días en `data/history.csv`.
+
+### Hito 20: Diagnóstico y Corrección TDD del Observatorio de Natación (SWOLF, DPS, Cadencia, Brazadas y Desglose de Largos) (2026-11-11)
+* **Petición del usuario:** "Vamos a arreglar la seccion de natacion, si lo ves bien un monton de los datos no salen, ni el swolf ni la destancia ni cadencia. Haz el protocolo correcto para verificar el problema, plantear solucion y pruebas unitarias y resolverlo."
+* **Diagnóstico de Causa Raíz (3 eslabones):**
+  1. **Mapeo de claves API Garmin Connect (`scripts/garmin_collector.py`):** Garmin devuelve en `summaryDTO` las claves `totalNumberOfStrokes`, `averageSwimCadence`, `numberOfActiveLengths` y `averageStrokeDistance: 0.0` (en piscina), mientras que el colector buscaba únicamente `totalStrokes`, `averageSwimCadenceInStrokesPerMinute` y `activeLengths` (que venían a `null`). Además, el desglose individual por largo de 25m (`lengthIndex`, `totalNumberOfStrokes`, `averageSWOLF`, `swimStroke`, `duration`) viene anidado dentro de `lapDTOs[*].lengthDTOs` y no se estaba extrayendo.
+  2. **Sobreescritura destructiva en `computeSwimmingMetrics` (`server/analytics/multisport.mjs`):** La función leía `activity.splits` (series/laps sin `stroke_count` ni `length_index`) en lugar de `activity.swimming_metrics` y `length_splits`, provocando que `analyzeSwimSwolf` devolviera `average_swolf: null` (machacando el SWOLF real `47` del JSON) y que la gráfica y tabla mostraran `Largo undefined` y `#`.
+  3. **Renderizado en `src/views/SwimmingView.tsx`:** Mostraba el subtítulo `"N/A en aguas abiertas"` siempre que `swolfAvg` era nulo, incluso en sesiones de piscina, y no traducía los estilos (`FREESTYLE` → `Crol`, `BREASTSTROKE` → `Braza`).
+* **Solución Implementada y Verificación TDD:**
+  - Actualizado `scripts/garmin_collector.py` para extraer `totalNumberOfStrokes`, `averageSwimCadence`, `numberOfActiveLengths`, calcular el DPS real (`distance_meters / total_strokes` = `1.59 m` en piscina) y extraer los largos individuales desde `lapDTOs[*].lengthDTOs` (`96` largos en `23583852706`). Re-enriquecidas las 5 actividades de natación en `data/activities/`.
+  - Refactorizado `computeSwimmingMetrics` en `server/analytics/multisport.mjs` para preservar y fusionar `activity.swimming_metrics`, calcular DPS, cadencia por largo, ritmo `/100m` sobre `moving_duration_seconds` y numerar `length_index` sin valores `undefined`.
+  - Actualizado `src/views/SwimmingView.tsx` con traducción de estilos, tooltips completos por largo y columnas de SWOLF/Brazadas/DPS/Cadencia tanto en piscina como en aguas abiertas.
+  - Añadidos tests unitarios y de integración con base de datos real en `tests/multisport.test.mjs` (**62 / 62 tests en verde** y `npm run build` limpio).
+* **Pendiente:** archivar el cambio (`/opsx-archive`), revisión visual en navegador y que Sesiones & GPS use paneles específicos de bici/nado para actividades no-carrera.
+---
+
+### Hito 21: Instalador Beta Autoextraíble (`Cortex-Run-Beta-Setup.exe`) y Bóveda Segura In-App de Garmin Personal API Key (`AES-256-GCM`) (2026-11-11)
+* **Petición del usuario:** Crear una Beta como archivo de instalación para otras personas (`Cortex-Run-Beta-Setup.exe` + `.zip` portable) e implementar dentro de la propia aplicación web el sistema seguro para que cada usuario introduzca su `Garmin Connect Personal API Key` sin usar consola y acceda a toda la aplicación.
+* **Solución Implementada:**
+  1. **Bóveda Cifrada en Reposo (`server/api-key-vault.mjs`):**
+     - Cifrado simétrico autenticado `AES-256-GCM` con clave derivada vinculada a la máquina local (`crypto.scryptSync` + salt aleatorio de 16 bytes + IV de 12 bytes + AuthTag) persistida en `.garmin_tokens/personal_api_key.enc.json` (permisos `0600`).
+     - Enmascaramiento seguro (`95e2••••••••cf33`) para no exponer jamás la clave en texto plano en respuestas HTTP.
+  2. **Motor de Sincronización Puro en Node.js para Garmin Personal API (`server/personal-api-sync.mjs`, `scripts/sync-incremental.mjs`):**
+     - Permite que cualquier usuario que instale la Beta y configure únicamente su `Garmin Connect Personal API Key` desde la web (sin tokens OAuth clásicos ni necesidad de Python) sincronice su perfil, zonas cardíacas, actividades multideporte (carrera, ciclismo, natación), telemetría 1 Hz + GPS, parciales de 1 km y zonas sintetizadas desde el stream 1 Hz, sueño, curva VFC nocturna cada 5 min, Body Battery, pulso en reposo, `data/history.csv` y `data/sync_state.json`.
+  3. **Endpoints de Autenticación y Onboarding en `server.mjs`:**
+     - `GET /api/v2/auth/status` (e inyección de `auth_status` en `GET /api/v2/bootstrap`).
+     - `POST /api/v2/auth/test`: valida la clave en vivo contra `https://personal.connectapi.garmin.com` devolviendo el nombre del atleta y su última sesión.
+     - `POST /api/v2/auth/api-key`: verifica, cifra y guarda la clave localmente y lanza automáticamente la sincronización inicial con progreso en tiempo real vía SSE.
+     - `DELETE /api/v2/auth/api-key`: desconecta y purga de forma segura la clave y el caché de token Bearer.
+  4. **Experiencia en la Interfaz Web (`src/components/ApiKeyModal.tsx`, `src/App.tsx`):**
+     - Apertura automática de la pantalla/modal de bienvenida cuando un usuario nuevo abre la Beta por primera vez (`needsOnboarding === true`) más banner destacado en el área principal.
+     - Botón permanente **"API Garmin" / "Conectar API"** tanto en la barra superior como en el pie de la barra lateral con indicador luminoso de estado, campo de clave enmascarado con conmutador mostrar/ocultar, guía paso a paso con enlace directo al portal oficial de Garmin y barra de progreso en vivo.
+  5. **Instalador Beta Autoextraíble Único (`launcher_src/InstaladorBetaSetup.cs`, `scripts/package-distribution.mjs`):**
+     - Compilado `Cortex-Run-Beta-Setup.exe` (1.50 MB) con interfaz gráfica oscura Windows Forms que extrae la aplicación limpia en `%LOCALAPPDATA%\CortexRun`, preserva datos previos si se actualiza, crea el acceso directo en el Escritorio (`Cortex Run.lnk`) e inicia el servidor abriendo `http://localhost:3333`.
+     - Generado también el paquete portable `Cortex-Run-v2.0-Amigos.zip` (1.49 MB) con auditoría estricta de seguridad (cero claves, cero tokens y cero actividades personales).
+  6. **Verificación de Calidad:**
+     - `npm test`: **65 / 65 tests unitarios en verde** (incluyendo cifrado `AES-256-GCM`, detección de manipulación, síntesis 1 Hz y extracción real de `Cortex-Run-Beta-Setup.exe --extract-only`).
+     - `cmd /c "npm.cmd run build"`: compilación limpia de TypeScript + Vite en 11.44s.
+     - `npm run openspec -- validate --specs --strict`: **9 / 9 especificaciones válidas al 100%**.
+
 ---
 
 ## 🛠️ 4. Protocolo Obligatorio para Próximas Sesiones y Nuevos Equipos
@@ -352,5 +454,7 @@ flowchart TD
 * [x] Corrección TDD del bug de Leaflet/ECharts en sesión GPS (`Invalid LatLng object`).
 * [x] **Optimización de Chunks Vite:** Code-splitting dinámico (`dynamic import()`) para el visor de mapas y gráficos pesados para reducir el bundle principal por debajo de 1 MB.
 * [x] **Exportación de Informes en PDF:** Botón de descarga directa a PDF en la vista de *Ciencia & Notas* e informes diarios de recuperación.
+* [x] **Plataforma Integral Multideporte (OpenSpec `multisport-endurance-platform`):** Transformación de raíz hacia un hub de resistencia completo: Salud, Carrera, Ciclismo (potencia Coggan, NP, IF, cTSS, VI, curva 5s-60m), Natación (SWOLF, CSS, ritmo/100m, DPS), PMC compuesto y preparación para triatlón.
 * [ ] **Constructor Visual de Workouts en UI:** Diseñador interactivo de entrenamientos estructurados por bloques (intervalos, umbral, VO2max) con previsualización gráfica de potencia/ritmo antes de enviarlos al reloj.
 * [ ] **Sincronización Periódica en Segundo Plano:** Opción configurable en la aplicación para sincronizar automáticamente cada mañana sin interacción manual.
+

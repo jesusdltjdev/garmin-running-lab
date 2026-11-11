@@ -1,23 +1,40 @@
 /**
  * Garmin Running Lab v2.0 — Internal/External Load, True Banister PMC,
- * Uncoupled EWMA ACWR, Foster Monotony/Strain & Treff Polarization Index (SPEC-02 Module A & E.2)
+ * Uncoupled EWMA ACWR, Foster Monotony/Strain, Treff Polarization Index & Multisport Composite PMC
+ * (SPEC-02 Module A & E.2 and Multisport Platform Spec)
  */
 
 import { clamp, round, mean, stdDev, generateDateSeries } from "./math-utils.mjs";
+import { classifySport } from "./multisport.mjs";
 
 /**
- * Compute multi-metric physiological load for a single activity.
+ * Detect activity discipline helper
+ */
+export function detectActivityDiscipline(activity) {
+  if (activity?.discipline) return activity.discipline;
+  return classifySport(activity?.activity_type);
+}
+
+/**
+ * Compute multi-metric physiological load for a single activity across running, cycling, swimming, and strength.
  */
 export function computeActivityLoads(activity, athleteProfile = null) {
-  const durSec = Number(activity.duration_seconds) || 0;
+  const durSec = Number(activity.duration_seconds) || (Number(activity.duration_min) * 60) || 0;
   const durMin = durSec / 60.0;
   const gender = athleteProfile?.gender || "MALE";
   const maxHr = athleteProfile?.thresholds?.max_hr_bpm || 199;
   const restHr = athleteProfile?.thresholds?.resting_hr_bpm || 45;
   const ltpMps = athleteProfile?.thresholds?.ltp_speed_mps || 3.5833;
   const rftpWatts = athleteProfile?.thresholds?.rftp_watts || 352;
+  const cyclingFtp = athleteProfile?.cycling?.ftp_watts || athleteProfile?.thresholds?.cycling_ftp_watts || 250;
+  const swimmingCssMps = athleteProfile?.swimming?.css_mps ||
+    athleteProfile?.thresholds?.swimming_css_mps ||
+    (athleteProfile?.swimming?.css_sec_100m ? 100 / athleteProfile.swimming.css_sec_100m : 1.136);
 
-  // 1. Banister Exponential TRIMP
+  const discipline = detectActivityDiscipline(activity);
+  activity.discipline = discipline;
+
+  // 1. Banister Exponential TRIMP (heart rate based, valid across disciplines)
   let banisterTrimp = 0;
   const k1 = gender === "FEMALE" ? 0.86 : 0.64;
   const k2 = gender === "FEMALE" ? 1.67 : 1.92;
@@ -44,44 +61,116 @@ export function computeActivityLoads(activity, athleteProfile = null) {
     luciaTrimp = durMin * 1.4;
   }
 
-  // 3. Power Running Stress Score (RSS_Power)
-  let powerRss = null;
-  const np = Number(activity.normalised_power) || Number(activity.avg_power) || 0;
-  if (durSec > 0 && np > 50 && rftpWatts > 100) {
-    const ifPower = np / rftpWatts;
-    powerRss = (durSec / 36.0) * (ifPower ** 2);
-  }
-
-  // 4. Grade-Adjusted Pace rTSS
-  let rTss = null;
-  const gapSpd = Number(activity.avg_gap_speed_mps) || Number(activity.avg_speed_mps) || 0;
-  if (durSec > 0 && gapSpd > 0.8 && ltpMps > 1.5 && String(activity.activity_type || "").includes("run")) {
-    const ifPace = gapSpd / ltpMps;
-    rTss = (durSec / 36.0) * (ifPace ** 2);
-  }
-
-  // 5. Garmin native EPOC load & Session RPE
+  // Common fallbacks
   const garminLoad = activity.physiological_impact?.garmin_training_load ?? activity.garmin_training_load ?? null;
   const rpe = activity.physiological_impact?.workout_rpe ?? null;
   const sRpeLoad = rpe && durMin > 0 ? durMin * rpe : null;
 
-  // Unified Daily Impulse (TSS-equivalent scale ~30-150 per session)
-  const unifiedImpulse = powerRss ?? rTss ?? (banisterTrimp > 0 ? banisterTrimp * 0.92 : (garminLoad ? garminLoad * 0.65 : durMin * 0.8));
+  // Discipline-specific calculations
+  if (discipline === "running") {
+    // Power Running Stress Score (RSS_Power)
+    let powerRss = null;
+    const np = Number(activity.normalised_power) || Number(activity.avg_power) || 0;
+    if (durSec > 0 && np > 50 && rftpWatts > 100) {
+      const ifPower = np / rftpWatts;
+      powerRss = (durSec / 36.0) * (ifPower ** 2);
+    }
 
+    // Grade-Adjusted Pace rTSS
+    let rTss = null;
+    const gapSpd = Number(activity.avg_gap_speed_mps) || Number(activity.avg_speed_mps) || 0;
+    if (durSec > 0 && gapSpd > 0.8 && ltpMps > 1.5) {
+      const ifPace = gapSpd / ltpMps;
+      rTss = (durSec / 36.0) * (ifPace ** 2);
+    }
+
+    const runImpulse = powerRss ?? rTss ?? (banisterTrimp > 0 ? banisterTrimp * 0.92 : (garminLoad ? garminLoad * 0.65 : durMin * 0.8));
+
+    return {
+      discipline: "running",
+      banister_trimp: round(banisterTrimp, 1),
+      lucia_trimp: round(luciaTrimp, 1),
+      power_rss: round(powerRss, 1),
+      r_tss: round(runImpulse, 1),
+      c_tss: null,
+      s_tss: null,
+      garmin_epoc_load: round(garminLoad, 1),
+      session_rpe_load: round(sRpeLoad, 0),
+      unified_tss: round(runImpulse, 1)
+    };
+  }
+
+  if (discipline === "cycling") {
+    // Cycling cTSS from power
+    let cTss = null;
+    const npBike = Number(activity.normalised_power) || Number(activity.avg_power) || 0;
+    if (durSec > 0 && npBike > 30 && cyclingFtp > 50) {
+      const ifPower = npBike / cyclingFtp;
+      cTss = (durSec / 36.0) * (ifPower ** 2);
+    }
+
+    // hrTSS fallback when cycling power is absent
+    const bikeImpulse = cTss ?? (banisterTrimp > 0 ? banisterTrimp * 0.92 : (garminLoad ? garminLoad * 0.65 : durMin * 0.7));
+
+    return {
+      discipline: "cycling",
+      banister_trimp: round(banisterTrimp, 1),
+      lucia_trimp: round(luciaTrimp, 1),
+      power_rss: null,
+      r_tss: null,
+      c_tss: round(bikeImpulse, 1),
+      s_tss: null,
+      garmin_epoc_load: round(garminLoad, 1),
+      session_rpe_load: round(sRpeLoad, 0),
+      unified_tss: round(bikeImpulse, 1)
+    };
+  }
+
+  if (discipline === "swimming") {
+    // Swimming sTSS from hydrodynamic cubic velocity model
+    let sTss = null;
+    const swimSpd = Number(activity.avg_speed_mps) || (activity.distance_meters && durSec > 0 ? activity.distance_meters / durSec : 0);
+    if (durSec > 0 && swimSpd > 0.2 && swimmingCssMps > 0) {
+      const ifSwim = swimSpd / swimmingCssMps;
+      sTss = (durSec / 36.0) * (ifSwim ** 3);
+    }
+
+    const swimImpulse = sTss ?? (banisterTrimp > 0 ? banisterTrimp * 0.92 : (garminLoad ? garminLoad * 0.65 : durMin * 0.8));
+
+    return {
+      discipline: "swimming",
+      banister_trimp: round(banisterTrimp, 1),
+      lucia_trimp: round(luciaTrimp, 1),
+      power_rss: null,
+      r_tss: null,
+      c_tss: null,
+      s_tss: round(swimImpulse, 1),
+      garmin_epoc_load: round(garminLoad, 1),
+      session_rpe_load: round(sRpeLoad, 0),
+      unified_tss: round(swimImpulse, 1)
+    };
+  }
+
+  // Strength / Transition / Other
+  const otherImpulse = garminLoad ? garminLoad * 0.65 : (banisterTrimp > 0 ? banisterTrimp * 0.92 : (sRpeLoad ? sRpeLoad * 0.8 : durMin * 0.7));
   return {
+    discipline,
     banister_trimp: round(banisterTrimp, 1),
     lucia_trimp: round(luciaTrimp, 1),
-    power_rss: round(powerRss, 1),
-    r_tss: round(rTss, 1),
+    power_rss: null,
+    r_tss: null,
+    c_tss: null,
+    s_tss: null,
     garmin_epoc_load: round(garminLoad, 1),
     session_rpe_load: round(sRpeLoad, 0),
-    unified_tss: round(unifiedImpulse, 1)
+    unified_tss: round(otherImpulse, 1)
   };
 }
 
 /**
- * Compute True Continuous Banister Impulse-Response PMC across all calendar days
- * (Fixes v1 double-smoothing bug where Garmin's 7-day acute_load was fed into EWMA).
+ * Compute True Continuous Composite Banister Impulse-Response PMC across all calendar days
+ * Aggregates multi-session daily stress TL_d = rTSS + cTSS + sTSS + other
+ * Decoupled parallel EWMA tracking for impact_ctl (running) and non_impact_ctl (bike + swim).
  */
 export function buildTruePmcSeries(activities, dailyRecords = [], athleteProfile = null, todayStr = null) {
   const today = todayStr || new Date().toISOString().slice(0, 10);
@@ -95,24 +184,49 @@ export function buildTruePmcSeries(activities, dailyRecords = [], athleteProfile
     if (!dStr || dStr.length !== 10) continue;
     if (dStr < earliestActDate) earliestActDate = dStr;
 
-    const loads = computeActivityLoads(act, athleteProfile);
+    const loads = act.loads || computeActivityLoads(act, athleteProfile);
+    const disc = loads.discipline || act.discipline || detectActivityDiscipline(act);
+
     const prev = loadByDate.get(dStr) || {
       tss: 0,
       trimp: 0,
       garmin_epoc: 0,
       distance_km: 0,
       duration_min: 0,
+      running_tss: 0,
+      cycling_tss: 0,
+      swimming_tss: 0,
+      running_km: 0,
+      cycling_km: 0,
+      swimming_km: 0,
       activities_count: 0,
       activity_names: []
     };
 
-    prev.tss += loads.unified_tss || 0;
-    prev.trimp += loads.banister_trimp || 0;
-    prev.garmin_epoc += loads.garmin_epoc_load || 0;
-    prev.distance_km += Number(act.distance_km ?? (act.distance_meters ? act.distance_meters / 1000 : 0)) || 0;
-    prev.duration_min += Number(act.duration_min ?? (act.duration_seconds ? act.duration_seconds / 60 : 0)) || 0;
+    const actTss = Number(loads.unified_tss) || 0;
+    prev.tss += actTss;
+    prev.trimp += Number(loads.banister_trimp) || 0;
+    prev.garmin_epoc += Number(loads.garmin_epoc_load) || 0;
+
+    const distKm = Number(act.distance_km ?? (act.distance_meters ? act.distance_meters / 1000 : 0)) || 0;
+    const durMin = Number(act.duration_min ?? (act.duration_seconds ? act.duration_seconds / 60 : 0)) || 0;
+
+    prev.distance_km += distKm;
+    prev.duration_min += durMin;
+
+    if (disc === "running") {
+      prev.running_tss += Number(loads.r_tss ?? actTss) || 0;
+      prev.running_km += distKm;
+    } else if (disc === "cycling") {
+      prev.cycling_tss += Number(loads.c_tss ?? actTss) || 0;
+      prev.cycling_km += distKm;
+    } else if (disc === "swimming") {
+      prev.swimming_tss += Number(loads.s_tss ?? actTss) || 0;
+      prev.swimming_km += distKm;
+    }
+
     prev.activities_count += 1;
-    prev.activity_names.push(act.name || "Entrenamiento");
+    prev.activity_names.push(act.name || (disc ? `${disc} session` : "Entrenamiento"));
     loadByDate.set(dStr, prev);
   }
 
@@ -128,21 +242,27 @@ export function buildTruePmcSeries(activities, dailyRecords = [], athleteProfile
   const alphaCtl = 1 - Math.exp(-1 / 42);
   const alphaAtl = 1 - Math.exp(-1 / 7);
 
-  // Seed initial CTL with modest baseline (e.g. 22 TSS/day) so early series isn't 0
+  // Seed initial CTL with modest baseline (22.0 TSS/day = 18.0 impact + 4.0 non-impact)
   let ctl = 22.0;
   let atl = 22.0;
+  let impactCtl = 18.0;
+  let nonImpactCtl = 4.0;
   const series = [];
 
   for (let i = 0; i < allDates.length; i++) {
     const date = allDates[i];
     const dayAct = loadByDate.get(date);
     const dailyLoad = dayAct ? dayAct.tss : 0;
+    const dailyRunningTss = dayAct ? dayAct.running_tss : 0;
+    const dailyNonImpactTss = dayAct ? (dayAct.cycling_tss + dayAct.swimming_tss) : 0;
 
     // Morning TSB is yesterday's CTL - yesterday's ATL (freshness entering today)
     const morningTsb = ctl - atl;
 
     ctl = ctl + (dailyLoad - ctl) * alphaCtl;
     atl = atl + (dailyLoad - atl) * alphaAtl;
+    impactCtl = impactCtl + (dailyRunningTss - impactCtl) * alphaCtl;
+    nonImpactCtl = nonImpactCtl + (dailyNonImpactTss - nonImpactCtl) * alphaCtl;
     const endOfDayTsb = ctl - atl;
 
     // Uncoupled ACWR (Impellizzeri / Lolli: [d-6..d] mean vs prior uncoupled [d-27..d-7] mean)
@@ -190,7 +310,15 @@ export function buildTruePmcSeries(activities, dailyRecords = [], athleteProfile
       foster_strain: round(strain, 0),
       weekly_tss_7d: round(weeklyLoadSum, 0),
       garmin_acute_load: dRec?.training_load?.acute_load ?? dRec?.acute_load ?? null,
-      garmin_chronic_load: dRec?.training_load?.chronic_load ?? dRec?.chronic_load ?? null
+      garmin_chronic_load: dRec?.training_load?.chronic_load ?? dRec?.chronic_load ?? null,
+      running_tss: round(dayAct?.running_tss || 0, 1),
+      cycling_tss: round(dayAct?.cycling_tss || 0, 1),
+      swimming_tss: round(dayAct?.swimming_tss || 0, 1),
+      running_km: round(dayAct?.running_km || 0, 2),
+      cycling_km: round(dayAct?.cycling_km || 0, 2),
+      swimming_km: round(dayAct?.swimming_km || 0, 2),
+      impact_ctl: round(impactCtl, 1),
+      non_impact_ctl: round(nonImpactCtl, 1)
     });
   }
 
@@ -287,7 +415,6 @@ export function computeIntensityDistribution(detailedActivities, windowDays = nu
   const p3 = z3Sec / totalSec;
 
   // Treff et al. (2019): PI = log10( p1 / (p2 * p3) ) for proportions p in [0, 1]
-  // Equivalent to log10( (P1 / (P2 * P3)) * 100 ) when P are percentages in [0, 100].
   let pi = 0;
   if (p3 >= 0.005) {
     const p2Reg = Math.max(p2, 0.01);

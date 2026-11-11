@@ -5,6 +5,7 @@ import {
   resolveSafeHoverCoord,
   sanitizeCoordinates,
   filterStreamGpsPoints,
+  hasValidGpsTrack,
   extractTelemetryTrackPoints,
   interpolateHexColor
 } from "../src/lib/geo-utils.ts";
@@ -257,4 +258,12 @@ test("11. INTEGRACIÓN REPOSITORIO: getBootstrapV2().latest_run incluye canales 
   assert.ok(Array.isArray(ch.lon) && ch.lon.length > 50, "Debe tener coordenadas GPS lon");
   assert.ok(Array.isArray(ch.hr_bpm) && ch.hr_bpm.length > 50, "Debe tener canal de pulso hr_bpm");
   assert.ok(Array.isArray(ch.cadence_spm) && ch.cadence_spm.length > 50, "Debe tener canal de cadencia");
+});
+
+test("12. DETECCIÓN DE RUTA GPS: hasValidGpsTrack oculta mapa cuando la actividad no tiene coordenadas GPS", () => {
+  assert.equal(hasValidGpsTrack(null), false);
+  assert.equal(hasValidGpsTrack({ gps_polyline: [], route_preview: [], stream: { channels: { lat: [null, null], lon: [null, null] } } }), false);
+  assert.equal(hasValidGpsTrack({ gps_polyline: [[37.17, -3.59]] }), false, "Un único punto no forma ruta GPS");
+  assert.equal(hasValidGpsTrack({ gps_polyline: [[37.17, -3.59], [37.18, -3.60]] }), true);
+  assert.equal(hasValidGpsTrack({ stream: { channels: { lat: [37.17, 37.18], lon: [-3.59, -3.60] } } }), true);
 });

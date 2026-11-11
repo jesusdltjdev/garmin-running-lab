@@ -28,4 +28,7 @@ Desktop.ini
 distribucion-amigos/
 *.zip
 data/ai_whiteboard.json
+__pycache__/
+*.pyc
+.agents/teamwork/
 

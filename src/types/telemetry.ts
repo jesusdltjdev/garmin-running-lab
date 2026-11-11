@@ -3,11 +3,56 @@ export type ViewId =
   | "ai_bridge"
   | "biomechanics"
   | "telemetry"
+  | "cycling"
+  | "swimming"
   | "autonomic"
   | "pmc"
-  | "performance"
-  | "workouts"
-  | "reports";
+  | "performance";
+
+export type Discipline =
+  | "running"
+  | "cycling"
+  | "swimming"
+  | "strength"
+  | "transition"
+  | "other";
+
+export interface PowerDurationPoint {
+  duration_s: number;
+  duration_seconds?: number;
+  label: string;
+  watts: number;
+  watts_per_kg?: number | null;
+  work_kj?: number | null;
+  activity_id?: string | null;
+  date?: string | null;
+}
+
+export type PowerDurationCurve = PowerDurationPoint[];
+
+export interface CogganZone {
+  zone: number;
+  name: string;
+  min_pct?: number;
+  max_pct?: number | null;
+  min_watts: number;
+  max_watts?: number | null;
+  seconds_in_zone?: number;
+  pct_time?: number;
+  color?: string;
+}
+
+export interface CogganPowerZones {
+  ftp_watts?: number;
+  zones: CogganZone[];
+  z1?: CogganZone;
+  z2?: CogganZone;
+  z3?: CogganZone;
+  z4?: CogganZone;
+  z5?: CogganZone;
+  z6?: CogganZone;
+  z7?: CogganZone;
+}
 
 export interface CyclingMetrics {
   avg_cadence_rpm?: number | null;
@@ -21,6 +66,31 @@ export interface CyclingMetrics {
   total_work_kj?: number | null;
   left_right_balance?: string | null;
   speed_kmh?: number | null;
+  power_duration_curve?: PowerDurationPoint[] | null;
+  power_duration_points?: PowerDurationPoint[] | null;
+  coggan_zones?: CogganZone[] | null;
+  power_zones?: CogganZone[] | CogganPowerZones | null;
+  ftp_used?: number | null;
+}
+
+export interface SwimLengthSplit {
+  length_index: number;
+  duration_seconds: number;
+  stroke_count?: number | null;
+  stroke_type?: string | null;
+  swolf?: number | null;
+  pace_100m_sec?: number | null;
+  pace_100m_formatted?: string | null;
+  distance_meters?: number | null;
+  avg_cadence_spm?: number | null;
+}
+
+export interface SwolfMetrics {
+  average_swolf: number | null;
+  best_swolf?: number | null;
+  efficiency_rating?: string | null;
+  distance_per_stroke_m?: number | null;
+  stroke_count_avg?: number | null;
 }
 
 export interface SwimmingMetrics {
@@ -35,6 +105,15 @@ export interface SwimmingMetrics {
   average_swim_cadence_spm?: number | null;
   avg_pace_100m?: string | null;
   stroke_type?: string | null;
+  distance_per_stroke_m?: number | null;
+  swolf_metrics?: SwolfMetrics | null;
+  length_splits?: SwimLengthSplit[] | null;
+  css_speed_mps?: number | null;
+  css_pace_100m?: string | null;
+  swim_intensity_factor?: number | null;
+  s_tss?: number | null;
+  pool_lengths_count?: number | null;
+  is_open_water?: boolean;
 }
 
 export interface AthleteThresholds {
@@ -46,6 +125,39 @@ export interface AthleteThresholds {
   max_hr_bpm: number;
   resting_hr_bpm: number;
   lt_detected_at?: string;
+  cycling_ftp_watts?: number;
+  cycling_ftp_w_per_kg?: number;
+  swimming_css_sec_100m?: number;
+  swimming_css_mps?: number;
+  swimming_css_pace_100m?: string;
+}
+
+export interface AthleteCyclingProfile {
+  ftp_watts: number;
+  ftp_w_per_kg: number;
+  lthr_bpm?: number;
+  max_hr_bpm?: number;
+  power_duration_records?: {
+    "5s"?: number;
+    "1m"?: number;
+    "5m"?: number;
+    "20m"?: number;
+    "60m"?: number;
+    [key: string]: number | undefined;
+  } | PowerDurationPoint[];
+  power_zones?: CogganZone[] | CogganPowerZones;
+  coggan_zones?: CogganZone[];
+}
+
+export interface AthleteSwimmingProfile {
+  css_sec_100m: number;
+  css_pace_100m: string;
+  css_mps: number;
+  pool_length_m: number;
+  preferred_pool_lengths?: number[];
+  css_test_date?: string | null;
+  lthr_bpm?: number;
+  max_hr_bpm?: number;
 }
 
 export interface LoadFocus4W {
@@ -70,6 +182,7 @@ export interface AthleteProfile {
   leg_length_m: number;
   weight_kg: number;
   vo2_max_running: number;
+  vo2_max_cycling?: number | null;
   thresholds: AthleteThresholds;
   hr_zones_config: {
     method: string;
@@ -90,6 +203,20 @@ export interface AthleteProfile {
     image_url?: string | null;
   };
   load_focus_4w: LoadFocus4W | null;
+  cycling?: AthleteCyclingProfile | null;
+  swimming?: AthleteSwimmingProfile | null;
+  race_predictions?: Record<string, number | string>;
+  endurance_score?: number | null;
+  hill_score?: number | null;
+  body_composition_history?: Array<{
+    date: string;
+    weight_kg: number;
+    body_fat_pct?: number | null;
+    body_water_pct?: number | null;
+    muscle_mass_kg?: number | null;
+    bmi?: number | null;
+  }>;
+  gear?: any[];
 }
 
 export interface PersonalRecord {
@@ -265,6 +392,14 @@ export interface PmcDayRow {
   weekly_tss_7d: number;
   garmin_acute_load: number | null;
   garmin_chronic_load: number | null;
+  running_tss?: number;
+  cycling_tss?: number;
+  swimming_tss?: number;
+  running_km?: number;
+  cycling_km?: number;
+  swimming_km?: number;
+  impact_ctl?: number;
+  non_impact_ctl?: number;
 }
 
 export interface PmcProjectionPoint {
@@ -293,6 +428,7 @@ export interface ActivityCatalogItem {
   name: string;
   location_name: string | null;
   activity_type: string;
+  discipline?: Discipline | string;
   start_time: string;
   date: string;
   distance_km: number;
@@ -337,9 +473,13 @@ export interface ActivityCatalogItem {
     lucia_trimp: number;
     power_rss: number | null;
     r_tss: number | null;
+    c_tss?: number | null;
+    s_tss?: number | null;
     garmin_epoc_load: number | null;
     unified_tss: number;
   };
+  c_tss?: number | null;
+  s_tss?: number | null;
   durability_summary: {
     decoupling_pct: number | null;
     decoupling_band: string;
@@ -768,6 +908,30 @@ export interface BootstrapPayload {
       tss: number;
       runs_count: number;
     }>;
+    by_discipline?: Record<
+      "running" | "cycling" | "swimming" | "triathlon_total",
+      {
+        rolling_7d: {
+          current_km: number;
+          prev_km: number;
+          delta_pct: number | null;
+          runs_count?: number;
+          sessions_count?: number;
+          duration_min: number;
+          elevation_m: number;
+          tss: number;
+        };
+        iso_weeks: Array<{
+          week_start: string;
+          label: string;
+          distance_km: number;
+          duration_min: number;
+          elevation_m: number;
+          tss: number;
+          sessions_count: number;
+        }>;
+      }
+    >;
   };
   biomechanics_lab: BiomechanicsLabPayload;
   actionable_insights: ActionableInsightsPayload;
@@ -873,4 +1037,16 @@ export interface BootstrapPayload {
     updated_at: string;
     content: string;
   }>;
+  auth_status?: PersonalAuthStatus;
+}
+
+export interface PersonalAuthStatus {
+  configured: boolean;
+  maskedKey: string | null;
+  encryptedAtRest: boolean;
+  bearerCached: boolean;
+  bearerExpiresAt: string | null;
+  hasOAuthTokens: boolean;
+  totalActivities: number;
+  needsOnboarding: boolean;
 }

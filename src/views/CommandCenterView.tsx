@@ -11,7 +11,6 @@ import {
   Layers,
   Maximize2,
   Moon,
-  Send,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -21,7 +20,10 @@ import { BootstrapPayload, ViewId, WorkoutTemplate } from "../types/telemetry";
 import { formatDateEs, formatSecToPace, trafficLightColors } from "../lib/formatters";
 import { EChartBox } from "../components/EChartBox";
 import { InteractiveRunMap, MapColorMode } from "../components/InteractiveRunMap";
+import { hasValidGpsTrack } from "../lib/geo-utils";
 import { FullscreenModal } from "../components/FullscreenModal";
+import { DisciplineSelector } from "../components/DisciplineSelector";
+import { DISCIPLINE_OPTIONS, DisciplineFilter, matchesDiscipline, resolveDiscipline } from "../lib/discipline";
 import { C } from "../design/tokens";
 import {
   Card,
@@ -37,7 +39,6 @@ interface CommandCenterViewProps {
   data: BootstrapPayload;
   onNavigate: (view: ViewId) => void;
   onInspectActivity: (activityId: string) => void;
-  onOpenWorkoutTemplate: (template: WorkoutTemplate) => void;
 }
 
 type TrendWindow = "7d" | "14d" | "28d";
@@ -90,8 +91,7 @@ const SmoothSparkline: React.FC<{ values: Array<number | null>; color: string; i
 export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   data,
   onNavigate,
-  onInspectActivity,
-  onOpenWorkoutTemplate
+  onInspectActivity
 }) => {
   const { coach, today_snapshot, athlete, latest_run, biomechanics_lab, actionable_insights } = data;
   const auto = today_snapshot.autonomic;
@@ -102,6 +102,88 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
   const [isoModalOpen, setIsoModalOpen] = useState(false);
   const [homeMapMode, setHomeMapMode] = useState<MapColorMode>("pace");
   const [trendWindow, setTrendWindow] = useState<TrendWindow>("14d");
+  const [discipline, setDiscipline] = useState<DisciplineFilter>("all");
+  const [calendarSpan, setCalendarSpan] = useState<"7d" | "14d">("7d");
+
+  const disciplineKey = discipline === "all" ? "triathlon_total" : discipline;
+  const disciplineVolume = data.volume.by_discipline?.[disciplineKey] ?? null;
+  const lastDisciplineSession = useMemo(
+    () => data.activities.find((a) => matchesDiscipline(a, discipline)) ?? null,
+    [data.activities, discipline]
+  );
+  const disciplineView: ViewId | null =
+    discipline === "cycling" ? "cycling" : discipline === "swimming" ? "swimming" : null;
+  const disciplineLabel = DISCIPLINE_OPTIONS.find((o) => o.value === discipline)?.label ?? "";
+
+  // Calendario por días naturales (00:00 a 23:59 local) incluyendo el día natural de inicio completo
+  const naturalCalendar = useMemo(() => {
+    const rawRef = (data.meta.latest_synced_date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const [y, m, d] = rawRef.split("-").map(Number);
+    const refUtc = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+    // "7d" abarca desde hace 7 días naturales completos hasta hoy (ej. Mar 03 Nov -> Mar 10 Nov)
+    const spanDays = calendarSpan === "7d" ? 8 : 15;
+    const weekdayShort = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+    const monthShort = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+    const days: Array<{
+      dateIso: string;
+      weekday: string;
+      dayLabel: string;
+      isToday: boolean;
+      isWeekend: boolean;
+      sessions: typeof data.activities;
+      totalKm: number;
+      totalMin: number;
+      totalTss: number;
+    }> = [];
+
+    for (let offset = spanDays - 1; offset >= 0; offset--) {
+      const dt = new Date(refUtc.getTime() - offset * 86400000);
+      const iso = dt.toISOString().slice(0, 10);
+      const wd = dt.getUTCDay();
+      const daySessions = data.activities.filter((act) => {
+        const actDate = String(act.date || act.start_time || "").slice(0, 10);
+        if (actDate !== iso) return false;
+        if (!matchesDiscipline(act, discipline)) return false;
+        // Si está en "all" o "running", mostrar sesiones deportivas reales (o con distancia/carga)
+        return (act.distance_km ?? 0) > 0 || (act.loads?.unified_tss ?? 0) > 1;
+      });
+
+      const totalKm = Math.round(daySessions.reduce((acc, s) => acc + (Number(s.distance_km) || 0), 0) * 100) / 100;
+      const totalMin = Math.round(daySessions.reduce((acc, s) => acc + (Number(s.duration_min) || 0), 0) * 10) / 10;
+      const totalTss = Math.round(
+        daySessions.reduce((acc, s) => acc + (Number(s.loads?.unified_tss) || 0), 0) * 10
+      ) / 10;
+
+      days.push({
+        dateIso: iso,
+        weekday: weekdayShort[wd],
+        dayLabel: `${String(dt.getUTCDate()).padStart(2, "0")} ${monthShort[dt.getUTCMonth()]}`,
+        isToday: offset === 0,
+        isWeekend: wd === 0 || wd === 6,
+        sessions: daySessions,
+        totalKm,
+        totalMin,
+        totalTss
+      });
+    }
+
+    const allSessions = days.flatMap((day) => day.sessions);
+    const sumKm = Math.round(days.reduce((acc, day) => acc + day.totalKm, 0) * 100) / 100;
+    const sumMin = Math.round(days.reduce((acc, day) => acc + day.totalMin, 0));
+    const sumTss = Math.round(days.reduce((acc, day) => acc + day.totalTss, 0) * 10) / 10;
+
+    return {
+      days,
+      allSessions,
+      sumKm,
+      sumMin,
+      sumTss,
+      sessionsCount: allSessions.length,
+      startLabel: days[0]?.dayLabel ?? "",
+      endLabel: days[days.length - 1]?.dayLabel ?? ""
+    };
+  }, [data.activities, data.meta.latest_synced_date, discipline, calendarSpan]);
 
   const windowCount = trendWindow === "7d" ? 7 : trendWindow === "14d" ? 14 : 28;
   const recentAuto = useMemo(
@@ -304,24 +386,165 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
               {coach.recommended_workout.rationale}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenWorkoutTemplate(coach.recommended_workout)}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-fg px-5 py-3 text-xs font-bold text-canvas shadow-lg transition hover:opacity-90"
-              >
-                <Send className="h-3.5 w-3.5" aria-hidden />
-                <span>Enviar al Forerunner 265</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate("workouts")}
-                className="inline-flex items-center justify-center rounded-full border border-line-strong bg-white/[0.05] px-4 py-3 text-xs font-semibold text-fg-secondary transition hover:bg-white/10"
-              >
-                Ver 6 sesiones
-              </button>
+            <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-line text-xs text-fg-subtle">
+              <span className="rounded-md bg-white/[0.04] px-2 py-0.5 font-medium text-fg-secondary">
+                {coach.recommended_workout.category}
+              </span>
+              <span>·</span>
+              <span>Foco: {coach.recommended_workout.target_load_focus}</span>
             </div>
           </Card>
+        </div>
+      </Card>
+
+      {/* ====================================================================
+          NIVEL 1.5 (MULTIDEPORTE): Calendario de Días Naturales y Sesiones
+          ==================================================================== */}
+      <Card as="section" padding="md" className="animate-fade-up" aria-label="Carga semanal por días naturales">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-fg-muted">
+              Calendario por Días Naturales ({naturalCalendar.startLabel} – {naturalCalendar.endLabel}) · {disciplineLabel}
+            </div>
+            <p className="mt-0.5 text-xs text-fg-subtle">
+              Todas las sesiones agrupadas por día natural completo (00:00–23:59) · Pulsa cualquier actividad para abrir su análisis
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              ariaLabel="Rango de días naturales"
+              size="sm"
+              value={calendarSpan}
+              onChange={setCalendarSpan}
+              options={[
+                { value: "7d", label: "7 días naturales" },
+                { value: "14d", label: "14 días naturales" }
+              ]}
+            />
+            <DisciplineSelector value={discipline} onChange={setDiscipline} />
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatTile
+            label="Distancia Total"
+            value={naturalCalendar.sumKm}
+            unit="km"
+            delta={
+              disciplineVolume?.rolling_7d.delta_pct !== null && disciplineVolume?.rolling_7d.delta_pct !== undefined
+                ? `${disciplineVolume.rolling_7d.delta_pct > 0 ? "+" : ""}${disciplineVolume.rolling_7d.delta_pct}% vs sem. previa`
+                : undefined
+            }
+          />
+          <StatTile
+            label="Tiempo Activo"
+            value={naturalCalendar.sumMin}
+            unit="min"
+          />
+          <StatTile label="Carga Acumulada" value={naturalCalendar.sumTss} unit="TSS" />
+          <StatTile
+            label="Sesiones"
+            value={naturalCalendar.sessionsCount}
+          />
+        </div>
+
+        {/* Grid de Días Naturales */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-8">
+          {naturalCalendar.days.map((day) => {
+            const hasAct = day.sessions.length > 0;
+            return (
+              <div
+                key={day.dateIso}
+                className={`flex flex-col justify-between rounded-2xl border p-3 transition ${
+                  hasAct
+                    ? "border-accent/40 bg-accent/[0.06]"
+                    : day.isToday
+                    ? "border-line-strong bg-white/[0.04]"
+                    : "border-line bg-white/[0.015]"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 border-b border-white/[0.06] pb-1.5">
+                  <span className={`text-[11px] font-bold uppercase ${day.isWeekend ? "text-amber-300" : "text-fg-secondary"}`}>
+                    {day.weekday}
+                  </span>
+                  <span className="font-mono-num text-[11px] text-fg-muted">
+                    {day.dayLabel}
+                  </span>
+                </div>
+
+                {hasAct ? (
+                  <div className="mt-2 space-y-1.5">
+                    {day.sessions.map((sess) => {
+                      const disc = resolveDiscipline(sess);
+                      const badgeColor =
+                        disc === "running"
+                          ? "text-emerald-300"
+                          : disc === "cycling"
+                          ? "text-amber-300"
+                          : disc === "swimming"
+                          ? "text-sky-300"
+                          : "text-fg-secondary";
+                      return (
+                        <button
+                          key={sess.activity_id}
+                          type="button"
+                          onClick={() => onInspectActivity(sess.activity_id)}
+                          className="w-full rounded-xl border border-white/10 bg-white/[0.05] p-2 text-left transition hover:border-accent/60 hover:bg-white/[0.10] cursor-pointer"
+                        >
+                          <div className="truncate text-xs font-bold text-fg">{sess.name}</div>
+                          <div className="mt-0.5 flex items-center justify-between font-mono-num text-[11px]">
+                            <span className={`font-semibold ${badgeColor}`}>
+                              {Number(sess.distance_km || 0).toFixed(2)} km
+                            </span>
+                            <span className="text-fg-muted">
+                              {sess.avg_pace || `${Math.round(sess.duration_min || 0)}m`}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="my-3 text-center text-[11px] text-fg-subtle">
+                    {day.isToday ? "Hoy · Sin sesión" : "Descanso"}
+                  </div>
+                )}
+
+                <div className="mt-2 flex items-center justify-between border-t border-white/[0.05] pt-1.5 font-mono-num text-[10px] text-fg-muted">
+                  <span>{hasAct ? `${Math.round(day.totalMin)} min` : "0 min"}</span>
+                  <span>{hasAct ? `${Math.round(day.totalTss)} TSS` : "—"}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Lista rápida de todas las sesiones del periodo natural */}
+        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          {naturalCalendar.allSessions.map((sess) => (
+            <button
+              key={sess.activity_id}
+              type="button"
+              onClick={() => onInspectActivity(sess.activity_id)}
+              className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.05] px-3.5 py-1.5 text-xs font-semibold text-fg-secondary transition hover:border-accent/50 hover:bg-white/10 hover:text-fg cursor-pointer"
+            >
+              <span className="font-mono-num text-accent">{formatDateEs(sess.date || sess.start_time)}</span>
+              <span>·</span>
+              <span className="font-bold text-fg">{sess.name}</span>
+              <span className="font-mono-num text-fg-muted">({Number(sess.distance_km || 0).toFixed(2)} km)</span>
+              <ArrowRight className="h-3.5 w-3.5 text-accent" aria-hidden />
+            </button>
+          ))}
+          {disciplineView && (
+            <button
+              type="button"
+              onClick={() => onNavigate(disciplineView)}
+              className="inline-flex items-center gap-2 rounded-full bg-fg px-4 py-1.5 text-xs font-bold text-canvas transition hover:opacity-90"
+            >
+              Abrir {disciplineLabel}
+            </button>
+          )}
         </div>
       </Card>
 
@@ -693,15 +916,17 @@ export const CommandCenterView: React.FC<CommandCenterViewProps> = ({
                 </div>
               </div>
 
-              {/* Interactive Map Directly Expandable to Fullscreen */}
-              <InteractiveRunMap
-                activity={latest_run}
-                colorMode={homeMapMode}
-                onColorModeChange={setHomeMapMode}
-                hoverSampleIndex={null}
-                height={275}
-                expandable={true}
-              />
+              {/* Interactive Map Directly Expandable to Fullscreen (only shown if activity has GPS) */}
+              {hasValidGpsTrack(latest_run) && (
+                <InteractiveRunMap
+                  activity={latest_run}
+                  colorMode={homeMapMode}
+                  onColorModeChange={setHomeMapMode}
+                  hoverSampleIndex={null}
+                  height={275}
+                  expandable={true}
+                />
+              )}
             </div>
 
             <div className="mt-4 flex items-center justify-between text-xs text-fg-muted">

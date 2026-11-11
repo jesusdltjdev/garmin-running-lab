@@ -11,7 +11,7 @@
   },
   "hrv": {
     "last_night_avg_ms": 77.0,
-    "last_night_5min_high_ms": 113.0,
+    "last_night_5min_high_ms": null,
     "status": "BALANCED",
     "baseline_low": 85.0,
     "baseline_high": 108.0,
@@ -602,7 +602,7 @@
   },
   "rhr": {
     "resting_hr_bpm": 46,
-    "rhr_vs_baseline_bpm": 1.0,
+    "rhr_vs_baseline_bpm": 0.9,
     "max_hr_day_bpm": 111,
     "min_hr_day_bpm": 41
   },

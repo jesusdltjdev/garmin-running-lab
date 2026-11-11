@@ -16,6 +16,8 @@ import { detectSyncGaps } from "./server/sync-gap-detector.mjs";
 import { formatDuration } from "./server/analytics/math-utils.mjs";
 import { buildAiExportBundle, estimateAiExportBundle, getMasterSportsPrompt } from "./server/ai-export.mjs";
 import { MCP_TOOLS, handleMcpToolCall } from "./server/mcp-server-handler.mjs";
+import { GarminPersonalClient, getPersonalAuthStatus, resolvePersonalApiKey } from "./server/garmin-personal-client.mjs";
+import { savePersonalApiKey, clearPersonalApiKey, isValidApiKeyFormat } from "./server/api-key-vault.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3333;
@@ -91,7 +93,7 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
 
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
   if (req.method === "OPTIONS") {
@@ -125,8 +127,178 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === "/api/v2/bootstrap" && req.method === "GET") {
       const boot = getBootstrapV2();
-      sendJson(res, 200, { ...boot, syncing: isSyncRunning });
+      const authStatus = getPersonalAuthStatus();
+      sendJson(res, 200, { ...boot, auth_status: authStatus, syncing: isSyncRunning });
       return;
+    }
+
+    if (pathname === "/api/v2/auth/status" && req.method === "GET") {
+      sendJson(res, 200, { ...getPersonalAuthStatus(), syncing: isSyncRunning });
+      return;
+    }
+
+    if (pathname === "/api/v2/auth/test" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const candidateKey = body.apiKey ? String(body.apiKey).trim() : resolvePersonalApiKey();
+      if (!candidateKey) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: "No se proporcionó ni existe ninguna clave API configurada."
+        });
+      }
+      if (!isValidApiKeyFormat(candidateKey)) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: "El formato de la clave API no es válido (revisa que no contenga espacios y esté completa)."
+        });
+      }
+
+      try {
+        const client = new GarminPersonalClient({ apiKey: candidateKey });
+        await client.getBearerToken(true);
+        let displayName = null;
+        try {
+          const prof = await client.getUserProfileSettings();
+          displayName = prof?.userData?.displayName || prof?.displayName || null;
+        } catch {}
+        let latestActivity = null;
+        let athleteFullName = null;
+        try {
+          const acts = await client.getActivities({ start: 0, limit: 1 });
+          if (Array.isArray(acts) && acts[0]) {
+            athleteFullName = acts[0].ownerFullName || null;
+            latestActivity = {
+              activityId: acts[0].activityId,
+              name: acts[0].activityName || "Actividad",
+              startTime: acts[0].startTimeLocal || acts[0].startTimeGMT || null,
+              distanceKm: acts[0].distance ? Number((acts[0].distance / 1000).toFixed(2)) : 0
+            };
+          }
+        } catch {}
+
+        return sendJson(res, 200, {
+          ok: true,
+          valid: true,
+          athleteName: athleteFullName || displayName || "Atleta Garmin",
+          latestActivity,
+          status: getPersonalAuthStatus()
+        });
+      } catch (e) {
+        return sendJson(res, 401, {
+          ok: false,
+          valid: false,
+          error: `Garmin Connect rechazó la clave API: ${e.message}`
+        });
+      }
+    }
+
+    if (pathname === "/api/v2/auth/api-key" && req.method === "POST") {
+      const body = await readRequestBody(req);
+      const rawKey = String(body.apiKey || "").trim();
+      const shouldVerify = body.verify !== false;
+      const shouldAutoSync = Boolean(body.autoSync);
+
+      if (!isValidApiKeyFormat(rawKey)) {
+        return sendJson(res, 400, {
+          ok: false,
+          error: "La clave Personal API no tiene un formato válido. Cópiala completa desde Garmin Connect."
+        });
+      }
+
+      let athleteName = "Atleta Garmin";
+      let latestActivity = null;
+
+      if (shouldVerify) {
+        try {
+          const client = new GarminPersonalClient({ apiKey: rawKey });
+          await client.getBearerToken(true);
+          try {
+            const acts = await client.getActivities({ start: 0, limit: 1 });
+            if (Array.isArray(acts) && acts[0]) {
+              athleteName = acts[0].ownerFullName || athleteName;
+              latestActivity = {
+                activityId: acts[0].activityId,
+                name: acts[0].activityName || "Actividad",
+                startTime: acts[0].startTimeLocal || acts[0].startTimeGMT || null
+              };
+            }
+          } catch {}
+        } catch (e) {
+          return sendJson(res, 401, {
+            ok: false,
+            error: `No se pudo verificar la clave en Garmin Connect: ${e.message}`
+          });
+        }
+      }
+
+      const savedInfo = savePersonalApiKey(rawKey);
+      let syncStarted = false;
+
+      if (shouldAutoSync && !isSyncRunning) {
+        syncStarted = true;
+        isSyncRunning = true;
+        const gaps = detectSyncGaps();
+        broadcastEvent("sync_progress", {
+          step: "api_key_connected",
+          pct: 4,
+          message: `Clave verificada (${athleteName}). Iniciando sincronización con Garmin Connect...`
+        });
+
+        syncIncremental({
+          limit: gaps.recommended_params.limit || 40,
+          enrichActivities: gaps.recommended_params.enrich_activities || 25,
+          streamLimit: gaps.recommended_params.stream_limit || 25,
+          enrichDays: gaps.recommended_params.enrich_days || 21,
+          preferPersonalApi: true,
+          autoDetectGaps: false,
+          onProgress: (prog) => broadcastEvent("sync_progress", prog)
+        })
+          .then((result) => {
+            isSyncRunning = false;
+            invalidateRepositoryCache();
+            broadcastEvent("sync_progress", {
+              step: "done",
+              pct: 100,
+              message: "Sincronización inicial completada con éxito.",
+              result
+            });
+            broadcastEvent("reload", { timestamp: Date.now(), reason: "api_key_sync_complete" });
+          })
+          .catch((err) => {
+            isSyncRunning = false;
+            broadcastEvent("sync_progress", {
+              step: "error",
+              pct: 0,
+              error: err.message,
+              message: `Error de sincronización: ${err.message}`
+            });
+          });
+      } else {
+        broadcastEvent("reload", { timestamp: Date.now(), reason: "api_key_saved" });
+      }
+
+      return sendJson(res, 200, {
+        ok: true,
+        saved: true,
+        maskedKey: savedInfo.maskedKey,
+        athleteName,
+        latestActivity,
+        syncStarted,
+        status: getPersonalAuthStatus()
+      });
+    }
+
+    if (
+      (pathname === "/api/v2/auth/api-key" && req.method === "DELETE") ||
+      (pathname === "/api/v2/auth/disconnect" && req.method === "POST")
+    ) {
+      clearPersonalApiKey();
+      broadcastEvent("reload", { timestamp: Date.now(), reason: "api_key_cleared" });
+      return sendJson(res, 200, {
+        ok: true,
+        cleared: true,
+        status: getPersonalAuthStatus()
+      });
     }
 
     if (pathname.startsWith("/api/v2/activity/") && req.method === "GET") {

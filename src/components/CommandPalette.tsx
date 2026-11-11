@@ -3,16 +3,16 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   Search,
   Activity,
+  Bike,
   Sparkles,
   Footprints,
   HeartPulse,
   TrendingUp,
   Trophy,
-  Watch,
-  FileText,
   Bot,
   RefreshCw,
-  CornerDownLeft
+  CornerDownLeft,
+  Waves
 } from "lucide-react";
 import { ActivityCatalogItem, ViewId } from "../types/telemetry";
 import { formatDateEs, formatSportLabel } from "../lib/formatters";
@@ -37,11 +37,11 @@ const NAV_ACTIONS: Array<{ id: ViewId; label: string; icon: React.ComponentType<
   { id: "ai_bridge", label: "Centro IA · Exportador JSON & Servidor MCP", icon: Bot, tag: "IA Bridge" },
   { id: "biomechanics", label: "Biomecánica y técnica (GCT, cadencia, k_leg)", icon: Footprints, tag: "Técnica" },
   { id: "telemetry", label: "Sesiones y GPS (telemetría 1 Hz, mapa, parciales)", icon: Activity, tag: "GPS 1Hz" },
+  { id: "cycling", label: "Ciclismo · Potencia, cadencia, zonas Coggan & MMP", icon: Bike, tag: "Ciclismo" },
+  { id: "swimming", label: "Natación · Ritmo/100m, SWOLF, brazada & CSS", icon: Waves, tag: "Natación" },
   { id: "autonomic", label: "Recuperación (VFC, sueño, sistema nervioso)", icon: HeartPulse, tag: "Salud" },
   { id: "pmc", label: "Carga y forma (volumen seguro, PMC)", icon: TrendingUp, tag: "Carga" },
-  { id: "performance", label: "Rendimiento (Velocidad Crítica, predicción)", icon: Trophy, tag: "Ritmos" },
-  { id: "workouts", label: "Entrenar reloj (Forerunner 265)", icon: Watch, tag: "Reloj" },
-  { id: "reports", label: "Ciencia y notas (correlaciones, informes)", icon: FileText, tag: "Informes" }
+  { id: "performance", label: "Rendimiento (Velocidad Crítica, predicción)", icon: Trophy, tag: "Ritmos" }
 ];
 
 const normalize = (s: string) =>
@@ -81,9 +81,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     activities
       .filter((a) => {
         if (!q) return true;
+        const disc = typeof a.discipline === "string" ? a.discipline : "";
         return (
           normalize(a.name || "").includes(q) ||
           (a.date || "").includes(q) ||
+          normalize(a.activity_type || "").includes(q) ||
+          normalize(disc).includes(q) ||
           normalize(formatSportLabel(a.activity_type)).includes(q)
         );
       })

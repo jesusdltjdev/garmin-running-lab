@@ -119,6 +119,24 @@ export function filterStreamGpsPoints(
   return pts;
 }
 
+/**
+ * Determina si una actividad o detalle contiene una traza GPS válida (>= 2 coordenadas reales)
+ * ya sea en su stream 1Hz (lat/lon), en gps_polyline o en route_preview.
+ */
+export function hasValidGpsTrack(
+  activity?: {
+    stream?: { channels?: { lat?: (number | null | undefined)[]; lon?: (number | null | undefined)[] } | null } | null;
+    gps_polyline?: unknown;
+    route_preview?: unknown;
+  } | null
+): boolean {
+  if (!activity) return false;
+  if (filterStreamGpsPoints(activity.stream?.channels).length >= 2) return true;
+  if (sanitizeCoordinates(activity.gps_polyline).length >= 2) return true;
+  if (sanitizeCoordinates(activity.route_preview).length >= 2) return true;
+  return false;
+}
+
 export type MapColorMode = "pace" | "hr" | "power" | "gct" | "cadence" | "vert_ratio" | "elevation";
 
 export interface TelemetryPoint {

@@ -67,6 +67,23 @@
     "condition": "Partly Cloudy",
     "station_name": "Valencia / Aeropuerto"
   },
+  "cycling_metrics": null,
+  "swimming_metrics": {
+    "pool_length_meters": null,
+    "total_lengths": null,
+    "active_lengths": null,
+    "average_swolf": 45,
+    "best_swolf": null,
+    "total_strokes": 583,
+    "average_strokes_per_length": null,
+    "average_stroke_distance_m": 1.72,
+    "distance_per_stroke_m": 1.72,
+    "average_swim_cadence_spm": 31.0,
+    "max_swim_cadence_spm": 46.0,
+    "avg_pace_100m": "1:51 /100m",
+    "stroke_type": "FREESTYLE",
+    "length_splits": null
+  },
   "splits": [
     {
       "split_index": 1,
@@ -82,10 +99,14 @@
       "elevation_loss_meters": 0.0,
       "avg_power": null,
       "normalised_power": null,
-      "avg_cadence_spm": null,
+      "avg_cadence_spm": 29.0,
       "avg_gct_ms": null,
       "avg_stride_cm": null,
-      "avg_vert_osc_cm": null
+      "avg_vert_osc_cm": null,
+      "stroke_count": 274,
+      "swolf": 42,
+      "dps_m": 1.82,
+      "stroke_type": null
     },
     {
       "split_index": 2,
@@ -101,10 +122,14 @@
       "elevation_loss_meters": 0.0,
       "avg_power": null,
       "normalised_power": null,
-      "avg_cadence_spm": null,
+      "avg_cadence_spm": 32.0,
       "avg_gct_ms": null,
       "avg_stride_cm": null,
-      "avg_vert_osc_cm": null
+      "avg_vert_osc_cm": null,
+      "stroke_count": 308,
+      "swolf": 46,
+      "dps_m": 1.62,
+      "stroke_type": null
     },
     {
       "split_index": 3,
@@ -120,10 +145,14 @@
       "elevation_loss_meters": 0.0,
       "avg_power": null,
       "normalised_power": null,
-      "avg_cadence_spm": null,
+      "avg_cadence_spm": 19.0,
       "avg_gct_ms": null,
       "avg_stride_cm": null,
-      "avg_vert_osc_cm": null
+      "avg_vert_osc_cm": null,
+      "stroke_count": 1,
+      "swolf": 491,
+      "dps_m": 0.76,
+      "stroke_type": null
     }
   ],
   "typed_splits": [],
@@ -161,5 +190,5 @@
   ],
   "power_zones": [],
   "strength_sets": null,
-  "has_stream": false
+  "has_stream": true
 }

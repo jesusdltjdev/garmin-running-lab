@@ -1,0 +1,117 @@
+{
+  "schema_version": 2,
+  "activity_id": "23480381996",
+  "name": "Las Gabias Pádel",
+  "location_name": "Las Gabias",
+  "activity_type": "paddelball",
+  "start_time": "2026-07-04T19:38:11.0",
+  "start_lat": 37.134789,
+  "start_lon": -3.674196,
+  "end_lat": 37.134919,
+  "end_lon": -3.674227,
+  "duration_seconds": 4887.894,
+  "moving_duration_seconds": 2019.0,
+  "distance_meters": 2197.89,
+  "avg_heart_rate": 120.0,
+  "max_heart_rate": 148.0,
+  "min_heart_rate": 86.0,
+  "avg_power": null,
+  "max_power": null,
+  "normalised_power": null,
+  "calories": 535.0,
+  "bmr_calories": 115.0,
+  "elevation_gain_meters": 0.0,
+  "elevation_loss_meters": 0.0,
+  "min_elevation_meters": null,
+  "max_elevation_meters": null,
+  "avg_speed_mps": 0.45,
+  "max_speed_mps": 2.669,
+  "avg_gap_speed_mps": null,
+  "avg_pace_min_km": "37:04 /km",
+  "avg_gap_pace_min_km": null,
+  "training_effect_aerobic": 2.2,
+  "training_effect_anaerobic": 0.2,
+  "running_dynamics": {
+    "avg_cadence_spm": null,
+    "max_cadence_spm": null,
+    "avg_ground_contact_time_ms": null,
+    "avg_stride_length_cm": null,
+    "avg_vertical_oscillation_cm": null,
+    "avg_vertical_ratio_pct": null,
+    "steps": 3290
+  },
+  "physiological_impact": {
+    "garmin_training_load": 31.82,
+    "training_effect_label": "AEROBIC_BASE",
+    "aerobic_te_message": "MAINTAINING_AEROBIC_BASE_7",
+    "anaerobic_te_message": "NO_ANAEROBIC_BENEFIT_0",
+    "total_work_kj": null,
+    "recovery_hr_2min_bpm": null,
+    "water_estimated_ml": 1141,
+    "body_battery_delta": -9,
+    "workout_rpe": null,
+    "workout_feel": null,
+    "moderate_intensity_min": 49,
+    "vigorous_intensity_min": 16
+  },
+  "weather": null,
+  "cycling_metrics": null,
+  "swimming_metrics": null,
+  "splits": [
+    {
+      "split_index": 1,
+      "distance_meters": 2197.89,
+      "duration_seconds": 4887.894,
+      "avg_heart_rate": 120.0,
+      "max_heart_rate": 148.0,
+      "avg_speed_mps": 0.45,
+      "avg_gap_speed_mps": null,
+      "pace_min_km": "37:04 /km",
+      "gap_pace_min_km": null,
+      "elevation_gain_meters": 0.0,
+      "elevation_loss_meters": 0.0,
+      "avg_power": null,
+      "normalised_power": null,
+      "avg_cadence_spm": null,
+      "avg_gct_ms": null,
+      "avg_stride_cm": null,
+      "avg_vert_osc_cm": null
+    }
+  ],
+  "typed_splits": [],
+  "hr_zones": [
+    {
+      "zone_number": 1,
+      "zone_name": "Z1 Recuperación",
+      "seconds_in_zone": 1232.5,
+      "zone_low_boundary": 126
+    },
+    {
+      "zone_number": 2,
+      "zone_name": "Z2 Base Aeróbica",
+      "seconds_in_zone": 234.0,
+      "zone_low_boundary": 140
+    },
+    {
+      "zone_number": 3,
+      "zone_name": "Z3 Tempo",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 154
+    },
+    {
+      "zone_number": 4,
+      "zone_name": "Z4 Umbral",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 169
+    },
+    {
+      "zone_number": 5,
+      "zone_name": "Z5 Anaeróbico",
+      "seconds_in_zone": 0.0,
+      "zone_low_boundary": 183
+    }
+  ],
+  "power_zones": [],
+  "strength_sets": null,
+  "has_stream": true
+}

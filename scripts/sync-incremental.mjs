@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { updateHistory } from "./update-history.mjs";
 import { detectSyncGaps } from "../server/sync-gap-detector.mjs";
 import { resolveTokenDir } from "../server/token-resolver.mjs";
+import { getPersonalAuthStatus, resolvePersonalApiKey } from "../server/garmin-personal-client.mjs";
+import { syncViaPersonalApi } from "../server/personal-api-sync.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -43,6 +45,7 @@ export async function syncIncremental({
   enrichDays = null,
   force = false,
   autoDetectGaps = true,
+  preferPersonalApi = false,
   onProgress = null
 } = {}) {
   // Si los parámetros no se especificaron rígidamente, detectar los huecos según la fecha
@@ -68,6 +71,23 @@ export async function syncIncremental({
   enrichActivities = enrichActivities || 20;
   streamLimit = streamLimit || 25;
   enrichDays = enrichDays || 14;
+
+  const authStatus = getPersonalAuthStatus();
+  const personalKey = resolvePersonalApiKey();
+
+  // Si el usuario usa clave Personal API sin tokens OAuth clásicos (ej. Beta web onboarding)
+  // o solicita explícitamente Personal API, sincronizar directamente en Node.js
+  if ((preferPersonalApi || !authStatus.hasOAuthTokens) && personalKey) {
+    return syncViaPersonalApi({
+      apiKey: personalKey,
+      limit,
+      enrichActivities,
+      streamLimit,
+      enrichDays,
+      force,
+      onProgress
+    });
+  }
 
   const pyExe = resolveGarminPython();
   const tokenDir = resolveTokenDir();
@@ -125,10 +145,27 @@ export async function syncIncremental({
       if (msg.trim()) process.stderr.write(msg);
     });
 
-    child.on("error", (err) => reject(err));
+    child.on("error", async (err) => {
+      if (personalKey) {
+        try {
+          const fallbackRes = await syncViaPersonalApi({
+            apiKey: personalKey,
+            limit,
+            enrichActivities,
+            streamLimit,
+            enrichDays,
+            force,
+            onProgress
+          });
+          return resolve(fallbackRes);
+        } catch (fallbackErr) {
+          return reject(fallbackErr);
+        }
+      }
+      reject(err);
+    });
 
-    child.on("close", (code) => {
-      // Always rebuild history.csv from all daily JSONs
+    child.on("close", async (code) => {
       try {
         updateHistory();
       } catch (e) {
@@ -136,6 +173,22 @@ export async function syncIncremental({
       }
       if (code === 0) {
         resolve(finalResult || { ok: true });
+      } else if (personalKey) {
+        // Fallback automático a Personal API en Node.js si falló OAuth o Python
+        try {
+          const fallbackRes = await syncViaPersonalApi({
+            apiKey: personalKey,
+            limit,
+            enrichActivities,
+            streamLimit,
+            enrichDays,
+            force,
+            onProgress
+          });
+          resolve(fallbackRes);
+        } catch (fallbackErr) {
+          reject(new Error(`Error en sincronización (${fallbackErr.message})`));
+        }
       } else {
         reject(new Error(`garmin_collector.py exited with code ${code}: ${stderrLog.slice(-400)}`));
       }
