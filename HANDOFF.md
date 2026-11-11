@@ -17,13 +17,13 @@
 ## 📌 1. Estado Actual de la Aplicación y del Sistema
 
 * **Fecha de corte y última verificación:** `2026-11-11`
-* **Estado de la suite de pruebas:** ✅ **65 / 65 tests unitarios en verde (`npm test`)**
+* **Estado de la suite de pruebas:** ✅ **66 / 66 tests unitarios en verde (`npm test`)**
   * `tests/analytics.test.mjs`: 7 tests de física biomecánica (Minetti GAP, Morin spring-mass, Banister PMC, Daniels VDOT, D'_bal 1Hz, Garmin Workout Bridge, Biomechanics Lab v2.5).
   * `tests/gps-map-bounds.test.mjs`: 12 tests de coordenadas GPS, detección de ruta GPS válida, prevención de excepciones Leaflet y coloreado multicanal 1Hz.
   * `tests/map-tiles.test.mjs`: 6 tests de resolución de capas cartográficas Leaflet.
   * `tests/multisport.test.mjs`: 29 tests de física multideporte (ciclismo Coggan/MMP, natación SWOLF/CSS/DPS/sTSS/largos piscina + integración real BD, transiciones brick, PMC compuesto e integración de volumen por disciplina).
   * `tests/ai-bridge.test.mjs`: 4 tests del motor de IA y servidor MCP local.
-  * `tests/garmin-personal-api.test.mjs`: 7 tests del cliente oficial Garmin Connect Personal API, bóveda cifrada `AES-256-GCM`, motor de sincronización Node.js Personal API y auditoría de extracción del instalador Beta (`Cortex-Run-Beta-Setup.exe`).
+  * `tests/garmin-personal-api.test.mjs`: 8 tests del cliente oficial Garmin Connect Personal API, bóveda cifrada `AES-256-GCM`, motor de sincronización Node.js Personal API y auditoría de extracción de instaladores Windows (`Cortex-Run-Beta-Setup.exe`) y Linux (`Cortex-Run-Beta-Linux.run`).
 * **Framework de Especificaciones:** ✅ **OpenSpec v1.16+ (`openspec/`)** configurado como metodología oficial de Spec-Driven Development con 9 capacidades modulares principales y validación estricta al 100% (`npm run openspec -- validate --specs --strict`). Capacidades: `ai-chatbot-bridge`, `autonomic-health-sleep`, `biomechanics-telemetry`, `data-sync-pipeline`, `design-system-ui`, `local-database`, `sports-science-analytics`, `standalone-onboarding-installer`, `workout-architect-bridge` (retirada `ai-whiteboard`). Integración total con slash commands de Antigravity (`/opsx-*`) y Gemini CLI (`.gemini/`).
 * **Estado del Frontend:** ✅ **Design System 3.0 compilado y empaquetado al 100% con Code-Splitting** en `dist/` vía `tsc -b && vite build`. Simplificación de arquitectura con 7 vistas activas (`Hoy`, `Centro IA`, `Biomecánica`, `Sesiones & GPS`, `Recuperación`, `Carga & Forma`, `Rendimiento`). Retiradas limpiamente las secciones secundarias "Entrenar Reloj" (`WorkoutStudioView`) y "Ciencia & Notas" (`ReportsScienceView`), optimizando la navegación y aligerando los bundles de Vite.
 * **Estado del Servidor Local:** ✅ Servidor Node.js nativo en `server.mjs` escuchando en el puerto `3333` (`http://localhost:3333`) con daemon activo, Live Reload mediante Server-Sent Events (SSE), endpoints de exportación para IA (`/api/v2/export/ai-bundle`, `/api/v2/export/estimate`, `/api/v2/export/prompt`) y servidor local Model Context Protocol (MCP) en `/mcp` embebido en segundo plano.
@@ -420,6 +420,30 @@
      - `npm test`: **65 / 65 tests unitarios en verde** (incluyendo cifrado `AES-256-GCM`, detección de manipulación, síntesis 1 Hz y extracción real de `Cortex-Run-Beta-Setup.exe --extract-only`).
      - `cmd /c "npm.cmd run build"`: compilación limpia de TypeScript + Vite en 11.44s.
      - `npm run openspec -- validate --specs --strict`: **9 / 9 especificaciones válidas al 100%**.
+
+### Hito 22: Distribución Multiplataforma para Linux con Instalador Autónomo .run y Scripts Nativos (2026-11-11)
+* **Petición del usuario:** "Vamos a hacerlo ahora para linux con la misma funcionalidad."
+* **Solución Implementada:**
+  1. **Scripts Ejecutables Nativos para Linux (`cortex-run.sh`, `stop.sh`, `sync.sh`):**
+     - [cortex-run.sh](file:///g:/Mi%20unidad/Correr/cortex-run.sh): comprueba Node.js 18+, levanta el servidor Node en segundo plano en el puerto 3333 y abre el navegador por defecto del sistema mediante `xdg-open` / `sensible-browser`.
+     - [stop.sh](file:///g:/Mi%20unidad/Correr/stop.sh): cierre limpio de procesos escuchando en el puerto 3333 (`lsof` / `fuser` / `pkill`).
+     - [sync.sh](file:///g:/Mi%20unidad/Correr/sync.sh): lanzador de sincronización en consola.
+  2. **Instalador Autónomo Autoextraíble para Linux (`Cortex-Run-Beta-Linux.run` — 1.31 MB):**
+     - Script autoextraíble tipo *shar/tar.gz* ([launcher_src/installer-header.sh](file:///g:/Mi%20unidad/Correr/launcher_src/installer-header.sh)):
+       - Extrae la aplicación en `~/.local/share/cortex-run` (o directorio indicado mediante `--prefix`).
+       - Preserva la base de datos local y tokens si se actualiza sobre una instalación previa.
+       - Registra el lanzador en el menú de aplicaciones de Linux y en el Escritorio (`~/.local/share/applications/cortex-run.desktop`).
+       - Crea el comando global `cortex-run` en `~/.local/bin/`.
+       - Lanza la aplicación automáticamente en el navegador para conectar la clave Personal API.
+  3. **Generador Multiplataforma Integrado ([package-distribution.mjs](file:///g:/Mi%20unidad/Correr/scripts/package-distribution.mjs)):**
+     - Genera simultáneamente:
+       - Linux: `Cortex-Run-Beta-Linux.run` (1.31 MB) y `Cortex-Run-v2.0-Linux.tar.gz` (1.31 MB).
+       - Windows: `Cortex-Run-Beta-Setup.exe` (1.51 MB) y `Cortex-Run-v2.0-Amigos.zip` (1.49 MB).
+       - Guía unificada `LEEME_AMIGOS.txt` con instrucciones para ambos sistemas operativos.
+  4. **Calidad y Verificación:**
+     - `npm test`: **66 / 66 tests unitarios en verde** (añadido test de extracción de `Cortex-Run-Beta-Linux.run` y tarball).
+     - `npm run openspec -- validate --specs --strict`: 9/9 especificaciones válidas.
+     - `npm run build`: compilación de producción limpia.
 
 ---
 

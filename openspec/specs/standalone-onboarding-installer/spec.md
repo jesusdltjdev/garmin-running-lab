@@ -24,11 +24,15 @@ The synchronization pipeline SHALL support downloading athlete profile settings,
 - **THEN** the Node.js Personal API sync engine SHALL populate `data/activities/`, `data/streams/`, `data/daily/`, `data/athlete/profile.json`, `data/history.csv`, and `data/sync_state.json` while emitting live SSE progress updates.
 
 ### Requirement: Single-File Self-Extracting Beta Installer and Sanitized Distribution
-The packaging system SHALL generate both a portable `.zip` archive (`Cortex-Run-v2.0-Amigos.zip`) and a single-file self-extracting Windows installer (`Cortex-Run-Beta-Setup.exe`) audited to contain zero personal credentials, API keys, tokens, or athlete activities.
+The packaging system SHALL generate zero-credential, cross-platform distribution bundles for Windows (`Cortex-Run-Beta-Setup.exe` and `.zip`) and Linux (`Cortex-Run-Beta-Linux.run` and `.tar.gz`) containing native platform launchers and standard desktop integrations.
 
-#### Scenario: Extracting and installing from Cortex-Run-Beta-Setup.exe
+#### Scenario: Extracting and installing from Cortex-Run-Beta-Setup.exe on Windows
 - **WHEN** a new user executes `Cortex-Run-Beta-Setup.exe`
 - **THEN** the installer SHALL extract the application files, preserve any pre-existing user database files on upgrade, create a Desktop shortcut, and launch the local observatory with an empty, sanitized database skeleton.
+
+#### Scenario: Executing Cortex-Run-Beta-Linux.run on Linux
+- **WHEN** a Linux user executes `chmod +x Cortex-Run-Beta-Linux.run && ./Cortex-Run-Beta-Linux.run`
+- **THEN** the installer SHALL extract the application to `~/.local/share/cortex-run` (or custom prefix), preserve existing user data on upgrade, register an XDG application menu and Desktop entry (`cortex-run.desktop`), create a symlink in `~/.local/bin/cortex-run`, and launch the web observatory in the default browser.
 
 ### Requirement: Interactive Secure Credential Prompt
 The onboarding installer SHALL prompt the user interactively for Garmin Connect account email and password when console OAuth mode is used, enmasking sensitive characters in the console without persisting plaintext passwords to disk.
