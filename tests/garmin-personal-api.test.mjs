@@ -288,8 +288,8 @@ describe("Garmin Connect Personal API Client, AES-256-GCM Vault & Sync Engine", 
     assert.equal(status.needsOnboarding, true);
   });
 
-  test("Linux Beta distribution bundles (Cortex-Run-Beta-Linux.run & tar.gz) extract clean, zero-credential workspace with Linux shell launchers", () => {
-    const { execSync } = require("node:child_process");
+  test("Linux Beta distribution bundles (Cortex-Run-Beta-Linux.run & tar.gz) extract clean, zero-credential workspace with Linux shell launchers", async () => {
+    const { execSync } = await import("node:child_process");
     const linuxRun = path.resolve(process.cwd(), "Cortex-Run-Beta-Linux.run");
     const linuxTar = path.resolve(process.cwd(), "Cortex-Run-v2.0-Linux.tar.gz");
 
