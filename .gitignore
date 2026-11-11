@@ -27,6 +27,8 @@ Desktop.ini
 *.tsbuildinfo
 distribucion-amigos/
 *.zip
+*.tar.gz
+*.run
 data/ai_whiteboard.json
 __pycache__/
 *.pyc
