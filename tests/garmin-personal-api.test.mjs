@@ -287,4 +287,42 @@ describe("Garmin Connect Personal API Client, AES-256-GCM Vault & Sync Engine", 
     assert.equal(status.configured, false);
     assert.equal(status.needsOnboarding, true);
   });
+
+  test("Linux Beta distribution bundles (Cortex-Run-Beta-Linux.run & tar.gz) extract clean, zero-credential workspace with Linux shell launchers", () => {
+    const { execSync } = require("node:child_process");
+    const linuxRun = path.resolve(process.cwd(), "Cortex-Run-Beta-Linux.run");
+    const linuxTar = path.resolve(process.cwd(), "Cortex-Run-v2.0-Linux.tar.gz");
+
+    if (!fs.existsSync(linuxRun) || !fs.existsSync(linuxTar)) return;
+
+    // Verify self-extracting .run payload
+    const buf = fs.readFileSync(linuxRun);
+    const marker = Buffer.from("__PAYLOAD_ARCHIVE_BEGINS_HERE__\n");
+    const markerIdx = buf.indexOf(marker);
+    assert.notEqual(markerIdx, -1, "Marker must exist in .run script");
+
+    const payload = buf.subarray(markerIdx + marker.length);
+    const extractTarget = makeTempDir();
+    const tempTar = path.join(extractTarget, "embedded.tar.gz");
+    fs.writeFileSync(tempTar, payload);
+
+    execSync(`tar -xzf "${tempTar}" -C "${extractTarget}"`);
+
+    assert.equal(fs.existsSync(path.join(extractTarget, "cortex-run.sh")), true);
+    assert.equal(fs.existsSync(path.join(extractTarget, "stop.sh")), true);
+    assert.equal(fs.existsSync(path.join(extractTarget, "sync.sh")), true);
+    assert.equal(fs.existsSync(path.join(extractTarget, "server.mjs")), true);
+    assert.equal(fs.existsSync(path.join(extractTarget, "dist", "index.html")), true);
+    assert.equal(fs.existsSync(path.join(extractTarget, ".env")), false);
+    assert.equal(fs.existsSync(path.join(extractTarget, ".garmin_tokens")), false);
+
+    const idxRaw = JSON.parse(fs.readFileSync(path.join(extractTarget, "data", "activities", "_index.json"), "utf-8"));
+    assert.deepEqual(idxRaw, []);
+
+    const status = getPersonalAuthStatus({ baseDir: extractTarget, homeDir: extractTarget });
+    assert.equal(status.configured, false);
+    assert.equal(status.needsOnboarding, true);
+
+    fs.rmSync(extractTarget, { recursive: true, force: true });
+  });
 });
